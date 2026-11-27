@@ -1,3 +1,6 @@
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex, nofollow
+
 https://:project.pages.dev/*
   X-Robots-Tag: noindex, nofollow
 

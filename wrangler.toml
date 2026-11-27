@@ -1,5 +1,11 @@
-# Cloudflare Pages static-first configuration (Track A: Educational Archive)
-# No Workers, KV, D1, or paid bindings are configured.
+# Cloudflare Workers Static Assets configuration (Track A: Educational Archive)
+# Static assets are served for free with unlimited requests and zero Worker invocations.
+# Workers Builds overrides `name` automatically via WRANGLER_CI_OVERRIDE_NAME.
+# No Worker script, KV, D1, or paid bindings are configured.
 name = "civic-matka-history-archive"
 compatibility_date = "2026-11-27"
-pages_build_output_dir = "./public"
+
+[assets]
+directory = "./public"
+not_found_handling = "404-page"
+html_handling = "auto-trailing-slash"

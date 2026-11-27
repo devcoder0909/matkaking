@@ -155,7 +155,12 @@ def validate() -> list[str]:
     headers_path = PUBLIC / "_headers"
     if headers_path.is_file():
         hdr_text = headers_path.read_text(encoding="utf-8")
-        for expected_block in ["https://:project.pages.dev/*", "/*", "/assets/*"]:
+        for expected_block in [
+            "https://:version.:subdomain.workers.dev/*",
+            "https://:project.pages.dev/*",
+            "/*",
+            "/assets/*",
+        ]:
             if expected_block not in hdr_text.splitlines():
                 errors.append(f"_headers missing exact path rule line: {expected_block!r}")
 
