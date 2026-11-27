@@ -79,24 +79,21 @@ const schemaGraph = buildPageSchemaGraph({
       </p>
 
       <div class="detail-result-box">
-        <div style="font-size:0.82rem;font-weight:600;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.05em;">
-          Latest Verified {market.name} Result &middot; <span id="detail-date">Today (IST)</span>
+        <div style="font-size:0.78rem;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.05em;">
+          Latest {market.name} Result
         </div>
         <div class="detail-result-number" data-rv={market.slug} aria-live="polite">
           <span class="res-open">***</span><span>-</span><span class="res-jodi">**</span><span>-</span><span class="res-close">***</span>
         </div>
-        <div style="font-size:0.85rem;color:var(--color-text-secondary);">
-          Last Sync: <strong id="detail-sync">Checking live source...</strong>
-        </div>
         <noscript>
           <p style="margin-top:0.5rem;font-size:0.85rem;color:var(--color-warning);">
-            JavaScript is disabled. View raw live JSON feed at <a href="/api/results.json">/api/results.json</a>.
+            JavaScript is disabled. Open <a href="/api/results.json">live JSON</a>.
           </p>
         </noscript>
       </div>
 
       <div class="btn-row">
-        <button type="button" class="btn" id="btn-refresh-results">Refresh Now</button>
+        <button type="button" class="btn" id="btn-refresh-results">Refresh</button>
         {market.hasJodiChart && market.chartSlug && (
           <a class="btn btn--primary" href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}>
             {market.name} Jodi Chart

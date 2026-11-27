@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { handleResultsRequest } from './src/lib/results-service.ts';
+import { handleChartApiRequest } from './src/lib/chart-service.ts';
 
 function localLiveResultsDevPlugin() {
   const attachMiddleware = (server) => {
@@ -20,7 +21,27 @@ function localLiveResultsDevPlugin() {
       } catch (err) {
         res.statusCode = 500;
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
-        res.end(JSON.stringify({ error: 'Local live proxy error' }));
+        res.end(JSON.stringify({ error: 'Local live API error' }));
+      }
+    });
+
+    server.middlewares.use('/api/chart.html', async (req, res) => {
+      try {
+        const origin = `http://${req.headers.host || 'localhost:4321'}`;
+        const webReq = new Request(`${origin}${req.originalUrl || '/api/chart.html'}`, {
+          method: req.method || 'GET',
+        });
+        const webRes = await handleChartApiRequest(webReq, {});
+        res.statusCode = webRes.status;
+        webRes.headers.forEach((value, key) => {
+          res.setHeader(key, value);
+        });
+        const buf = Buffer.from(await webRes.arrayBuffer());
+        res.end(buf);
+      } catch (err) {
+        res.statusCode = 500;
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.end('<p class="chart-empty">Chart temporarily unavailable.</p>');
       }
     });
   };

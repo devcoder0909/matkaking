@@ -403,8 +403,13 @@ export async function handleResultsRequest(
   const headers: Record<string, string> = {
     ...NO_CACHE_HEADERS,
     ETag: weakEtag,
-    'X-Cache': cacheHit ? 'EDGE-SYNC' : 'ORIGIN-SYNC',
-    'X-Result-Source': safePayload.source,
+    'X-Cache': cacheHit ? 'HIT' : 'LIVE',
+  };
+
+  // Keep upstream origin URLs private server-side so client payloads never expose source websites
+  const publicPayload: ApiPayload = {
+    ...safePayload,
+    source: safePayload.stale ? 'cached' : 'live',
   };
 
   if (request.headers.get('If-None-Match') === weakEtag) {
@@ -422,5 +427,5 @@ export async function handleResultsRequest(
     });
   }
 
-  return jsonResponse(safePayload, 200, headers);
+  return jsonResponse(publicPayload, 200, headers);
 }

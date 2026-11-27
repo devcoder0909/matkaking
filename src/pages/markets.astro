@@ -11,7 +11,7 @@ import { buildPageSchemaGraph } from '../utils/schema';
 
 const title = 'All 188 Satta Matka Markets | Timings & Live Results';
 const description =
-  'Browse all 188 verified Satta Matka markets sorted chronologically across morning, day, and night sessions with IST timings and chart links.';
+  'Browse all 188 Satta Matka markets sorted chronologically across morning, day, and night sessions with IST timings and chart links.';
 const canonical = `${SITE.url}/markets/`;
 
 const breadcrumbs = [
@@ -30,7 +30,7 @@ const schemaGraph = buildPageSchemaGraph({
   pageType: 'CollectionPage',
   breadcrumbs,
   itemList: {
-    name: 'All Verified Satta Matka Markets',
+    name: 'All Satta Matka Markets Directory',
     items: marketsChronological.slice(0, 50).map((m, idx) => ({
       name: `${m.name} Result (${m.openTimeDisplay} – ${m.closeTimeDisplay})`,
       url: getMarketUrl(m.slug),
@@ -50,35 +50,41 @@ const schemaGraph = buildPageSchemaGraph({
     <section class="portal-header">
       <h1 class="page-h1">All Satta Matka Markets ({markets.length})</h1>
       <p class="portal-subtitle">
-        Complete chronological directory of verified Morning ({morningStats.total}), Day ({dayStats.total}), and Night ({nightStats.total}) markets with IST open/close schedules, live result updates, and historical chart links.
+        Complete chronological directory of Morning ({morningStats.total}), Day ({dayStats.total}), and Night ({nightStats.total}) markets with IST open/close schedules and chart links.
       </p>
     </section>
 
-    <div class="sync-bar" id="sync-bar" role="status" aria-live="polite">
-      <div class="sync-meta">
-        <span>Date: <strong id="result-date-global">Today (IST)</strong></span>
-        <span>Last Sync: <strong id="last-sync">Checking...</strong></span>
-        <span class="sync-pill" id="sync-state">Connecting...</span>
+    <section class="live-section" id="live-results-section" aria-labelledby="dir-live-heading">
+      <div class="live-section__head">
+        <div class="live-title-wrap">
+          <h2 class="live-section__title" id="dir-live-heading">Live Markets Now</h2>
+          <span class="live-badge" id="live-count-badge">LIVE</span>
+        </div>
+        <button type="button" class="btn-refresh" id="btn-refresh-results">Refresh</button>
       </div>
-      <button type="button" class="btn-refresh" id="btn-refresh-results">Refresh Results</button>
-    </div>
+      <div class="market-grid" id="live-results-grid">
+        <p class="live-empty">Checking live draws...</p>
+      </div>
+    </section>
 
-    <nav class="quick-silos" aria-label="Session silos">
-      <a class="silo-chip" href={SESSION_URLS.morning}>Morning Markets ({morningStats.total})</a>
-      <a class="silo-chip" href={SESSION_URLS.day}>Day Markets ({dayStats.total})</a>
-      <a class="silo-chip" href={SESSION_URLS.night}>Night Markets ({nightStats.total})</a>
-      <a class="silo-chip" href={PILLAR_URLS.timetable}>IST Schedule Table</a>
-      <a class="silo-chip" href={PILLAR_URLS.pannaGuide}>220 Panna Patti Chart</a>
+    <nav class="quick-silos" aria-label="Session hubs">
+      <a class="silo-chip" href={SESSION_URLS.morning}>Morning ({morningStats.total})</a>
+      <a class="silo-chip" href={SESSION_URLS.day}>Day ({dayStats.total})</a>
+      <a class="silo-chip" href={SESSION_URLS.night}>Night ({nightStats.total})</a>
+      <a class="silo-chip" href={PILLAR_URLS.timetable}>IST Time Table</a>
+      <a class="silo-chip" href={PILLAR_URLS.pannaGuide}>220 Panna Chart</a>
     </nav>
 
     <div class="controls-bar">
-      <input
-        type="search"
-        id="dir-search"
-        class="search-input"
-        placeholder="Search any of 188 markets (e.g., Kalyan, Milan, Rajdhani)..."
-        aria-label="Search markets"
-      />
+      <div class="controls-row">
+        <input
+          type="search"
+          id="dir-search"
+          class="search-input"
+          placeholder="Search any of 188 markets (e.g., Kalyan, Milan, Rajdhani)..."
+          aria-label="Search markets"
+        />
+      </div>
       <div class="filter-tabs" role="group" aria-label="Session filter">
         <button type="button" class="filter-tab" data-dir-cat="all" aria-pressed="true">All ({markets.length})</button>
         <button type="button" class="filter-tab" data-dir-cat="morning" aria-pressed="false">Morning ({morningStats.total})</button>

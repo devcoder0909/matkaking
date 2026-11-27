@@ -3,7 +3,9 @@ import {
   handleResultsRequest,
   type LiveResultsEnv,
 } from './lib/results-service.ts';
+import { getNativeChartHtml, handleChartApiRequest } from './lib/chart-service.ts';
 import type { MarketResult } from './lib/results-parser.ts';
+import { MARKETS_CATALOG } from './data/markets-catalog.ts';
 
 interface AssetsFetcher {
   fetch(request: Request): Promise<Response>;
@@ -31,42 +33,38 @@ declare class HTMLRewriter {
   transform(response: Response): Response;
 }
 
-function formatIstDate(iso?: string): string {
-  const d = iso ? new Date(iso) : new Date();
-  const safe = Number.isNaN(d.getTime()) ? new Date() : d;
-  return safe.toLocaleDateString('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
+const catalogBySlug = new Map(MARKETS_CATALOG.map((m) => [m.slug, m]));
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
-function formatIstTime(iso?: string): string {
-  if (!iso) return 'Unavailable';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return 'Unavailable';
-  return (
-    d.toLocaleTimeString('en-IN', {
-      timeZone: 'Asia/Kolkata',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: true,
-    }) + ' IST'
-  );
+function statusTextLabel(status: MarketResult['status']): string {
+  if (status === 'live') return 'LIVE';
+  if (status === 'closed') return 'RESULT';
+  return 'WAIT';
 }
 
-function statusTextLabel(status: MarketResult['status'], stale: boolean): string {
-  if (stale && status !== 'waiting') return 'Cached';
-  if (status === 'live') return 'Live';
-  if (status === 'closed') return 'Declared';
-  return 'Waiting';
+function buildLiveCardHtml(item: MarketResult): string {
+  const m = catalogBySlug.get(item.slug);
+  const name = escapeHtml(m?.name || item.name || item.market);
+  const timeRange = m ? `${m.openTimeDisplay} – ${m.closeTimeDisplay}` : '';
+  const jodiLink =
+    m?.hasJodiChart && m.chartSlug ? `<a class="rc-chip" href="/jodi-chart/${m.chartSlug}/">Jodi</a>` : '';
+  const panelLink =
+    m?.hasPanelChart && m.chartSlug ? `<a class="rc-chip" href="/panel-chart/${m.chartSlug}/">Panel</a>` : '';
+
+  return `<article class="rc rc--live" data-market="${item.slug}" data-category="${m?.category || ''}" data-search="${name.toLowerCase()}"><div class="rc-top"><a class="rc-name" href="/${item.slug}-result/">${name}</a><div class="rc-right">${timeRange ? `<span class="rc-time">${timeRange}</span>` : ''}<span class="status-indicator" data-sm="${item.slug}" data-status="live"><span class="status-dot" aria-hidden="true"></span><span class="status-text">LIVE</span></span></div></div><div class="rc-bot"><a class="rc-num" href="/${item.slug}-result/" data-rv="${item.slug}" aria-live="polite"><span class="res-open">${item.open}</span><span>-</span><span class="res-jodi">${item.jodi}</span><span>-</span><span class="res-close">${item.close}</span></a><div class="rc-chips">${jodiLink}${panelLink}</div></div></article>`;
 }
 
 function hydrateHtmlResponse(
   assetRes: Response,
-  payload: Awaited<ReturnType<typeof getLiveResultsPayload>>['payload']
+  payload: Awaited<ReturnType<typeof getLiveResultsPayload>>['payload'],
+  nativeChart?: { html: string; available: boolean } | null
 ): Response {
   const headers = new Headers(assetRes.headers);
   headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
@@ -74,142 +72,117 @@ function hydrateHtmlResponse(
   headers.set('Pragma', 'no-cache');
   headers.set('Expires', '0');
 
-  if (assetRes.status !== 200 || !payload || !Array.isArray(payload.results)) {
-    const outRes = new Response(assetRes.body, {
+  if (assetRes.status !== 200) {
+    return new Response(assetRes.body, {
       status: assetRes.status,
       statusText: assetRes.statusText,
       headers,
     });
-    if (assetRes.status === 200) {
-      const todayIst = formatIstDate();
-      return new HTMLRewriter()
-        .on('#result-date-global, #detail-date', {
-          element(el) {
-            el.setInnerContent(todayIst);
-          },
-        })
-        .transform(outRes);
-    }
-    return outRes;
   }
 
-  const bySlug = new Map<string, MarketResult>(payload.results.map((r) => [r.slug, r]));
-  const dateText = formatIstDate(payload.lastSync || payload.checkedAt);
-  const syncTimeText = payload.lastSync ? formatIstTime(payload.lastSync) : 'Unavailable';
-  const sourceModText = payload.sourceLastModified
-    ? formatIstTime(payload.sourceLastModified)
-    : 'Not provided by source';
-  const stale = Boolean(payload.stale);
+  let rewriter = new HTMLRewriter();
+  let modified = false;
 
-  headers.set('X-Edge-Hydrated', '1');
-  headers.set('X-Result-Source', payload.source);
+  if (nativeChart && nativeChart.available && nativeChart.html) {
+    headers.set('X-Chart-SSR', '1');
+    rewriter = rewriter.on('#native-chart-mount', {
+      element(el) {
+        el.setAttribute('data-chart-ssr', '1');
+        el.setInnerContent(nativeChart.html, { html: true });
+      },
+    });
+    modified = true;
+  }
 
-  const responseForRewrite = new Response(assetRes.body, {
+  if (payload && Array.isArray(payload.results)) {
+    const bySlug = new Map<string, MarketResult>(payload.results.map((r) => [r.slug, r]));
+    const liveItems = payload.results.filter((r) => r.status === 'live');
+    headers.set('X-Edge-Hydrated', '1');
+
+    rewriter = rewriter
+      .on('[data-rv]', {
+        element(el) {
+          const slug = el.getAttribute('data-rv');
+          if (!slug) return;
+          const item = bySlug.get(slug);
+          if (!item) return;
+          el.setInnerContent(
+            `<span class="res-open">${item.open}</span><span>-</span><span class="res-jodi">${item.jodi}</span><span>-</span><span class="res-close">${item.close}</span>`,
+            { html: true }
+          );
+        },
+      })
+      .on('[data-sm]', {
+        element(el) {
+          const slug = el.getAttribute('data-sm');
+          if (!slug) return;
+          const item = bySlug.get(slug);
+          if (!item) return;
+          el.setAttribute('data-status', item.status);
+          el.setInnerContent(
+            `<span class="status-dot" aria-hidden="true"></span><span class="status-text">${statusTextLabel(item.status)}</span>`,
+            { html: true }
+          );
+        },
+      })
+      .on('#live-results-grid', {
+        element(el) {
+          const filterCat = el.getAttribute('data-live-cat');
+          const scoped = filterCat
+            ? liveItems.filter((item) => catalogBySlug.get(item.slug)?.category === filterCat)
+            : liveItems;
+
+          if (scoped.length === 0) {
+            el.setInnerContent(
+              '<p class="live-empty">No mid-draw Open results active right now. Scheduled Morning, Day &amp; Night markets update live below.</p>',
+              { html: true }
+            );
+          } else {
+            el.setInnerContent(scoped.map(buildLiveCardHtml).join(''), { html: true });
+          }
+        },
+      })
+      .on('#live-count-badge', {
+        element(el) {
+          const filterCat = el.getAttribute('data-live-cat');
+          const count = filterCat
+            ? liveItems.filter((item) => catalogBySlug.get(item.slug)?.category === filterCat).length
+            : liveItems.length;
+          el.setInnerContent(count > 0 ? `${count} LIVE` : 'SCHEDULED');
+        },
+      })
+      .on('#live-hydrate-root', {
+        element(el) {
+          el.setAttribute('data-edge-hydrated', '1');
+          if (payload.checkedAt) {
+            el.setAttribute('data-checked-at', payload.checkedAt);
+          }
+        },
+      });
+    modified = true;
+  }
+
+  const outRes = new Response(assetRes.body, {
     status: assetRes.status,
     statusText: assetRes.statusText,
     headers,
   });
 
-  return new HTMLRewriter()
-    .on('[data-rv]', {
-      element(el) {
-        const slug = el.getAttribute('data-rv');
-        if (!slug) return;
-        const item = bySlug.get(slug);
-        if (!item) return;
-        el.setInnerContent(
-          `<span class="res-open">${item.open}</span><span>-</span><span class="res-jodi">${item.jodi}</span><span>-</span><span class="res-close">${item.close}</span>`,
-          { html: true }
-        );
-      },
-    })
-    .on('[data-sm]', {
-      element(el) {
-        const slug = el.getAttribute('data-sm');
-        if (!slug) return;
-        const item = bySlug.get(slug);
-        if (!item) return;
-        const effectiveStatus = stale && item.status === 'live' ? 'waiting' : item.status;
-        el.setAttribute('data-status', effectiveStatus);
-        el.setInnerContent(
-          `<span class="status-dot" aria-hidden="true"></span><span class="status-text">${statusTextLabel(item.status, stale)}</span>`,
-          { html: true }
-        );
-      },
-    })
-    .on('[data-dm]', {
-      element(el) {
-        el.setInnerContent(dateText);
-      },
-    })
-    .on('[data-um]', {
-      element(el) {
-        el.setInnerContent(
-          payload.lastSync ? `${stale ? 'Cached ' : 'Synced '}${syncTimeText}` : 'Awaiting source'
-        );
-      },
-    })
-    .on('#result-date-global, #detail-date', {
-      element(el) {
-        el.setInnerContent(dateText);
-      },
-    })
-    .on('#last-sync', {
-      element(el) {
-        el.setInnerContent(syncTimeText);
-      },
-    })
-    .on('#detail-sync', {
-      element(el) {
-        el.setInnerContent(
-          payload.lastSync
-            ? `${syncTimeText}${stale ? ' (Cached Fallback — retrying)' : ' (Auto-sync every 60s)'}`
-            : 'Unavailable — auto-retrying in 60s'
-        );
-      },
-    })
-    .on('#source-modified', {
-      element(el) {
-        el.setInnerContent(sourceModText);
-      },
-    })
-    .on('#sync-state', {
-      element(el) {
-        if (payload.source === 'unavailable') {
-          el.setAttribute('data-state', 'stale');
-          el.setInnerContent('Source Unavailable (60s retry)');
-        } else if (stale) {
-          el.setAttribute('data-state', 'stale');
-          el.setInnerContent('Cached Fallback (60s retry)');
-        } else {
-          el.setAttribute('data-state', 'fresh');
-          el.setInnerContent('Verified Sync · 60s Auto');
-        }
-      },
-    })
-    .on('#sync-bar, [data-detail-market]', {
-      element(el) {
-        el.setAttribute('data-edge-synced', '1');
-        if (payload.lastSync) {
-          el.setAttribute('data-synced-at', payload.lastSync);
-        }
-      },
-    })
-    .transform(responseForRewrite);
+  return modified ? rewriter.transform(outRes) : outRes;
 }
 
 export default {
   async fetch(request: Request, env: WorkerEnv, ctx: ExecutionCtx): Promise<Response> {
     const url = new URL(request.url);
 
-    // Canonical www -> non-www 301 redirect if reached through Worker
+    // Canonical www -> non-www 301 redirect
     if (url.hostname.startsWith('www.')) {
       const target = new URL(request.url);
       target.hostname = url.hostname.slice(4);
       return Response.redirect(target.toString(), 301);
     }
 
-    // Legacy or canonical consolidation redirects
+    // Canonical market redirects
     if (url.pathname === '/kalyan-day-result' || url.pathname === '/kalyan-day-result/') {
       return Response.redirect(`${url.origin}/kalyan-result/`, 301);
     }
@@ -224,6 +197,10 @@ export default {
       return handleResultsRequest(request, env, (p) => ctx.waitUntil(p));
     }
 
+    if (url.pathname === '/api/chart.html') {
+      return handleChartApiRequest(request, env, (p) => ctx.waitUntil(p));
+    }
+
     const assetRes = await env.ASSETS.fetch(request);
     const contentType = assetRes.headers.get('content-type') || '';
 
@@ -231,12 +208,38 @@ export default {
       return assetRes;
     }
 
-    // Avoid upstream fetches on 404/3xx HTML; enforce no-store headers immediately
     if (assetRes.status !== 200) {
-      return hydrateHtmlResponse(assetRes, null);
+      return hydrateHtmlResponse(assetRes, null, null);
     }
 
-    // Hydrate HTML at the edge using warm 45s cache (<1ms CPU) or up to 2.0s bounded cold sync
+    const chartMatch = url.pathname.match(/^\/(jodi|panel)-chart\/([a-z0-9-]+)\/$/);
+    if (chartMatch) {
+      const chartType = chartMatch[1] as 'jodi' | 'panel';
+      const chartSlug = chartMatch[2];
+      const nativeChart = await getNativeChartHtml(
+        url.origin,
+        env,
+        chartType,
+        chartSlug,
+        (p) => ctx.waitUntil(p),
+        2200
+      );
+      return hydrateHtmlResponse(assetRes, null, nativeChart);
+    }
+
+    // Only fetch/hydrate live results on pages that display result cards or detail boxes
+    const needsResults =
+      url.pathname === '/' ||
+      url.pathname === '/markets/' ||
+      url.pathname === '/morning-markets/' ||
+      url.pathname === '/day-markets/' ||
+      url.pathname === '/night-markets/' ||
+      url.pathname.endsWith('-result/');
+
+    if (!needsResults) {
+      return hydrateHtmlResponse(assetRes, null, null);
+    }
+
     const { payload } = await getLiveResultsPayload(
       url.origin,
       env,
@@ -244,6 +247,6 @@ export default {
       { maxWaitMs: 2000 }
     );
 
-    return hydrateHtmlResponse(assetRes, payload);
+    return hydrateHtmlResponse(assetRes, payload, null);
   },
 };

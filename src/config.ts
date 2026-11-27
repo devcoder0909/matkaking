@@ -2,7 +2,7 @@ export const SITE = {
   title: 'Satta Matka Result',
   shortName: 'SattaMatkaResult',
   description:
-    'Check live Satta Matka results today, Kalyan & Main Bazar open close timings, and verified Jodi and Panel charts across 188 markets.',
+    'Check live Satta Matka results today, Kalyan & Main Bazar open close timings, and Jodi and Panel charts across 188 markets.',
   url: 'https://sattamatkaresult.online',
   ogImage: '/og-default.png',
   lang: 'en',
@@ -27,23 +27,10 @@ export const PILLAR_URLS = {
   panelHub: '/panel-chart/',
 } as const;
 
-/** Upstream public source websites (primary, secondary, tertiary) */
-export const SOURCE_URLS = [
-  'https://dpbossss.com/',
-  'https://dpbossss.net/',
-  'https://dpbosssattamatka.com/',
-] as const;
-
 /** Base paths for internal chart routes */
 export const CHART_BASE_URLS = {
   jodi: '/jodi-chart',
   panel: '/panel-chart',
-} as const;
-
-/** External permitted source chart endpoints (for iframe & fallback link) */
-export const SOURCE_CHART_URLS = {
-  jodi: 'https://dpbossss.com/jodi-chart-record',
-  panel: 'https://dpbossss.com/panel-chart-record',
 } as const;
 
 /** Optional analytics & verification tokens injected via build env vars */

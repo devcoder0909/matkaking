@@ -3,7 +3,7 @@
   "short_name": "Matka Result",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2563eb",
-  "description": "Live Satta Matka results for all markets"
+  "background_color": "#fffaf5",
+  "theme_color": "#1a237e",
+  "description": "Live Satta Matka results, IST market timings, Jodi charts, and Panel charts"
 }

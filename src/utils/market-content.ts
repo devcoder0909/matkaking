@@ -138,7 +138,7 @@ export function buildMarketUniqueAnalysis(market: Market): MarketUniqueAnalysis 
   const chartAnalysis =
     market.hasJodiChart && market.hasPanelChart
       ? `Dedicated weekly ${market.name} Jodi Chart (00–99 pairs) and ${market.name} Panel Chart (3-digit Open and Close Patti columns) archives are linked for historical Monday-to-Sunday lookup.`
-      : `${market.name} prioritizes real-time daily declaration tracking over the ${timeRange} IST window, as upstream chart tables are not published separately for this title.`;
+      : `${market.name} prioritizes real-time daily declaration tracking over the ${timeRange} IST window, while neighboring session pages cover full archive charts.`;
 
   const sampleListStr = refGroup.single.slice(0, 6).join(', ');
   const notationWalkthroughByVariant = [
@@ -167,7 +167,7 @@ export function buildMarketUniqueAnalysis(market: Market): MarketUniqueAnalysis 
     [
       {
         question: `What are ${market.name} open and close result timings in IST?`,
-        answer: `${market.name} opens at ${market.openTimeDisplay} IST and closes at ${market.closeTimeDisplay} IST (${dur}${market.overnight ? ', overnight next-day close' : ''}). Live verification checks sources every 60 seconds.`,
+        answer: `${market.name} opens at ${market.openTimeDisplay} IST and closes at ${market.closeTimeDisplay} IST (${dur}${market.overnight ? ', overnight next-day close' : ''}). Live results refresh every 60 seconds.`,
       },
       {
         question: `How does ${market.name} Ank ${example.openAnk} and Jodi ${example.jodi} calculation work?`,
@@ -195,13 +195,13 @@ export function buildMarketUniqueAnalysis(market: Market): MarketUniqueAnalysis 
         answer:
           market.hasJodiChart && market.hasPanelChart
             ? `Yes, both 2-digit Jodi records and 3-digit Panel Patti tables are linked from this page.`
-            : `Upstream archives focus on live synchronization for ${market.name}; browse related ${catLabel} pages for full chart directories.`,
+            : `Live daily open and close declarations appear right here for ${market.name}; browse related ${catLabel} pages for full chart directories.`,
       },
     ],
     [
       {
         question: `How do I verify ${market.name} live status vs stale numbers?`,
-        answer: `Pages show Live only after ${market.openTimeDisplay} Open posts (${example.partialFormat}), Declared once ${market.closeTimeDisplay} Close finalizes, and Waiting (***-**-***) before draw time.`,
+        answer: `Cards display LIVE only after ${market.openTimeDisplay} Open posts (${example.partialFormat}), RESULT once ${market.closeTimeDisplay} Close finalizes, and WAIT (***-**-***) before draw time.`,
       },
       {
         question: `Which markets announce right around ${market.name}?`,
@@ -222,8 +222,8 @@ export function buildMarketUniqueAnalysis(market: Market): MarketUniqueAnalysis 
         answer: `Between ${market.openTimeDisplay} and ${market.closeTimeDisplay} IST, the Open Panna and Open Ank are confirmed while closing digits await final declaration.`,
       },
       {
-        question: `Are ${market.name} timing entries updated automatically?`,
-        answer: `Yes. Cloudflare Edge HTMLRewriter injects fresh synchronized results on request alongside 60-second background updates.`,
+        question: `Are ${market.name} result pages updated automatically?`,
+        answer: `Yes. Active market cards refresh live every 60 seconds throughout IST draw hours.`,
       },
     ],
   ];
@@ -337,7 +337,7 @@ export function buildChartUniqueAnalysis(
       },
       {
         question: `When do today's ${market.name} Panna digits enter historical charts?`,
-        answer: `Live numbers synchronize at ${market.openTimeDisplay} (Open) and ${market.closeTimeDisplay} IST${market.overnight ? ' next calendar morning' : ' (Close)'} on the ${market.name} Result page before joining weekly Panel archives.`,
+        answer: `Live numbers update at ${market.openTimeDisplay} (Open) and ${market.closeTimeDisplay} IST${market.overnight ? ' next calendar morning' : ' (Close)'} on the ${market.name} Result page before joining weekly Panel archives.`,
       },
     ],
   };

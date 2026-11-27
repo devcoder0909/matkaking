@@ -1,6 +1,6 @@
 ---
 import type { Market } from '../data/markets';
-import { getMarketUrl, getTimeRange } from '../data/markets';
+import { getMarketUrl } from '../data/markets';
 import { CHART_BASE_URLS } from '../config';
 
 interface Props {
@@ -8,47 +8,37 @@ interface Props {
 }
 
 const { market } = Astro.props;
-const timeRange = getTimeRange(market);
+const timeRange = `${market.openTimeDisplay} – ${market.closeTimeDisplay}`;
 const resultUrl = getMarketUrl(market.slug);
 ---
 
 <article
-  class={`result-card${market.featured ? ' result-card--featured' : ''}`}
+  class="rc"
   data-market={market.slug}
   data-category={market.category}
-  data-featured={market.featured ? '1' : '0'}
   data-search={market.name.toLowerCase()}
 >
-  <div class="result-card__header">
-    <div>
-      <h3 class="result-card__name">
-        <a href={resultUrl}>{market.name}</a>
-      </h3>
-      <span class="result-card__time">{timeRange} IST</span>
+  <div class="rc-top">
+    <a class="rc-name" href={resultUrl}>{market.name}</a>
+    <div class="rc-right">
+      <span class="rc-time">{timeRange}</span>
+      <span class="status-indicator" data-sm={market.slug} data-status="waiting">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="status-text">WAIT</span>
+      </span>
     </div>
-    <span class="status-indicator" data-sm={market.slug} data-status="waiting">
-      <span class="status-dot" aria-hidden="true"></span>
-      <span class="status-text">Syncing</span>
-    </span>
   </div>
 
-  <div class="result-card__result result-value" data-rv={market.slug} aria-live="polite">
-    <span class="res-open">***</span><span>-</span><span class="res-jodi">**</span><span>-</span><span class="res-close">***</span>
-  </div>
-
-  <div class="result-card__meta">
-    <span class="result-date" data-dm={market.slug}>Today (IST)</span>
-    <span class="result-updated" data-um={market.slug}>Live 60s</span>
-  </div>
-
-  <div class="result-card__footer">
-    <div class="result-card__links">
-      <a href={resultUrl}>{market.name} Result</a>
+  <div class="rc-bot">
+    <a class="rc-num" href={resultUrl} data-rv={market.slug} aria-live="polite">
+      <span class="res-open">***</span><span>-</span><span class="res-jodi">**</span><span>-</span><span class="res-close">***</span>
+    </a>
+    <div class="rc-chips">
       {market.hasJodiChart && market.chartSlug && (
-        <a href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}>Jodi Chart</a>
+        <a class="rc-chip" href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}>Jodi</a>
       )}
       {market.hasPanelChart && market.chartSlug && (
-        <a href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}>Panel Chart</a>
+        <a class="rc-chip" href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}>Panel</a>
       )}
     </div>
   </div>

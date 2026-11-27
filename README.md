@@ -29,7 +29,7 @@ Astro Static Site + Client Refresh (src/components/LiveHydrator.astro)
 ```
 
 ### Cloudflare Free-Tier Compliance
-- **Workers Static Assets Free**: Unlimited static non-HTML assets (icons, OG image, robots, sitemaps bypass Worker); 565 HTML pages (`max ~296 KB`); 100,000 Worker invocations/day (shared single-flight 45s upstream cache + native `<1–2ms` C++ `HTMLRewriter` transformation keeps CPU well under 10ms).
+- **Workers Static Assets Free**: Unlimited static non-HTML assets (icons, OG image, robots, sitemaps bypass Worker); 565 HTML pages (`max ~211 KB`); 100,000 Worker invocations/day (shared single-flight 45s upstream cache + native `<1–2ms` C++ `HTMLRewriter` transformation keeps CPU well under 10ms).
 - **No Database / No KV / No Paid APIs**: Zero storage costs; verified market catalog (`188` markets) and mathematical `220` Panna table are static JSON/TS compiled directly into the bundle.
 
 ---
@@ -60,10 +60,11 @@ Astro Static Site + Client Refresh (src/components/LiveHydrator.astro)
 │   │   └── markets.ts               # Silo stats, family series grouping, concurrent & chronological neighbor helpers
 │   ├── layouts/BaseLayout.astro     # Critical inline CSS, SEO meta, Schema.org @graph, zero-cache meta
 │   ├── lib/
+│   │   ├── chart-service.ts         # Native chart table extractor/sanitizer + edge PoP cache (/api/chart.html)
 │   │   ├── results-parser.ts        # Sanitizing parser for full, partial (open-declared), & waiting formats
 │   │   └── results-service.ts       # Conditional HTTP, retries, multi-source failover, shared 45s PoP sync lock
 │   ├── pages/
-│   │   ├── index.astro              # Homepage (/) with Silo Hub bar, Live Grid & visible FAQ/Guide
+│   │   ├── index.astro              # Homepage (/) with Top Live Results section, Silo Hub bar, compact SaaS cards & FAQ
 │   │   ├── morning-markets.astro    # Morning Silo Hub (47 markets)
 │   │   ├── day-markets.astro        # Day Silo Hub (73 markets)
 │   │   ├── night-markets.astro      # Night Silo Hub (68 markets)
@@ -72,11 +73,11 @@ Astro Static Site + Client Refresh (src/components/LiveHydrator.astro)
 │   │   ├── how-to-read-matka-result.astro # Modulo-10 Ank, Jodi & Panna notation guide
 │   │   ├── markets.astro            # All 188 markets directory (/markets/?q= search target)
 │   │   ├── [market]-result.astro    # 188 individual market pages (/{slug}-result/)
-│   │   ├── jodi-chart/              # Index + 181 verified Jodi chart pages (/jodi-chart/{slug}/)
-│   │   ├── panel-chart/             # Index + 181 verified Panel chart pages (/panel-chart/{slug}/)
+│   │   ├── jodi-chart/              # Index + 181 native Jodi chart pages (/jodi-chart/{slug}/)
+│   │   ├── panel-chart/             # Index + 181 native Panel chart pages (/panel-chart/{slug}/)
 │   │   ├── about.astro, disclaimer.astro, privacy.astro, terms.astro, 404.astro
 │   ├── utils/                       # market-content.ts, panna-math.ts, schema.ts (@graph), seo.ts
-│   └── worker.ts                    # Workers Static Assets entrypoint + HTMLRewriter SSR hydration + /api/results.json
+│   └── worker.ts                    # Workers Static Assets + HTMLRewriter SSR hydration + /api/results.json & /api/chart.html
 ├── worker/                          # Optional standalone Worker configuration (wrangler.toml)
 ├── astro.config.mjs                 # Site URL, trailingSlash: 'always', sitemap integration, inline CSS
 └── SEO-PLAN.md                      # Keyword-to-URL mapping & technical SEO architecture
@@ -126,9 +127,9 @@ npx wrangler dev
 ### Option A: Cloudflare Workers Builds Connected to GitHub (Recommended — Auto-Configured via `wrangler.jsonc`)
 When you connect `https://github.com/devcoder0909/matkaking.git` in **Cloudflare Dashboard → Compute (Workers & Pages) → Create → Import a repository**:
 - Cloudflare runs `npm run build` followed by `npx wrangler deploy`.
-- [wrangler.jsonc](wrangler.jsonc) configures **Workers Static Assets** (`directory: "./dist"`) with `run_worker_first: ["/api/*"]`:
-  - All 559 static HTML pages, sitemaps, CSS, and images are served statically with **zero Worker invocations**.
-  - `/api/results.json` routes directly to `src/worker.ts` for live 60-second edge-cached synchronization (`dpbossss.com` → `dpbossss.net` → `dpbosssattamatka.com`).
+- [wrangler.jsonc](wrangler.jsonc) configures **Workers Static Assets** (`directory: "./dist"`) with `run_worker_first` handling HTML pages and `/api/*` while excluding static assets (`.svg`, `.png`, `.json`, `.txt`, `.xml`):
+  - `src/worker.ts` enforces zero-cache HTML/API headers (`no-store, no-cache, must-revalidate, max-age=0`) and runs Edge `HTMLRewriter` to inject live results and native sanitized chart tables directly into initial HTML.
+  - `/api/results.json` uses a 45s internal PoP upstream cache; `/api/chart.html` uses a 30m internal PoP cache.
 - **Custom Domain & `www → non-www` 301 Redirect**:
   - In the Worker → **Settings → Domains & Routes**, add `sattamatkaresult.online` and `www.sattamatkaresult.online`.
   - Add a free **Cloudflare Redirect Rule** (`http.host eq "www.sattamatkaresult.online"` → 301 `https://sattamatkaresult.online${http.request.uri.path}`) so `www` redirects at the CDN edge with zero Worker usage.
@@ -138,15 +139,16 @@ When you connect `https://github.com/devcoder0909/matkaking.git` in **Cloudflare
 If deploying explicitly as a Cloudflare Pages project (`pages deploy dist`), `functions/api/results.json.ts` + `public/_routes.json` handle `/api/results.json`.
 
 ### Option C: GitHub Actions Automated Deploy
-`.github/workflows/deploy.yml` runs `node scripts/test-parser.mjs`, `npx tsc --noEmit`, `npm run build`, and deploys via `wrangler pages deploy dist`. Configure repository secrets:
+`.github/workflows/deploy.yml` runs `node scripts/test-parser.mjs`, `npx tsc --noEmit`, `npm run build`, and deploys via `npx wrangler deploy`. Configure repository secrets:
 - `CLOUDFLARE_ACCOUNT_ID`
 - `CLOUDFLARE_API_TOKEN`
 
-### Option C: Optional Standalone Worker (`worker/`)
-If deploying `/api/*` as an independent Worker rather than via Pages Functions:
+### Option D: Optional Standalone Worker (`worker/`)
+If deploying `/api/*` separately from the Astro frontend:
 ```bash
 cd worker
 npm install
+npx tsc --noEmit
 npx wrangler deploy
 ```
 
@@ -158,22 +160,21 @@ npx wrangler deploy
    - Verify `sattamatkaresult.online` via Cloudflare DNS TXT record (recommended) or `PUBLIC_GSC_VERIFICATION`.
    - Submit `https://sattamatkaresult.online/sitemap-index.xml`.
    - Monitor Index Coverage, Core Web Vitals, CTR, and top market queries.
-2. **Bing Webmaster Tools**: Import properties from Google Search Console or verify via DNS, then submit `sitemap-index.xml`.
+2. **Bing Webmaster Tools & IndexNow**:
+   - Verify via DNS or GSC import, submit `sitemap-index.xml`, or ping all built URLs post-deploy via `node scripts/submit-indexnow.mjs`.
 3. **Cloudflare Web Analytics**: Enable in Cloudflare Dashboard → Analytics & Logs → Web Analytics, and optionally set `PUBLIC_CF_BEACON_TOKEN` (cookie-free RUM for LCP, INP, CLS).
 4. **Google Analytics 4 (Optional)**: Set `PUBLIC_GA4_ID` at build time if behavioral traffic reports are needed alongside Search Console.
 
 ---
 
-## 6. Result Source Integration & Troubleshooting
+## 6. Result & Chart Integration Notes
 
 - **Result Formats Handled**:
-  - Full declaration (`459-80-460`) → marked `Declared` (`status: 'closed'`)
-  - Open-only declaration (`479-0`) → normalized to `479-0*-***` and marked `Live` (`status: 'live'`)
-  - Unannounced (`Loading...` / `***-**-***`) → marked `Waiting` (`status: 'waiting'`)
-- **Source Outage / Blocking**:
-  - `src/lib/results-service.ts` automatically fails over from `dpbossss.com` → `dpbossss.net` → `dpbosssattamatka.com`.
-  - If all three fail or return malformed HTML (`matchedCount < 20`), the endpoint serves the last-verified cached payload tagged `stale: true` and `source: 'cached-fallback'`, preserving original sync timestamps.
+  - Full declaration (`459-80-460`) → marked `RESULT` (`status: 'closed'`)
+  - Open-only declaration (`479-0`) → normalized to `479-0*-***` and marked `LIVE` (`status: 'live'`)
+  - Unannounced (`Loading...` / `***-**-***`) → marked `WAIT` (`status: 'waiting'`)
+- **Failover & Native Charts**:
+  - `src/lib/results-service.ts` fails over across configured server-side endpoints (`SOURCE_URL` / `SECONDARY_SOURCE_URL` / `TERTIARY_SOURCE_URL`) with a 6-hour fallback.
+  - `src/lib/chart-service.ts` extracts and strictly sanitizes weekly chart `<table>` markup (`table/thead/tbody/tr/th/td/br` only) for seamless first-party rendering.
 - **If upstream HTML markup changes**:
-  - Fetch a sample of the updated source HTML and update regex matchers in `src/lib/results-parser.ts`, then run `node scripts/test-parser.mjs` before deploying.
-- **If chart iframes show fallback notice**:
-  - `dpbossss.com` currently serves chart pages without `X-Frame-Options` or `frame-ancestors` restrictions. If a visitor's browser/network blocks third-party frames or the source enables framing headers later, `ChartEmbed.astro` provides a direct `"Open Source Chart →"` link and explanatory fallback block.
+  - Update matchers in `src/lib/results-parser.ts` and `src/lib/chart-service.ts`, then run `node scripts/test-parser.mjs` before deploying.

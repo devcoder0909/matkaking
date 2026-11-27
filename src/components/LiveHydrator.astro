@@ -6,6 +6,8 @@ interface Props {
 const { singleMarketSlug = '' } = Astro.props;
 ---
 
+<div id="live-hydrate-root" hidden></div>
+
 <script is:inline define:vars={{ singleMarketSlug }}>
   (function () {
     var API_URL = '/api/results.json';
@@ -13,125 +15,110 @@ const { singleMarketSlug = '' } = Astro.props;
     var inFlight = false;
     var lastCheckAt = 0;
 
-    function formatIstTime(iso) {
-      if (!iso) return 'Unavailable';
-      var d = new Date(iso);
-      if (isNaN(d.getTime())) return iso;
-      return (
-        d.toLocaleTimeString('en-IN', {
-          timeZone: 'Asia/Kolkata',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-          hour12: true,
-        }) + ' IST'
-      );
+    function statusLabel(status) {
+      if (status === 'live') return 'LIVE';
+      if (status === 'closed') return 'RESULT';
+      return 'WAIT';
     }
 
-    function formatIstDate(iso) {
-      var d = iso ? new Date(iso) : new Date();
-      if (isNaN(d.getTime())) d = new Date();
-      return d.toLocaleDateString('en-IN', {
-        timeZone: 'Asia/Kolkata',
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      });
-    }
-
-    function statusLabel(status, stale) {
-      if (stale && status !== 'waiting') return 'Cached';
-      if (status === 'live') return 'Live';
-      if (status === 'closed') return 'Declared';
-      return 'Waiting';
-    }
-
-    function applyResultToCard(card, item, stale, lastSync) {
-      var openEl = card.querySelector('.res-open');
-      var jodiEl = card.querySelector('.res-jodi');
-      var closeEl = card.querySelector('.res-close');
+    function applyResultToNode(root, item) {
+      var openEl = root.querySelector('.res-open');
+      var jodiEl = root.querySelector('.res-jodi');
+      var closeEl = root.querySelector('.res-close');
       if (openEl) openEl.textContent = item.open;
       if (jodiEl) jodiEl.textContent = item.jodi;
       if (closeEl) closeEl.textContent = item.close;
 
-      var statusEl = card.querySelector('.status-indicator');
+      var statusEl = root.querySelector('[data-sm="' + item.slug + '"]');
       if (statusEl) {
-        var effectiveStatus = stale && item.status === 'live' ? 'waiting' : item.status;
-        statusEl.setAttribute('data-status', effectiveStatus);
+        statusEl.setAttribute('data-status', item.status);
         var txtEl = statusEl.querySelector('.status-text');
-        if (txtEl) txtEl.textContent = statusLabel(item.status, stale);
-      }
-
-      var dateEl = card.querySelector('.result-date');
-      if (dateEl) dateEl.textContent = formatIstDate(lastSync);
-
-      var updEl = card.querySelector('.result-updated');
-      if (updEl) {
-        updEl.textContent = lastSync
-          ? (stale ? 'Cached ' : 'Synced ') + formatIstTime(lastSync)
-          : 'Awaiting source';
+        if (txtEl) txtEl.textContent = statusLabel(item.status);
       }
     }
 
-    function applyResultToDetail(item, data) {
-      var box = document.querySelector('[data-detail-market="' + singleMarketSlug + '"]');
-      if (!box) return;
+    function renderLiveGrid(items) {
+      var grid = document.getElementById('live-results-grid');
+      if (!grid) return;
 
-      var openEl = box.querySelector('.res-open');
-      var jodiEl = box.querySelector('.res-jodi');
-      var closeEl = box.querySelector('.res-close');
-      if (openEl) openEl.textContent = item.open;
-      if (jodiEl) jodiEl.textContent = item.jodi;
-      if (closeEl) closeEl.textContent = item.close;
-
-      var statusEl = box.querySelector('.status-indicator');
-      if (statusEl) {
-        var effectiveStatus = data.stale && item.status === 'live' ? 'waiting' : item.status;
-        statusEl.setAttribute('data-status', effectiveStatus);
-        var txtEl = statusEl.querySelector('.status-text');
-        if (txtEl) txtEl.textContent = statusLabel(item.status, data.stale);
+      var filterCat = grid.getAttribute('data-live-cat');
+      var liveItems = [];
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].status !== 'live') continue;
+        if (filterCat) {
+          var refCard = document.querySelector('[data-category-section] [data-market="' + items[i].slug + '"], .market-category:not(.live-section) [data-market="' + items[i].slug + '"]');
+          if (!refCard || refCard.getAttribute('data-category') !== filterCat) continue;
+        }
+        liveItems.push(items[i]);
       }
 
-      var dateEl = document.getElementById('detail-date');
-      if (dateEl) dateEl.textContent = formatIstDate(data.lastSync || data.checkedAt);
+      var badge = document.getElementById('live-count-badge');
+      if (badge) {
+        badge.textContent = liveItems.length > 0 ? liveItems.length + ' LIVE' : 'SCHEDULED';
+      }
 
-      var syncEl = document.getElementById('detail-sync');
-      if (syncEl) {
-        syncEl.textContent = data.lastSync
-          ? formatIstTime(data.lastSync) +
-            (data.stale ? ' (Cached Fallback — retrying)' : ' (Auto-sync every 60s)')
-          : 'Unavailable — auto-retrying in 60s';
+      if (liveItems.length === 0) {
+        grid.innerHTML =
+          '<p class="live-empty">No mid-draw Open results active right now. Scheduled Morning, Day &amp; Night markets update live below.</p>';
+        return;
       }
-    }
 
-    function updateSyncBar(data) {
-      var syncEl = document.getElementById('last-sync');
-      if (syncEl) {
-        syncEl.textContent = data.lastSync ? formatIstTime(data.lastSync) : 'Unavailable';
-      }
-      var dateEl = document.getElementById('result-date-global');
-      if (dateEl) {
-        dateEl.textContent = formatIstDate(data.lastSync || data.checkedAt);
-      }
-      var srcModEl = document.getElementById('source-modified');
-      if (srcModEl) {
-        srcModEl.textContent = data.sourceLastModified
-          ? formatIstTime(data.sourceLastModified)
-          : 'Not provided by source';
-      }
-      var pill = document.getElementById('sync-state');
-      if (pill) {
-        if (data.source === 'unavailable') {
-          pill.setAttribute('data-state', 'stale');
-          pill.textContent = 'Source Unavailable (60s retry)';
-        } else if (data.stale) {
-          pill.setAttribute('data-state', 'stale');
-          pill.textContent = 'Cached Fallback (60s retry)';
+      var frag = document.createDocumentFragment();
+      for (var j = 0; j < liveItems.length; j++) {
+        var it = liveItems[j];
+        var existing = document.querySelector(
+          '.market-category:not(.live-section) [data-market="' + it.slug + '"], [data-category-section] [data-market="' + it.slug + '"]'
+        );
+        if (existing) {
+          var clone = existing.cloneNode(true);
+          clone.classList.remove('is-hidden');
+          clone.classList.add('rc--live');
+          applyResultToNode(clone, it);
+          frag.appendChild(clone);
         } else {
-          pill.setAttribute('data-state', 'fresh');
-          pill.textContent = 'Verified Sync · 60s Auto';
+          var card = document.createElement('article');
+          card.className = 'rc rc--live';
+          card.setAttribute('data-market', it.slug);
+
+          var top = document.createElement('div');
+          top.className = 'rc-top';
+          var nameLink = document.createElement('a');
+          nameLink.className = 'rc-name';
+          nameLink.href = '/' + it.slug + '-result/';
+          nameLink.textContent = it.name || it.market;
+          top.appendChild(nameLink);
+
+          var right = document.createElement('div');
+          right.className = 'rc-right';
+          var pill = document.createElement('span');
+          pill.className = 'status-indicator';
+          pill.setAttribute('data-sm', it.slug);
+          pill.setAttribute('data-status', 'live');
+          pill.innerHTML = '<span class="status-dot" aria-hidden="true"></span><span class="status-text">LIVE</span>';
+          right.appendChild(pill);
+          top.appendChild(right);
+
+          var bot = document.createElement('div');
+          bot.className = 'rc-bot';
+          var numLink = document.createElement('a');
+          numLink.className = 'rc-num';
+          numLink.href = '/' + it.slug + '-result/';
+          numLink.setAttribute('data-rv', it.slug);
+          numLink.innerHTML =
+            '<span class="res-open"></span><span>-</span><span class="res-jodi"></span><span>-</span><span class="res-close"></span>';
+          numLink.querySelector('.res-open').textContent = it.open;
+          numLink.querySelector('.res-jodi').textContent = it.jodi;
+          numLink.querySelector('.res-close').textContent = it.close;
+          bot.appendChild(numLink);
+
+          card.appendChild(top);
+          card.appendChild(bot);
+          frag.appendChild(card);
         }
       }
+
+      grid.innerHTML = '';
+      grid.appendChild(frag);
     }
 
     async function fetchResults(isManual) {
@@ -142,7 +129,7 @@ const { singleMarketSlug = '' } = Astro.props;
       var refreshBtn = document.getElementById('btn-refresh-results');
       var prevBtnText = refreshBtn ? refreshBtn.textContent : '';
       if (isManual && refreshBtn) {
-        refreshBtn.textContent = 'Checking...';
+        refreshBtn.textContent = 'Updating...';
         refreshBtn.disabled = true;
       }
 
@@ -156,47 +143,43 @@ const { singleMarketSlug = '' } = Astro.props;
         var data = await res.json();
         if (!data || !Array.isArray(data.results)) return;
 
-        updateSyncBar(data);
-
         var map = Object.create(null);
         for (var i = 0; i < data.results.length; i++) {
           map[data.results[i].slug] = data.results[i];
         }
 
         if (singleMarketSlug && map[singleMarketSlug]) {
-          applyResultToDetail(map[singleMarketSlug], data);
+          var hero = document.querySelector('[data-detail-market="' + singleMarketSlug + '"]');
+          if (hero) applyResultToNode(hero, map[singleMarketSlug]);
         }
 
-        var cards = document.querySelectorAll('[data-market]');
+        var cards = document.querySelectorAll('.market-category [data-market], [data-category-section] [data-market]');
         for (var j = 0; j < cards.length; j++) {
-          var card = cards[j];
-          var slug = card.getAttribute('data-market');
+          var slug = cards[j].getAttribute('data-market');
           if (slug && map[slug]) {
-            applyResultToCard(card, map[slug], Boolean(data.stale), data.lastSync);
+            cards[j].classList.toggle('rc--live', map[slug].status === 'live');
+            applyResultToNode(cards[j], map[slug]);
           }
         }
+
+        renderLiveGrid(data.results);
       } catch (e) {
-        var pill = document.getElementById('sync-state');
-        if (pill) {
-          pill.setAttribute('data-state', 'stale');
-          pill.textContent = 'Retrying in 60s...';
-        }
+        // Silent background retry on next tick
       } finally {
         inFlight = false;
         if (isManual && refreshBtn) {
-          refreshBtn.textContent = prevBtnText || 'Refresh Results';
+          refreshBtn.textContent = prevBtnText || 'Refresh';
           refreshBtn.disabled = false;
         }
       }
     }
 
-    // Check if Edge HTMLRewriter already hydrated fresh numbers in the last 15 seconds
-    var syncBar = document.querySelector('[data-edge-synced="1"]');
-    var edgeSynced = Boolean(syncBar);
-    var syncedIso = syncBar ? syncBar.getAttribute('data-synced-at') : '';
-    var edgeAgeMs = syncedIso ? Date.now() - Date.parse(syncedIso) : 999999;
+    var rootMarker = document.getElementById('live-hydrate-root');
+    var edgeHydrated = rootMarker && rootMarker.getAttribute('data-edge-hydrated') === '1';
+    var checkedIso = rootMarker ? rootMarker.getAttribute('data-checked-at') : '';
+    var edgeAgeMs = checkedIso ? Date.now() - Date.parse(checkedIso) : 999999;
 
-    if (edgeSynced && edgeAgeMs >= 0 && edgeAgeMs < 15000) {
+    if (edgeHydrated && edgeAgeMs >= 0 && edgeAgeMs < 15000) {
       lastCheckAt = Date.now() - edgeAgeMs;
     } else {
       fetchResults(false);
