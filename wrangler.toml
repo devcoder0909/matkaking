@@ -1,0 +1,5 @@
+# Cloudflare Pages static-first configuration (Track A: Educational Archive)
+# No Workers, KV, D1, or paid bindings are configured.
+name = "civic-matka-history-archive"
+compatibility_date = "2026-11-27"
+pages_build_output_dir = "./public"
