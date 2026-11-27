@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import PageHeader from '../components/PageHeader.astro';
 import { SITE } from '../config';
 
 const title = 'Page Not Found (404) | Satta Matka Result';
@@ -14,18 +15,20 @@ const canonical = `${SITE.url}/404/`;
   <Header />
 
   <main class="container">
-    <section class="detail-hero" style="text-align:center;padding-block:3rem;">
-      <h1 class="page-h1">404 — Page Not Found</h1>
-      <p class="portal-subtitle" style="margin-inline:auto;margin-top:0.6rem;">
-        The market result or chart URL you requested does not exist or may have moved. Use the links below to find the market you are looking for.
-      </p>
-      <div class="btn-row" style="justify-content:center;margin-top:1.5rem;">
+    <PageHeader
+      eyebrow="HTTP 404"
+      title="404 — Page Not Found"
+      description="The market result or chart URL you requested does not exist or may have moved. Use the Back button or hub links below to browse live results."
+      backHref="/"
+      backLabel="Home"
+    >
+      <div class="btn-row" slot="actions" style="margin-top:8px;">
         <a class="btn btn--primary" href="/">Go to Homepage</a>
         <a class="btn" href="/markets/">All 188 Markets</a>
         <a class="btn" href="/jodi-chart/">Jodi Charts</a>
         <a class="btn" href="/panel-chart/">Panel Charts</a>
       </div>
-    </section>
+    </PageHeader>
   </main>
 
   <Footer />

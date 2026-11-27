@@ -81,6 +81,7 @@ const schemaGraph = buildPageSchemaGraph({
 
   <main class="container">
     <PageHeader
+      eyebrow={`${categoryLabels[market.category]} &middot; ${getTimeRange(market)} IST`}
       title={`${market.name} Jodi Chart Record`}
       description={analysis.summaryIntro}
       breadcrumbs={breadcrumbs}

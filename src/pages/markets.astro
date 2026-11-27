@@ -47,8 +47,9 @@ const schemaGraph = buildPageSchemaGraph({
 
   <main class="container">
     <PageHeader
+      eyebrow={`ALL ${markets.length} IST MARKETS`}
       title={`All Satta Matka Markets (${markets.length})`}
-      description={`Complete chronological directory of Morning (${morningStats.total}), Day (${dayStats.total}), and Night (${nightStats.total}) markets with IST open/close schedules and chart links.`}
+      description={`Complete chronological Satta Matka market directory covering Morning (${morningStats.total}), Day (${dayStats.total}), and Night (${nightStats.total}) open close timings, live updates, Jodi charts, and Panel charts.`}
       breadcrumbs={breadcrumbs}
       compact={true}
     />
@@ -69,15 +70,6 @@ const schemaGraph = buildPageSchemaGraph({
     <QuickNav />
 
     <div class="controls-bar">
-      <div class="controls-row">
-        <input
-          type="search"
-          id="dir-search"
-          class="search-input"
-          placeholder="Search any of 188 markets (e.g., Kalyan, Milan, Rajdhani)..."
-          aria-label="Search markets"
-        />
-      </div>
       <div class="filter-tabs" role="group" aria-label="Session filter">
         <button type="button" class="filter-tab" data-dir-cat="all" aria-pressed="true">All ({markets.length})</button>
         <button type="button" class="filter-tab" data-dir-cat="morning" aria-pressed="false">Morning ({morningStats.total})</button>
@@ -87,6 +79,16 @@ const schemaGraph = buildPageSchemaGraph({
     </div>
 
     <MarketGrid groupByCategory={true} />
+
+    <section class="prose-section">
+      <h2>Chronological Satta Matka Market Directory Guide</h2>
+      <p>
+        Every market in this {markets.length}-bazar directory is ordered chronologically from the earliest Morning opening at {morningStats.earliestOpen} IST through Day sessions ({dayStats.total} bazars) and overnight Night closings up to {nightStats.latestClose} IST. Use the top navbar search icon anytime to jump directly to any market result, weekly <a href="/jodi-chart/">Jodi Chart</a>, or 3-digit <a href="/panel-chart/">Panel Chart</a>.
+      </p>
+      <p>
+        Comparing session schedules? Explore <a href="/morning-markets/">Morning Matka Results</a>, <a href="/day-markets/">Day Matka Results</a>, <a href="/night-markets/">Night Matka Results</a>, the full <a href="/satta-matka-time-table/">Matka Time Table</a>, or verify all <a href="/matka-panna-patti-chart/">220 Panna Results</a>.
+      </p>
+    </section>
   </main>
 
   <Footer />
@@ -94,13 +96,17 @@ const schemaGraph = buildPageSchemaGraph({
 
   <script is:inline>
     (function () {
-      var input = document.getElementById('dir-search');
       var buttons = document.querySelectorAll('[data-dir-cat]');
       var sections = document.querySelectorAll('[data-category-section]');
       var currentCat = 'all';
+      var qParam = '';
+
+      try {
+        var params = new URLSearchParams(window.location.search);
+        qParam = (params.get('q') || '').trim().toLowerCase();
+      } catch (e) {}
 
       function filterDir() {
-        var q = (input && input.value ? input.value : '').trim().toLowerCase();
         for (var i = 0; i < sections.length; i++) {
           var sec = sections[i];
           var cat = sec.getAttribute('data-category-section');
@@ -108,11 +114,15 @@ const schemaGraph = buildPageSchemaGraph({
             sec.classList.add('is-hidden');
             continue;
           }
+          if (!qParam) {
+            sec.classList.remove('is-hidden');
+            continue;
+          }
           var cards = sec.querySelectorAll('[data-market]');
           var count = 0;
           for (var j = 0; j < cards.length; j++) {
             var name = cards[j].getAttribute('data-search') || '';
-            var ok = !q || name.indexOf(q) !== -1;
+            var ok = name.indexOf(qParam) !== -1;
             cards[j].classList.toggle('is-hidden', !ok);
             if (ok) count++;
           }
@@ -120,18 +130,7 @@ const schemaGraph = buildPageSchemaGraph({
         }
       }
 
-      try {
-        var params = new URLSearchParams(window.location.search);
-        var qParam = params.get('q');
-        if (qParam && input) {
-          input.value = qParam;
-        }
-      } catch (e) {}
-
-      if (input) {
-        input.addEventListener('input', filterDir);
-        if (input.value) filterDir();
-      }
+      if (qParam) filterDir();
       for (var b = 0; b < buttons.length; b++) {
         buttons[b].addEventListener('click', function () {
           currentCat = this.getAttribute('data-dir-cat') || 'all';

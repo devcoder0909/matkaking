@@ -122,6 +122,7 @@ const schemaGraph = buildPageSchemaGraph({
 
   <main class="container">
     <PageHeader
+      eyebrow={`${stats.total} ${category.toUpperCase()} MARKETS · ${stats.earliestOpen}–${stats.latestClose} IST`}
       title={copy.h1}
       description={copy.subtitle}
       breadcrumbs={breadcrumbs}
@@ -162,18 +163,6 @@ const schemaGraph = buildPageSchemaGraph({
       </div>
     </div>
 
-    <div class="controls-bar">
-      <div class="controls-row">
-        <input
-          type="search"
-          id="session-search"
-          class="search-input"
-          placeholder={`Filter ${stats.total} ${category} markets by name...`}
-          aria-label={`Search ${category} markets`}
-        />
-      </div>
-    </div>
-
     <section class="market-category" data-category-section={category} aria-label={stats.label}>
       <div class="section-header">
         <h2 class="section-heading">Chronological {stats.label} ({sessionMarkets.length})</h2>
@@ -182,18 +171,45 @@ const schemaGraph = buildPageSchemaGraph({
       <MarketGrid marketsList={sessionMarkets} groupByCategory={false} />
     </section>
 
-    <p
-      id="no-session-matches"
-      class="is-hidden"
-      style="padding:14px;background:var(--subtle);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--muted);"
-    >
-      No {category} markets match your filter. Clear search to see all {sessionMarkets.length} markets.
-    </p>
-
     <section class="prose-section">
       <h2>{copy.guideTitle}</h2>
       <p>{copy.intro}</p>
       <p>{copy.detail}</p>
+
+      <h3>Key {stats.label} Timings &amp; Historical Chart Links</h3>
+      <div class="table-wrap" style="margin-top:8px;">
+        <table class="data-table data-table--wide">
+          <thead>
+            <tr>
+              <th>Market</th>
+              <th>Open (IST)</th>
+              <th>Close (IST)</th>
+              <th>Charts</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sessionMarkets.slice(0, 8).map((m) => (
+              <tr>
+                <td><a href={getMarketUrl(m.slug)} style="font-weight:600;">{m.name} Result</a></td>
+                <td>{m.openTimeDisplay}</td>
+                <td>{m.closeTimeDisplay}{m.overnight ? ' (+1d)' : ''}</td>
+                <td class="chart-cell-links">
+                  {m.chartSlug ? (
+                    <>
+                      <a href={`/jodi-chart/${m.chartSlug}/`}>Jodi</a>
+                      <span aria-hidden="true">&middot;</span>
+                      <a href={`/panel-chart/${m.chartSlug}/`}>Panel</a>
+                    </>
+                  ) : (
+                    <span>Live</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
       <p>
         Compare draw timings inside the <a href={PILLAR_URLS.timetable}>188-Market IST Time Table</a>, browse all <a href={PILLAR_URLS.jodiHub}>Jodi Charts</a> and <a href={PILLAR_URLS.panelHub}>Panel Charts</a>, or inspect the <a href={PILLAR_URLS.pannaGuide}>220 Matka Panna &amp; Patti List</a>.
       </p>
@@ -208,24 +224,4 @@ const schemaGraph = buildPageSchemaGraph({
 
   <Footer />
   <LiveHydrator />
-
-  <script is:inline>
-    (function () {
-      var input = document.getElementById('session-search');
-      var cards = document.querySelectorAll('[data-category-section] [data-market]');
-      var empty = document.getElementById('no-session-matches');
-      if (!input) return;
-      input.addEventListener('input', function () {
-        var q = input.value.trim().toLowerCase();
-        var visible = 0;
-        for (var i = 0; i < cards.length; i++) {
-          var nm = cards[i].getAttribute('data-search') || '';
-          var ok = !q || nm.indexOf(q) !== -1;
-          cards[i].classList.toggle('is-hidden', !ok);
-          if (ok) visible++;
-        }
-        if (empty) empty.classList.toggle('is-hidden', visible > 0);
-      });
-    })();
-  </script>
 </BaseLayout>

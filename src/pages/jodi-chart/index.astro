@@ -42,8 +42,9 @@ const schemaGraph = buildPageSchemaGraph({
 
   <main class="container">
     <PageHeader
+      eyebrow={`${chartMarkets.length} WEEKLY JODI ARCHIVES`}
       title="Weekly Jodi Charts"
-      description={`Historical two-digit Jodi pair records across ${chartMarkets.length} markets organized by weekly schedules. Select any market below to view its integrated Jodi chart and IST timings.`}
+      description={`Browse verified Satta Matka Jodi chart records across ${chartMarkets.length} markets—covering Kalyan Jodi Chart, Main Bazar, Milan Day, Rajdhani Night, Sridevi, and Time Bazar (5, 6 & 7-day weekly schedules).`}
       breadcrumbs={breadcrumbs}
       compact={true}
     />
@@ -78,9 +79,13 @@ const schemaGraph = buildPageSchemaGraph({
     </div>
 
     <section class="prose-section">
-      <h2>What Is a Satta Matka Jodi Chart?</h2>
+      <h2>Satta Matka Jodi Chart Archives &amp; Weekly Pair Calculation</h2>
       <p>
-        A Jodi chart compiles the two-digit final outcome (<code>00</code> to <code>99</code>) for each active trading day across Monday through Sunday. The first digit derives from the Opening Panna sum, while the second digit comes from the Closing Panna sum.
+        A Satta Matka Jodi Chart compiles every historical two-digit pair outcome (<code>00</code> to <code>99</code>) week by week across each bazar's scheduled trading calendar (5-day Monday–Friday, 6-day Monday–Saturday, or 7-day Monday–Sunday). The first Jodi digit comes from summing the Open Panna digits modulo 10, while the second digit comes from summing the Close Panna modulo 10.
+      </p>
+      <h3>Popular Flagship Jodi Records</h3>
+      <p>
+        Explore heavily searched archives including <a href="/jodi-chart/kalyan/">Kalyan Jodi Chart</a>, <a href="/jodi-chart/kalyan-morning/">Kalyan Morning Jodi</a>, <a href="/jodi-chart/main-bazar/">Main Bazar Jodi Chart</a>, <a href="/jodi-chart/milan-day/">Milan Day Jodi Chart</a>, <a href="/jodi-chart/milan-night/">Milan Night Jodi</a>, <a href="/jodi-chart/rajdhani-night/">Rajdhani Night Jodi</a>, and <a href="/jodi-chart/sridevi/">Sridevi Jodi Chart</a>.
       </p>
       <p>
         Looking for full three-digit Open and Close Panna breakdowns? Visit our <a href="/panel-chart/">Panel Charts Directory</a>, explore <a href={PILLAR_URLS.howToRead}>How to Read Matka Result Math</a>, or check <a href={getMarketUrl('kalyan')}>Kalyan Result Today</a> and session hubs (<a href={SESSION_URLS.morning}>Morning</a>, <a href={SESSION_URLS.day}>Day</a>, <a href={SESSION_URLS.night}>Night</a>).

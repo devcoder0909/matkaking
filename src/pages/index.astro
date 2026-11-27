@@ -67,8 +67,9 @@ const schemaGraph = buildPageSchemaGraph({
 
   <main class="container">
     <PageHeader
+      eyebrow={`LIVE SATTA MATKA PORTAL · ${markets.length} MARKETS`}
       title="Satta Matka Results Today"
-      description={`Fast live Satta Matka results, IST draw schedules, weekly Jodi charts, and Panel charts across ${markets.length} markets.`}
+      description={`Check fastest live Satta Matka results today, Kalyan, Main Bazar, Milan Day & Night open-close timings, Matka Jodi records, and weekly Panel Patti charts across all ${markets.length} Morning, Day, and Night markets.`}
     />
 
     <section class="live-section" id="live-results-section" aria-labelledby="live-results-heading">
@@ -87,15 +88,6 @@ const schemaGraph = buildPageSchemaGraph({
     <QuickNav />
 
     <div class="controls-bar">
-      <div class="controls-row">
-        <input
-          type="search"
-          id="market-search"
-          class="search-input"
-          placeholder="Search 188 markets (e.g., Kalyan, Main Bazar, Milan)..."
-          aria-label="Filter markets by name"
-        />
-      </div>
       <div class="filter-tabs" role="group" aria-label="Filter markets by session">
         <button type="button" class="filter-tab" data-filter="all" aria-pressed="true">All ({markets.length})</button>
         <button type="button" class="filter-tab" data-filter="morning" aria-pressed="false">Morning ({morningStats.total})</button>
@@ -107,14 +99,6 @@ const schemaGraph = buildPageSchemaGraph({
     <div id="all-categories-wrapper">
       <MarketGrid groupByCategory={true} />
     </div>
-
-    <p
-      id="no-filter-matches"
-      class="is-hidden"
-      style="padding:14px;background:var(--subtle);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--muted);"
-    >
-      No markets match your current search filter. Clear search or tap All to view all {markets.length} markets.
-    </p>
 
     <section class="prose-section" aria-labelledby="charts-hub-heading">
       <h2 id="charts-hub-heading">Jodi Charts, Panel Charts &amp; Key Markets</h2>
@@ -164,44 +148,15 @@ const schemaGraph = buildPageSchemaGraph({
 
   <script is:inline>
     (function () {
-      var searchEl = document.getElementById('market-search');
       var tabs = document.querySelectorAll('.filter-tab');
       var categorySecs = document.querySelectorAll('[data-category-section]');
-      var emptyMsg = document.getElementById('no-filter-matches');
       var activeFilter = 'all';
 
       function applyFilters() {
-        var q = (searchEl && searchEl.value ? searchEl.value : '').trim().toLowerCase();
-        var visibleCount = 0;
-
         for (var s = 0; s < categorySecs.length; s++) {
-          var sec = categorySecs[s];
-          var cat = sec.getAttribute('data-category-section');
-          if (activeFilter !== 'all' && activeFilter !== cat) {
-            sec.classList.add('is-hidden');
-            continue;
-          }
-          var cards = sec.querySelectorAll('[data-market]');
-          var secVisible = 0;
-          for (var k = 0; k < cards.length; k++) {
-            var name = cards[k].getAttribute('data-search') || '';
-            var match = !q || name.indexOf(q) !== -1;
-            cards[k].classList.toggle('is-hidden', !match);
-            if (match) {
-              secVisible++;
-              visibleCount++;
-            }
-          }
-          sec.classList.toggle('is-hidden', secVisible === 0);
+          var cat = categorySecs[s].getAttribute('data-category-section');
+          categorySecs[s].classList.toggle('is-hidden', activeFilter !== 'all' && activeFilter !== cat);
         }
-
-        if (emptyMsg) {
-          emptyMsg.classList.toggle('is-hidden', visibleCount > 0);
-        }
-      }
-
-      if (searchEl) {
-        searchEl.addEventListener('input', applyFilters);
       }
 
       for (var t = 0; t < tabs.length; t++) {

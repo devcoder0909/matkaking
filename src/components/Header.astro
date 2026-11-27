@@ -32,35 +32,7 @@ function isActive(href: string): boolean {
       <span class="site-logo__text">SattaMatkaResult</span>
     </a>
 
-    <button
-      type="button"
-      class="nav-search-btn"
-      id="nav-search-trigger"
-      aria-label="Search all markets, Jodi and Panel charts"
-      aria-haspopup="dialog"
-      aria-controls="search-modal"
-    >
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-        <circle cx="11" cy="11" r="7.5" />
-        <path stroke-linecap="round" d="m20 20-3.8-3.8" />
-      </svg>
-      <span class="nav-search-btn__text">Search markets &amp; charts...</span>
-      <kbd class="nav-search-btn__kbd" aria-hidden="true">/</kbd>
-    </button>
-
-    <button
-      class="nav-toggle"
-      type="button"
-      aria-label="Toggle navigation menu"
-      aria-expanded="false"
-      aria-controls="nav-links"
-    >
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-      </svg>
-    </button>
-
-    <nav aria-label="Primary navigation">
+    <nav class="header-nav" aria-label="Primary navigation">
       <ul class="nav-links" id="nav-links">
         {navItems.map(({ label, href }) => (
           <li>
@@ -71,6 +43,36 @@ function isActive(href: string): boolean {
         ))}
       </ul>
     </nav>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="nav-search-btn"
+        id="nav-search-trigger"
+        aria-label="Search all markets, Jodi and Panel charts"
+        aria-haspopup="dialog"
+        aria-controls="search-modal"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7.5" />
+          <path stroke-linecap="round" d="m20 20-3.8-3.8" />
+        </svg>
+        <span class="nav-search-btn__text">Search...</span>
+        <kbd class="nav-search-btn__kbd" aria-hidden="true">/</kbd>
+      </button>
+
+      <button
+        class="nav-toggle"
+        type="button"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="nav-links"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -78,8 +80,13 @@ function isActive(href: string): boolean {
   <div class="search-modal__backdrop" data-close-search></div>
   <div class="search-modal__panel">
     <div class="search-modal__top">
-      <div class="container search-modal__bar">
+      <div class="search-modal__bar">
         <span class="sr-only" id="search-modal-title">Live Market and Chart Search</span>
+        <button type="button" id="search-modal-close" class="search-modal__back" aria-label="Close search">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
         <div class="search-modal__input-wrap">
           <svg class="search-modal__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
             <circle cx="11" cy="11" r="7.5" />
@@ -89,16 +96,15 @@ function isActive(href: string): boolean {
             type="search"
             id="global-search-input"
             class="search-modal__input"
-            placeholder="Search Kalyan, Main Bazar, Jodi or Panel charts..."
+            placeholder="Search Kalyan, Main Bazar, Jodi or Panel..."
             autocomplete="off"
             spellcheck="false"
             aria-label="Search markets, live results, Jodi and Panel charts"
           />
           <button type="button" id="global-search-clear" class="search-modal__clear" hidden aria-label="Clear search">Clear</button>
         </div>
-        <button type="button" id="search-modal-close" class="search-modal__close" aria-label="Close search">Close</button>
       </div>
-      <div class="container search-modal__subbar">
+      <div class="search-modal__subbar">
         <div class="search-modal__filters" role="group" aria-label="Filter results">
           <button type="button" class="filter-pill is-active" data-sfilter="all">All</button>
           <button type="button" class="filter-pill" data-sfilter="live">Live Now</button>
@@ -106,20 +112,25 @@ function isActive(href: string): boolean {
           <button type="button" class="filter-pill" data-sfilter="day">Day</button>
           <button type="button" class="filter-pill" data-sfilter="night">Night</button>
         </div>
-        <span class="search-modal__count" id="search-modal-count">Loading markets...</span>
       </div>
     </div>
 
-    <div class="container search-modal__body">
-      <div class="search-quick-row" id="search-quick-chips">
-        <span class="search-quick-label">Popular:</span>
-        <button type="button" class="search-qchip" data-qpick="kalyan">Kalyan</button>
-        <button type="button" class="search-qchip" data-qpick="main bazar">Main Bazar</button>
-        <button type="button" class="search-qchip" data-qpick="milan">Milan Day / Night</button>
-        <button type="button" class="search-qchip" data-qpick="rajdhani">Rajdhani</button>
-        <button type="button" class="search-qchip" data-qpick="sridevi">Sridevi</button>
-        <button type="button" class="search-qchip" data-qpick="time bazar">Time Bazar</button>
-        <a class="search-qchip search-qchip--link" href="/matka-panna-patti-chart/">220 Panna Chart</a>
+    <div class="search-modal__body">
+      <div class="search-quick-wrap" id="search-quick-chips">
+        <div class="search-quick-label">Popular Searches</div>
+        <div class="search-quick-row">
+          <button type="button" class="search-qchip" data-qpick="kalyan">Kalyan</button>
+          <button type="button" class="search-qchip" data-qpick="main bazar">Main Bazar</button>
+          <button type="button" class="search-qchip" data-qpick="milan">Milan Day / Night</button>
+          <button type="button" class="search-qchip" data-qpick="rajdhani">Rajdhani</button>
+          <button type="button" class="search-qchip" data-qpick="sridevi">Sridevi</button>
+          <button type="button" class="search-qchip" data-qpick="time bazar">Time Bazar</button>
+          <a class="search-qchip" href="/matka-panna-patti-chart/">220 Panna Chart</a>
+        </div>
+      </div>
+
+      <div class="search-modal__meta-row">
+        <span class="search-modal__count" id="search-modal-count">Loading markets...</span>
       </div>
 
       <div class="search-results-list" id="global-search-results" aria-live="polite"></div>
@@ -252,21 +263,22 @@ function isActive(href: string): boolean {
         var m = shown[j];
         var meta = statusMeta(m.slug);
         var dot = meta.status === 'live' ? '<span class="status-dot" aria-hidden="true"></span>' : '';
+        var liveCls = meta.status === 'live' ? ' rc--live' : '';
         var chartLinks = m.chartSlug
           ? '<a class="sr-chip" href="/jodi-chart/' + esc(m.chartSlug) + '/">Jodi</a>' +
             '<a class="sr-chip" href="/panel-chart/' + esc(m.chartSlug) + '/">Panel</a>'
           : '';
         html +=
-          '<div class="sr-item">' +
-            '<div class="sr-main">' +
-              '<div class="sr-title-row">' +
+          '<div class="sr-item' + liveCls + '">' +
+            '<div class="sr-head">' +
+              '<div class="sr-main">' +
                 '<a class="sr-name" href="/' + esc(m.slug) + '-result/">' + esc(m.name) + '</a>' +
+                '<div class="sr-meta">' + esc(catNames[m.cat] || m.cat) + ' &middot; ' + esc(m.time) + ' IST &middot; ' + esc(m.days) + 'd</div>' +
+              '</div>' +
+              '<div class="sr-right">' +
+                '<div class="sr-num"><span>' + esc(meta.open) + '</span><span>-</span><span class="res-jodi">' + esc(meta.jodi) + '</span><span>-</span><span>' + esc(meta.close) + '</span></div>' +
                 '<span class="status-indicator" data-status="' + esc(meta.status) + '">' + dot + '<span class="status-text">' + meta.label + '</span></span>' +
               '</div>' +
-              '<div class="sr-meta">' + esc(catNames[m.cat] || m.cat) + ' &middot; ' + esc(m.time) + ' IST &middot; ' + esc(m.days) + ' Days/Wk</div>' +
-            '</div>' +
-            '<div class="sr-num">' +
-              '<span>' + esc(meta.open) + '</span><span>-</span><span class="res-jodi">' + esc(meta.jodi) + '</span><span>-</span><span>' + esc(meta.close) + '</span>' +
             '</div>' +
             '<div class="sr-actions">' +
               '<a class="sr-chip sr-chip--primary" href="/' + esc(m.slug) + '-result/">Result</a>' +

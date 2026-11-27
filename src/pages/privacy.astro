@@ -27,20 +27,27 @@ const schemas = [
 
   <main class="container">
     <PageHeader
+      eyebrow="ZERO-ACCOUNT PRIVACY"
       title="Privacy Policy"
-      description="SattaMatkaResult.online collects no personal accounts, login credentials, or payment data."
+      description="Privacy policy detailing SattaMatkaResult.online zero-account, zero-login architecture, minimal technical headers, and transparent analytics policy."
       breadcrumbs={breadcrumbs}
       compact={true}
     />
 
     <section class="prose-section">
-      <h2>Data Collection &amp; Zero User Storage</h2>
+      <h2>Zero User Accounts &amp; Zero Personal Data Collection</h2>
       <p>
-        We do not require registration, authentication, email addresses, or phone numbers. This website uses no database to store visitor profiles.
+        SattaMatkaResult.online is engineered as a public informational website requiring zero user accounts. Visitors never create profiles, verify phone numbers, submit emails, log in with passwords, or share banking details to view Matka timings, live results, Jodi charts, or Panel charts. Because we maintain no user database, personal visitor records are never collected, stored, sold, or shared with third-party data brokers.
       </p>
-      <h2>Edge Hosting &amp; Performance Analytics</h2>
+
+      <h2>Edge Delivery, Logs &amp; Essential Technical Data</h2>
       <p>
-        Pages are delivered via global edge routing designed for low-latency mobile access. If privacy-preserving web analytics is enabled, only aggregate page-view and Core Web Vitals metrics are recorded without personal identifiers.
+        Static pages and API responses are routed over global edge infrastructure for low-latency mobile access and zero stale HTML caching. Standard network edge layers may process transient HTTP metadata (such as requested path, timestamp, and anonymized connection status) strictly to protect infrastructure availability and mitigate automated abuse. Where aggregate performance analytics is active, only non-identifying page views and Core Web Vitals telemetry are measured.
+      </p>
+
+      <h2>External Links &amp; Security Policy</h2>
+      <p>
+        We enforce strict content-type, frame-protection, and referrer-policy HTTP headers across every route. If you access related documentation across our portal, review our <a href="/disclaimer/">Disclaimer</a>, <a href="/terms/">Terms of Use</a>, <a href="/about/">Platform Standards</a>, or return to the <a href="/">Homepage</a>.
       </p>
     </section>
   </main>

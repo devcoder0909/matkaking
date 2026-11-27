@@ -65,18 +65,32 @@ const schemaGraph = buildPageSchemaGraph({
   <Header />
 
   <main class="container">
-    <Breadcrumb items={breadcrumbs} />
-
     <section class="detail-hero" data-detail-market={market.slug}>
-      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
+      <div class="page-header__nav">
+        <a
+          href={sessionUrl}
+          class="page-back-btn"
+          aria-label={`Back to ${categoryLabels[market.category]}`}
+          onclick="if(document.referrer&&document.referrer.indexOf(location.origin)===0&&history.length>1){event.preventDefault();history.back();}"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6" />
+          </svg>
+          <span>Back</span>
+        </a>
+        <Breadcrumb items={breadcrumbs} />
+      </div>
+
+      <div class="page-header__hero">
+        <p class="page-header__eyebrow">{categoryLabels[market.category]} &middot; {timeRange} IST</p>
         <h1 class="page-h1">{market.name} Result Today</h1>
+        <p class="portal-subtitle">
+          Slot #{analysis.rankCategory} of {analysis.categoryTotal} (#{analysis.rankAll}/{markets.length} daily) &middot; {getScheduleDaysLabel(market.tradingDays)} &middot; Open &amp; Close Live Updates
+        </p>
         <span class="status-indicator" data-sm={market.slug} data-status="waiting">
           <span class="status-text">WAITING</span>
         </span>
       </div>
-      <p class="portal-subtitle" style="margin-top:0.4rem;">
-        <a href={sessionUrl} style="font-weight:600;">{categoryLabels[market.category]}</a> &middot; Slot #{analysis.rankCategory} of {analysis.categoryTotal} (#{analysis.rankAll}/{markets.length} daily) &middot; {timeRange} IST ({getScheduleDaysLabel(market.tradingDays)})
-      </p>
 
       <div class="detail-result-box">
         <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">

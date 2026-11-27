@@ -4,20 +4,58 @@ import Breadcrumb, { type BreadcrumbItem } from './Breadcrumb.astro';
 interface Props {
   title: string;
   description?: string;
+  eyebrow?: string;
   breadcrumbs?: BreadcrumbItem[];
+  backHref?: string;
+  backLabel?: string;
   compact?: boolean;
 }
 
-const { title, description, breadcrumbs, compact = false } = Astro.props;
+const {
+  title,
+  description,
+  eyebrow,
+  breadcrumbs,
+  backHref,
+  backLabel,
+  compact = false,
+} = Astro.props;
+
+const parentCrumb =
+  breadcrumbs && breadcrumbs.length >= 2 ? breadcrumbs[breadcrumbs.length - 2] : undefined;
+const resolvedBackHref = backHref || parentCrumb?.href || (breadcrumbs && breadcrumbs.length > 0 ? '/' : '');
+const resolvedBackLabel = backLabel || (parentCrumb?.label ? parentCrumb.label : 'Back');
+const hasActions = Astro.slots.has('actions');
 ---
 
 <section class:list={['page-header', compact && 'page-header--compact']}>
-  {breadcrumbs && breadcrumbs.length > 0 && <Breadcrumb items={breadcrumbs} />}
-  <div class="page-header__row">
-    <div class="page-header__copy">
-      <h1 class="page-h1">{title}</h1>
-      {description && <p class="portal-subtitle">{description}</p>}
+  {(resolvedBackHref || (breadcrumbs && breadcrumbs.length > 0)) && (
+    <div class="page-header__nav">
+      {resolvedBackHref && (
+        <a
+          href={resolvedBackHref}
+          class="page-back-btn"
+          aria-label={`Back to ${resolvedBackLabel}`}
+          onclick="if(document.referrer&&document.referrer.indexOf(location.origin)===0&&history.length>1){event.preventDefault();history.back();}"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6" />
+          </svg>
+          <span>Back</span>
+        </a>
+      )}
+      {breadcrumbs && breadcrumbs.length > 0 && <Breadcrumb items={breadcrumbs} />}
     </div>
-    <slot name="actions" />
+  )}
+
+  <div class="page-header__hero">
+    {eyebrow && <p class="page-header__eyebrow">{eyebrow}</p>}
+    <h1 class="page-h1">{title}</h1>
+    {description && <p class="portal-subtitle">{description}</p>}
+    {hasActions && (
+      <div class="page-header__actions">
+        <slot name="actions" />
+      </div>
+    )}
   </div>
 </section>
