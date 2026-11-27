@@ -4,6 +4,7 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import ChartEmbed from '../../components/ChartEmbed.astro';
+import LiveHydrator from '../../components/LiveHydrator.astro';
 import { CHART_BASE_URLS, PILLAR_URLS } from '../../config';
 import {
   categoryLabels,
@@ -166,4 +167,5 @@ const schemaGraph = buildPageSchemaGraph({
   </main>
 
   <Footer />
+  <LiveHydrator singleMarketSlug={market.slug} />
 </BaseLayout>

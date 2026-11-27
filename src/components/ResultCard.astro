@@ -18,18 +18,15 @@ const resultUrl = getMarketUrl(market.slug);
   data-category={market.category}
   data-search={market.name.toLowerCase()}
 >
-  <div class="rc-top">
-    <a class="rc-name" href={resultUrl}>{market.name}</a>
-    <div class="rc-right">
+  <div class="rc-head">
+    <div class="rc-title-col">
+      <a class="rc-name" href={resultUrl}>{market.name}</a>
       <span class="rc-time">{timeRange}</span>
-      <span class="status-indicator" data-sm={market.slug} data-status="waiting">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span class="status-text">WAIT</span>
-      </span>
     </div>
+    <span class="status-indicator" data-sm={market.slug} data-status="waiting"></span>
   </div>
 
-  <div class="rc-bot">
+  <div class="rc-body">
     <a class="rc-num" href={resultUrl} data-rv={market.slug} aria-live="polite">
       <span class="res-open">***</span><span>-</span><span class="res-jodi">**</span><span>-</span><span class="res-close">***</span>
     </a>

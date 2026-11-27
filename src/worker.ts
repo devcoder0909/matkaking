@@ -3,7 +3,11 @@ import {
   handleResultsRequest,
   type LiveResultsEnv,
 } from './lib/results-service.ts';
-import { getNativeChartHtml, handleChartApiRequest } from './lib/chart-service.ts';
+import {
+  getNativeChartHtml,
+  handleChartApiRequest,
+  type ChartResponse,
+} from './lib/chart-service.ts';
 import type { MarketResult } from './lib/results-parser.ts';
 import { MARKETS_CATALOG } from './data/markets-catalog.ts';
 
@@ -44,9 +48,7 @@ function escapeHtml(text: string): string {
 }
 
 function statusTextLabel(status: MarketResult['status']): string {
-  if (status === 'live') return 'LIVE';
-  if (status === 'closed') return 'RESULT';
-  return 'WAIT';
+  return status === 'live' ? 'LIVE' : '';
 }
 
 function buildLiveCardHtml(item: MarketResult): string {
@@ -58,13 +60,13 @@ function buildLiveCardHtml(item: MarketResult): string {
   const panelLink =
     m?.hasPanelChart && m.chartSlug ? `<a class="rc-chip" href="/panel-chart/${m.chartSlug}/">Panel</a>` : '';
 
-  return `<article class="rc rc--live" data-market="${item.slug}" data-category="${m?.category || ''}" data-search="${name.toLowerCase()}"><div class="rc-top"><a class="rc-name" href="/${item.slug}-result/">${name}</a><div class="rc-right">${timeRange ? `<span class="rc-time">${timeRange}</span>` : ''}<span class="status-indicator" data-sm="${item.slug}" data-status="live"><span class="status-dot" aria-hidden="true"></span><span class="status-text">LIVE</span></span></div></div><div class="rc-bot"><a class="rc-num" href="/${item.slug}-result/" data-rv="${item.slug}" aria-live="polite"><span class="res-open">${item.open}</span><span>-</span><span class="res-jodi">${item.jodi}</span><span>-</span><span class="res-close">${item.close}</span></a><div class="rc-chips">${jodiLink}${panelLink}</div></div></article>`;
+  return `<article class="rc rc--live" data-market="${item.slug}" data-category="${m?.category || ''}" data-search="${name.toLowerCase()}"><div class="rc-head"><div class="rc-title-col"><a class="rc-name" href="/${item.slug}-result/">${name}</a>${timeRange ? `<span class="rc-time">${timeRange}</span>` : ''}</div><span class="status-indicator" data-sm="${item.slug}" data-status="live"><span class="status-dot" aria-hidden="true"></span><span class="status-text">LIVE</span></span></div><div class="rc-body"><a class="rc-num" href="/${item.slug}-result/" data-rv="${item.slug}" aria-live="polite"><span class="res-open">${item.open}</span><span>-</span><span class="res-jodi">${item.jodi}</span><span>-</span><span class="res-close">${item.close}</span></a><div class="rc-chips">${jodiLink}${panelLink}</div></div></article>`;
 }
 
 function hydrateHtmlResponse(
   assetRes: Response,
   payload: Awaited<ReturnType<typeof getLiveResultsPayload>>['payload'],
-  nativeChart?: { html: string; available: boolean } | null
+  nativeChart?: ChartResponse | null
 ): Response {
   const headers = new Headers(assetRes.headers);
   headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
@@ -85,12 +87,39 @@ function hydrateHtmlResponse(
 
   if (nativeChart && nativeChart.available && nativeChart.html) {
     headers.set('X-Chart-SSR', '1');
-    rewriter = rewriter.on('#native-chart-mount', {
-      element(el) {
-        el.setAttribute('data-chart-ssr', '1');
-        el.setInnerContent(nativeChart.html, { html: true });
-      },
-    });
+    rewriter = rewriter
+      .on('#native-chart-mount', {
+        element(el) {
+          el.setAttribute('data-chart-ssr', '1');
+          el.setAttribute('data-has-more', nativeChart.hasMoreArchive ? '1' : '0');
+          el.setAttribute('data-is-full', nativeChart.isFull ? '1' : '0');
+          el.setInnerContent(nativeChart.html, { html: true });
+        },
+      })
+      .on('#btn-toggle-full-chart, #btn-toggle-full-chart-bottom', {
+        element(el) {
+          if (nativeChart.hasMoreArchive) {
+            el.setAttribute('class', 'btn btn--outline');
+            el.setInnerContent(
+              nativeChart.isFull
+                ? 'Show Latest Years Only'
+                : 'Show Full Chart (Old Years)'
+            );
+          } else {
+            el.setAttribute('class', 'btn is-hidden');
+          }
+        },
+      })
+      .on('#chart-range-meta', {
+        element(el) {
+          const spanLabel = nativeChart.isFull
+            ? `Full Archive (${nativeChart.shownRows} weeks · ${nativeChart.daysCount} Days)`
+            : nativeChart.hasMoreArchive
+            ? `Latest Years (${nativeChart.shownRows} weeks · ${nativeChart.daysCount} Days)`
+            : `${nativeChart.shownRows} weeks · ${nativeChart.daysCount} Days`;
+          el.setInnerContent(spanLabel);
+        },
+      });
     modified = true;
   }
 
@@ -119,8 +148,11 @@ function hydrateHtmlResponse(
           const item = bySlug.get(slug);
           if (!item) return;
           el.setAttribute('data-status', item.status);
+          const lbl = statusTextLabel(item.status);
           el.setInnerContent(
-            `<span class="status-dot" aria-hidden="true"></span><span class="status-text">${statusTextLabel(item.status)}</span>`,
+            lbl
+              ? `<span class="status-dot" aria-hidden="true"></span><span class="status-text">${lbl}</span>`
+              : '',
             { html: true }
           );
         },
@@ -134,7 +166,7 @@ function hydrateHtmlResponse(
 
           if (scoped.length === 0) {
             el.setInnerContent(
-              '<p class="live-empty">No mid-draw Open results active right now. Scheduled Morning, Day &amp; Night markets update live below.</p>',
+              '<p class="live-empty">No mid-draw LIVE markets right now. Active Morning, Day &amp; Night markets appear below.</p>',
               { html: true }
             );
           } else {
@@ -148,7 +180,13 @@ function hydrateHtmlResponse(
           const count = filterCat
             ? liveItems.filter((item) => catalogBySlug.get(item.slug)?.category === filterCat).length
             : liveItems.length;
-          el.setInnerContent(count > 0 ? `${count} LIVE` : 'SCHEDULED');
+          if (count > 0) {
+            el.setAttribute('class', 'live-badge');
+            el.setInnerContent(`${count} LIVE`);
+          } else {
+            el.setAttribute('class', 'live-badge live-badge--idle');
+            el.setInnerContent('SCHEDULED');
+          }
         },
       })
       .on('#live-hydrate-root', {
@@ -216,18 +254,24 @@ export default {
     if (chartMatch) {
       const chartType = chartMatch[1] as 'jodi' | 'panel';
       const chartSlug = chartMatch[2];
-      const nativeChart = await getNativeChartHtml(
-        url.origin,
-        env,
-        chartType,
-        chartSlug,
-        (p) => ctx.waitUntil(p),
-        2200
-      );
-      return hydrateHtmlResponse(assetRes, null, nativeChart);
+      const fullMode = url.searchParams.get('full') === '1';
+
+      const [nativeChart, resultsOutcome] = await Promise.all([
+        getNativeChartHtml(
+          url.origin,
+          env,
+          chartType,
+          chartSlug,
+          fullMode,
+          (p) => ctx.waitUntil(p),
+          2200
+        ),
+        getLiveResultsPayload(url.origin, env, (p) => ctx.waitUntil(p), { maxWaitMs: 2000 }),
+      ]);
+
+      return hydrateHtmlResponse(assetRes, resultsOutcome.payload, nativeChart);
     }
 
-    // Only fetch/hydrate live results on pages that display result cards or detail boxes
     const needsResults =
       url.pathname === '/' ||
       url.pathname === '/markets/' ||

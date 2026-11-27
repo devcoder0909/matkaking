@@ -29,7 +29,7 @@ Astro Static Site + Client Refresh (src/components/LiveHydrator.astro)
 ```
 
 ### Cloudflare Free-Tier Compliance
-- **Workers Static Assets Free**: Unlimited static non-HTML assets (icons, OG image, robots, sitemaps bypass Worker); 565 HTML pages (`max ~211 KB`); 100,000 Worker invocations/day (shared single-flight 45s upstream cache + native `<1–2ms` C++ `HTMLRewriter` transformation keeps CPU well under 10ms).
+- **Workers Static Assets Free**: Unlimited static non-HTML assets (icons, OG image, robots, sitemaps bypass Worker); 565 HTML pages (`max ~195 KB`); 100,000 Worker invocations/day (shared single-flight 45s upstream cache + native `<1–2ms` C++ `HTMLRewriter` transformation keeps CPU well under 10ms).
 - **No Database / No KV / No Paid APIs**: Zero storage costs; verified market catalog (`188` markets) and mathematical `220` Panna table are static JSON/TS compiled directly into the bundle.
 
 ---

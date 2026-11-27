@@ -15,12 +15,6 @@ const { singleMarketSlug = '' } = Astro.props;
     var inFlight = false;
     var lastCheckAt = 0;
 
-    function statusLabel(status) {
-      if (status === 'live') return 'LIVE';
-      if (status === 'closed') return 'RESULT';
-      return 'WAIT';
-    }
-
     function applyResultToNode(root, item) {
       var openEl = root.querySelector('.res-open');
       var jodiEl = root.querySelector('.res-jodi');
@@ -32,8 +26,12 @@ const { singleMarketSlug = '' } = Astro.props;
       var statusEl = root.querySelector('[data-sm="' + item.slug + '"]');
       if (statusEl) {
         statusEl.setAttribute('data-status', item.status);
-        var txtEl = statusEl.querySelector('.status-text');
-        if (txtEl) txtEl.textContent = statusLabel(item.status);
+        if (item.status === 'live') {
+          statusEl.innerHTML =
+            '<span class="status-dot" aria-hidden="true"></span><span class="status-text">LIVE</span>';
+        } else {
+          statusEl.innerHTML = '';
+        }
       }
     }
 
@@ -46,7 +44,9 @@ const { singleMarketSlug = '' } = Astro.props;
       for (var i = 0; i < items.length; i++) {
         if (items[i].status !== 'live') continue;
         if (filterCat) {
-          var refCard = document.querySelector('[data-category-section] [data-market="' + items[i].slug + '"], .market-category:not(.live-section) [data-market="' + items[i].slug + '"]');
+          var refCard = document.querySelector(
+            '[data-category-section] [data-market="' + items[i].slug + '"]'
+          );
           if (!refCard || refCard.getAttribute('data-category') !== filterCat) continue;
         }
         liveItems.push(items[i]);
@@ -54,12 +54,18 @@ const { singleMarketSlug = '' } = Astro.props;
 
       var badge = document.getElementById('live-count-badge');
       if (badge) {
-        badge.textContent = liveItems.length > 0 ? liveItems.length + ' LIVE' : 'SCHEDULED';
+        if (liveItems.length > 0) {
+          badge.className = 'live-badge';
+          badge.textContent = liveItems.length + ' LIVE';
+        } else {
+          badge.className = 'live-badge live-badge--idle';
+          badge.textContent = 'SCHEDULED';
+        }
       }
 
       if (liveItems.length === 0) {
         grid.innerHTML =
-          '<p class="live-empty">No mid-draw Open results active right now. Scheduled Morning, Day &amp; Night markets update live below.</p>';
+          '<p class="live-empty">No mid-draw LIVE markets right now. Active Morning, Day &amp; Night markets appear below.</p>';
         return;
       }
 
@@ -67,7 +73,11 @@ const { singleMarketSlug = '' } = Astro.props;
       for (var j = 0; j < liveItems.length; j++) {
         var it = liveItems[j];
         var existing = document.querySelector(
-          '.market-category:not(.live-section) [data-market="' + it.slug + '"], [data-category-section] [data-market="' + it.slug + '"]'
+          '.market-category:not(.live-section) [data-market="' +
+            it.slug +
+            '"], [data-category-section] [data-market="' +
+            it.slug +
+            '"]'
         );
         if (existing) {
           var clone = existing.cloneNode(true);
@@ -80,26 +90,27 @@ const { singleMarketSlug = '' } = Astro.props;
           card.className = 'rc rc--live';
           card.setAttribute('data-market', it.slug);
 
-          var top = document.createElement('div');
-          top.className = 'rc-top';
+          var head = document.createElement('div');
+          head.className = 'rc-head';
+          var titleCol = document.createElement('div');
+          titleCol.className = 'rc-title-col';
           var nameLink = document.createElement('a');
           nameLink.className = 'rc-name';
           nameLink.href = '/' + it.slug + '-result/';
           nameLink.textContent = it.name || it.market;
-          top.appendChild(nameLink);
+          titleCol.appendChild(nameLink);
+          head.appendChild(titleCol);
 
-          var right = document.createElement('div');
-          right.className = 'rc-right';
           var pill = document.createElement('span');
           pill.className = 'status-indicator';
           pill.setAttribute('data-sm', it.slug);
           pill.setAttribute('data-status', 'live');
-          pill.innerHTML = '<span class="status-dot" aria-hidden="true"></span><span class="status-text">LIVE</span>';
-          right.appendChild(pill);
-          top.appendChild(right);
+          pill.innerHTML =
+            '<span class="status-dot" aria-hidden="true"></span><span class="status-text">LIVE</span>';
+          head.appendChild(pill);
 
-          var bot = document.createElement('div');
-          bot.className = 'rc-bot';
+          var body = document.createElement('div');
+          body.className = 'rc-body';
           var numLink = document.createElement('a');
           numLink.className = 'rc-num';
           numLink.href = '/' + it.slug + '-result/';
@@ -109,10 +120,10 @@ const { singleMarketSlug = '' } = Astro.props;
           numLink.querySelector('.res-open').textContent = it.open;
           numLink.querySelector('.res-jodi').textContent = it.jodi;
           numLink.querySelector('.res-close').textContent = it.close;
-          bot.appendChild(numLink);
+          body.appendChild(numLink);
 
-          card.appendChild(top);
-          card.appendChild(bot);
+          card.appendChild(head);
+          card.appendChild(body);
           frag.appendChild(card);
         }
       }
@@ -151,9 +162,13 @@ const { singleMarketSlug = '' } = Astro.props;
         if (singleMarketSlug && map[singleMarketSlug]) {
           var hero = document.querySelector('[data-detail-market="' + singleMarketSlug + '"]');
           if (hero) applyResultToNode(hero, map[singleMarketSlug]);
+          var chartBottom = document.querySelector('[data-chart-bottom-market="' + singleMarketSlug + '"]');
+          if (chartBottom) applyResultToNode(chartBottom, map[singleMarketSlug]);
         }
 
-        var cards = document.querySelectorAll('.market-category [data-market], [data-category-section] [data-market]');
+        var cards = document.querySelectorAll(
+          '.market-category [data-market], [data-category-section] [data-market]'
+        );
         for (var j = 0; j < cards.length; j++) {
           var slug = cards[j].getAttribute('data-market');
           if (slug && map[slug]) {
@@ -164,7 +179,7 @@ const { singleMarketSlug = '' } = Astro.props;
 
         renderLiveGrid(data.results);
       } catch (e) {
-        // Silent background retry on next tick
+        // Retry quietly on next interval
       } finally {
         inFlight = false;
         if (isManual && refreshBtn) {

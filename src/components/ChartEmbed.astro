@@ -1,6 +1,6 @@
 ---
 import type { Market } from '../data/markets';
-import { getTimeRange } from '../data/markets';
+import { getMarketUrl, getTimeRange } from '../data/markets';
 
 interface Props {
   market: Market;
@@ -10,6 +10,22 @@ interface Props {
 const { market, type } = Astro.props;
 const label = type === 'jodi' ? 'Jodi Record Table' : 'Panel & Patti Record Table';
 ---
+
+<div id="chart-top" class="chart-controls-bar">
+  <span id="chart-range-meta" style="font-size:13px;font-weight:600;color:var(--muted);">
+    {market.name} &middot; {getTimeRange(market)} IST
+  </span>
+  <div class="btn-row" style="margin-top:0;">
+    <a class="btn btn--outline" href="#chart-bottom">Go to Bottom &darr;</a>
+    <button
+      type="button"
+      class="btn is-hidden"
+      id="btn-toggle-full-chart"
+    >
+      Show Full Chart (Old Years)
+    </button>
+  </div>
+</div>
 
 <div class="chart-wrapper">
   <div class="chart-head-bar">
@@ -27,30 +43,135 @@ const label = type === 'jodi' ? 'Jodi Record Table' : 'Panel & Patti Record Tabl
   </div>
 </div>
 
+<section
+  id="chart-bottom"
+  class="chart-bottom-box"
+  data-chart-bottom-market={market.slug}
+>
+  <div class="chart-bottom-result">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <strong style="font-size:15px;">{market.name} Latest Result</strong>
+      <span class="status-indicator" data-sm={market.slug} data-status="waiting"></span>
+    </div>
+    <a
+      href={getMarketUrl(market.slug)}
+      class="rc-num"
+      data-rv={market.slug}
+      style="font-size:1.55rem;"
+      aria-live="polite"
+    >
+      <span class="res-open">***</span><span>-</span><span class="res-jodi">**</span><span>-</span><span class="res-close">***</span>
+    </a>
+  </div>
+
+  <div class="btn-row" style="margin-top:0;">
+    <button type="button" class="btn-refresh" id="btn-refresh-results">Refresh Result</button>
+    <button
+      type="button"
+      class="btn is-hidden"
+      id="btn-toggle-full-chart-bottom"
+    >
+      Show Full Chart (Old Years)
+    </button>
+    <a class="btn btn--outline" href="#chart-top">Go to Top &uarr;</a>
+  </div>
+</section>
+
 <script is:inline>
   (function () {
     var mount = document.getElementById('native-chart-mount');
     if (!mount) return;
-    if (mount.getAttribute('data-chart-ssr') === '1') return;
 
     var chartType = mount.getAttribute('data-chart-type');
     var chartSlug = mount.getAttribute('data-chart-slug');
-    if (!chartType || !chartSlug) return;
+    var topBtn = document.getElementById('btn-toggle-full-chart');
+    var botBtn = document.getElementById('btn-toggle-full-chart-bottom');
+    var metaEl = document.getElementById('chart-range-meta');
 
-    fetch('/api/chart.html?type=' + encodeURIComponent(chartType) + '&slug=' + encodeURIComponent(chartSlug), {
-      cache: 'no-store',
-    })
-      .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.text();
-      })
-      .then(function (html) {
-        if (html && html.indexOf('<table') !== -1) {
-          mount.innerHTML = html;
+    function syncControlsFromTable() {
+      var tbl = mount.querySelector('.native-chart-table');
+      if (!tbl) return;
+      var hasMore = tbl.getAttribute('data-has-more') === '1';
+      var isFull = tbl.getAttribute('data-is-full') === '1';
+      var shown = tbl.getAttribute('data-shown-rows') || '';
+      var days = tbl.getAttribute('data-days') || '';
+
+      if (metaEl && shown && days) {
+        metaEl.textContent =
+          (isFull ? 'Full Archive (' : hasMore ? 'Latest Years (' : '') +
+          shown +
+          ' weeks · ' +
+          days +
+          ' Days' +
+          (isFull || hasMore ? ')' : '');
+      }
+
+      var btns = [topBtn, botBtn];
+      for (var i = 0; i < btns.length; i++) {
+        var b = btns[i];
+        if (!b) continue;
+        if (hasMore) {
+          b.className = 'btn btn--outline';
+          b.textContent = isFull ? 'Show Latest Years Only' : 'Show Full Chart (Old Years)';
+        } else {
+          b.className = 'btn is-hidden';
         }
-      })
-      .catch(function () {
-        mount.innerHTML = '<p class="chart-empty">Historical chart records are temporarily refreshing. Please reload shortly.</p>';
-      });
+      }
+    }
+
+    function loadChart(fullFlag) {
+      if (!chartType || !chartSlug) return;
+      var btns = [topBtn, botBtn];
+      for (var i = 0; i < btns.length; i++) {
+        if (btns[i]) {
+          btns[i].disabled = true;
+          btns[i].textContent = 'Loading...';
+        }
+      }
+
+      fetch(
+        '/api/chart.html?type=' +
+          encodeURIComponent(chartType) +
+          '&slug=' +
+          encodeURIComponent(chartSlug) +
+          (fullFlag ? '&full=1' : ''),
+        { cache: 'no-store' }
+      )
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text();
+        })
+        .then(function (html) {
+          if (html && html.indexOf('<table') !== -1) {
+            mount.innerHTML = html;
+            syncControlsFromTable();
+          }
+        })
+        .catch(function () {
+          mount.innerHTML =
+            '<p class="chart-empty">Historical chart records are temporarily refreshing. Please reload shortly.</p>';
+        })
+        .finally(function () {
+          for (var j = 0; j < btns.length; j++) {
+            if (btns[j]) btns[j].disabled = false;
+          }
+        });
+    }
+
+    if (mount.getAttribute('data-chart-ssr') !== '1') {
+      var initFull = window.location.search.indexOf('full=1') !== -1;
+      loadChart(initFull);
+    } else {
+      syncControlsFromTable();
+    }
+
+    function handleToggle() {
+      var tbl = mount.querySelector('.native-chart-table');
+      var currentlyFull = tbl && tbl.getAttribute('data-is-full') === '1';
+      loadChart(!currentlyFull);
+    }
+
+    if (topBtn) topBtn.addEventListener('click', handleToggle);
+    if (botBtn) botBtn.addEventListener('click', handleToggle);
   })();
 </script>
