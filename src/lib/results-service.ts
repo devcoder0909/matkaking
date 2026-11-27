@@ -82,11 +82,15 @@ async function fetchUpstreamHtml(
   const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
 
   try {
-    const res = await fetch(url, {
+    // Bypass Worker intermediate fetch cache (cf.cacheTtl=0) so 60s refreshes read genuine source freshness
+    const fetchOpts: Record<string, unknown> = {
       method: 'GET',
       headers,
       signal: controller.signal,
-    });
+      cf: { cacheTtl: 0, cacheEverything: false },
+    };
+
+    const res = await fetch(url, fetchOpts as RequestInit);
 
     if (res.status === 304) {
       return {
@@ -124,7 +128,6 @@ async function fetchSourceWithRetry(
     return await fetchUpstreamHtml(url, conditional);
   } catch (err) {
     const msg = err instanceof Error ? err.message : '';
-    // Do not retry explicit rate-limit / block responses
     if (msg.includes('429') || msg.includes('403')) {
       throw err;
     }
@@ -158,7 +161,6 @@ async function refreshFromSources(
 
   for (let i = 0; i < sources.length; i++) {
     const sourceUrl = sources[i];
-    // Only send conditional headers to primary source when matching primary cache
     const useConditional =
       i === 0 && fallbackData && fallbackData.payload.source === sources[0]
         ? { etag: fallbackData.etag, lastModified: fallbackData.lastModified }
@@ -168,7 +170,6 @@ async function refreshFromSources(
       const outcome = await fetchSourceWithRetry(sourceUrl, useConditional);
 
       if (outcome.kind === 'not-modified' && fallbackData) {
-        // Source unchanged: preserve original lastSync and result timestamps
         const refreshed: ApiPayload = {
           ...fallbackData.payload,
           checkedAt,
@@ -200,7 +201,6 @@ async function refreshFromSources(
         const now = new Date().toISOString();
         const parsed = parseSourceHtml(outcome.html, now);
 
-        // Sanity guard: require at least 20 matched markets and valid structure
         if (parsed.matchedCount >= 20 && validateResultsPayload(parsed.results)) {
           const payload: ApiPayload = {
             results: parsed.results,
@@ -240,7 +240,6 @@ async function refreshFromSources(
     }
   }
 
-  // All sources failed or returned invalid data: fallback to last verified cache
   if (fallbackData) {
     return {
       ...fallbackData.payload,
@@ -290,7 +289,7 @@ export async function handleResultsRequest(
   const cacheKey = new Request(canonicalCacheUrl, { method: 'GET' });
   const fallbackKey = new Request(`${canonicalCacheUrl}?__fallback=1`, { method: 'GET' });
 
-  // 1. Check short-lived edge cache
+  // 1. Check short-lived 60s edge cache
   if (cache) {
     const cached = await cache.match(cacheKey);
     if (cached) {
@@ -318,7 +317,7 @@ export async function handleResultsRequest(
 
   const fallbackData = await readFallbackCache(cache, fallbackKey);
 
-  // 2. Request deduplication across concurrent misses in this isolate
+  // 2. Request deduplication across concurrent cache misses inside this isolate
   if (!inflightRefresh) {
     inflightRefresh = refreshFromSources(sources, fallbackData, cache, fallbackKey, waitUntil).finally(
       () => {
@@ -330,9 +329,11 @@ export async function handleResultsRequest(
   const payload = await inflightRefresh;
   const weakEtag = `W/"${payload.lastSync || 'none'}-${payload.matchedCount}-${payload.stale ? 's' : 'f'}"`;
 
-  const responseTtl = payload.stale ? 20 : cacheTtl;
+  // Browser cache 15s (always fresh by the next 60s poll); edge cache exact 60s (15s on stale fallback)
+  const edgeTtl = payload.stale ? 15 : cacheTtl;
+  const browserMaxAge = payload.stale ? 0 : 15;
   const headers: Record<string, string> = {
-    'Cache-Control': `public, max-age=30, s-maxage=${responseTtl}, stale-while-revalidate=120`,
+    'Cache-Control': `public, max-age=${browserMaxAge}, s-maxage=${edgeTtl}, must-revalidate`,
     ETag: weakEtag,
     'X-Cache': 'MISS',
     'X-Result-Source': payload.source,
@@ -350,7 +351,6 @@ export async function handleResultsRequest(
         })
       : jsonResponse(payload, 200, headers);
 
-  // Only populate primary short cache when not HEAD
   if (cache && request.method === 'GET' && waitUntil) {
     waitUntil(cache.put(cacheKey, res.clone()));
   }

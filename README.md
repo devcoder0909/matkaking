@@ -43,7 +43,7 @@ Astro Static Site (dist/ — 559 static HTML pages)
 ├── public/
 │   ├── _headers                     # Security & cache headers
 │   ├── _redirects                   # www → non-www (301), /kalyan-day-result/ → /kalyan-result/
-│   ├── api/results.json             # Static fallback JSON payload
+│   ├── _routes.json                 # Routes /api/results.json exclusively to Pages Function
 │   ├── favicon.svg                  # Brand SVG icon
 │   ├── manifest.json                # Web app manifest
 │   ├── og-default.png               # 1200x630 Open Graph share image

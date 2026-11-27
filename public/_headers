@@ -6,4 +6,4 @@
 
 /api/*
   Access-Control-Allow-Origin: https://sattamatkaresult.online
-  Cache-Control: public, max-age=60, s-maxage=60
+  Cache-Control: public, max-age=15, s-maxage=60, must-revalidate

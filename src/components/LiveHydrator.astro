@@ -10,21 +10,22 @@ const { singleMarketSlug = '' } = Astro.props;
   (function () {
     var API_URL = '/api/results.json';
     var POLL_MS = 60000;
-    var pollCount = 0;
-    var MAX_POLLS = 60;
     var inFlight = false;
+    var lastCheckAt = 0;
 
     function formatIstTime(iso) {
       if (!iso) return 'Unavailable';
       var d = new Date(iso);
       if (isNaN(d.getTime())) return iso;
-      return d.toLocaleTimeString('en-IN', {
-        timeZone: 'Asia/Kolkata',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: true,
-      }) + ' IST';
+      return (
+        d.toLocaleTimeString('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true,
+        }) + ' IST'
+      );
     }
 
     function formatIstDate(iso) {
@@ -92,13 +93,14 @@ const { singleMarketSlug = '' } = Astro.props;
       }
 
       var dateEl = document.getElementById('detail-date');
-      if (dateEl) dateEl.textContent = formatIstDate(data.lastSync);
+      if (dateEl) dateEl.textContent = formatIstDate(data.lastSync || data.checkedAt);
 
       var syncEl = document.getElementById('detail-sync');
       if (syncEl) {
         syncEl.textContent = data.lastSync
-          ? formatIstTime(data.lastSync) + (data.stale ? ' (Cached Fallback)' : '')
-          : 'Unavailable';
+          ? formatIstTime(data.lastSync) +
+            (data.stale ? ' (Cached Fallback — auto-retrying in 60s)' : ' (Auto-sync every 60s)')
+          : 'Unavailable — auto-retrying in 60s';
       }
     }
 
@@ -121,22 +123,34 @@ const { singleMarketSlug = '' } = Astro.props;
       if (pill) {
         if (data.source === 'unavailable') {
           pill.setAttribute('data-state', 'stale');
-          pill.textContent = 'Source Unavailable';
+          pill.textContent = 'Source Unavailable (60s retry)';
         } else if (data.stale) {
           pill.setAttribute('data-state', 'stale');
-          pill.textContent = 'Cached Fallback';
+          pill.textContent = 'Cached Fallback (60s retry)';
         } else {
           pill.setAttribute('data-state', 'fresh');
-          pill.textContent = 'Verified Sync';
+          pill.textContent = 'Verified Sync · 60s Auto';
         }
       }
     }
 
-    async function fetchResults() {
+    async function fetchResults(isManual) {
       if (inFlight) return;
       inFlight = true;
+      lastCheckAt = Date.now();
+
+      var refreshBtn = document.getElementById('btn-refresh-results');
+      var prevBtnText = refreshBtn ? refreshBtn.textContent : '';
+      if (isManual && refreshBtn) {
+        refreshBtn.textContent = 'Checking...';
+        refreshBtn.disabled = true;
+      }
+
       try {
-        var res = await fetch(API_URL, { headers: { Accept: 'application/json' } });
+        var res = await fetch(API_URL, {
+          headers: { Accept: 'application/json' },
+          cache: isManual ? 'no-cache' : 'default',
+        });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         var data = await res.json();
         if (!data || !Array.isArray(data.results)) return;
@@ -162,28 +176,37 @@ const { singleMarketSlug = '' } = Astro.props;
         }
       } catch (e) {
         var pill = document.getElementById('sync-state');
-        if (pill && pill.textContent === 'Connecting...') {
+        if (pill) {
           pill.setAttribute('data-state', 'stale');
-          pill.textContent = 'Sync Pending';
+          pill.textContent = 'Retrying in 60s...';
         }
       } finally {
         inFlight = false;
+        if (isManual && refreshBtn) {
+          refreshBtn.textContent = prevBtnText || 'Refresh Results';
+          refreshBtn.disabled = false;
+        }
       }
     }
 
-    fetchResults();
+    fetchResults(false);
 
     var refreshBtn = document.getElementById('btn-refresh-results');
     if (refreshBtn) {
       refreshBtn.addEventListener('click', function () {
-        fetchResults();
+        fetchResults(true);
       });
     }
 
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && Date.now() - lastCheckAt >= 30000) {
+        fetchResults(false);
+      }
+    });
+
     setInterval(function () {
-      if (document.visibilityState === 'visible' && pollCount < MAX_POLLS) {
-        pollCount++;
-        fetchResults();
+      if (document.visibilityState === 'visible') {
+        fetchResults(false);
       }
     }, POLL_MS);
   })();

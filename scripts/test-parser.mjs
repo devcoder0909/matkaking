@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseResultValue, parseSourceHtml, validateResultsPayload } from '../src/lib/results-parser.ts';
 
-// 1. Unit tests for parseResultValue
+// 1. Unit tests for parseResultValue across all formats
 assert.deepEqual(parseResultValue('459-80-460'), {
   open: '459',
   jodi: '80',
@@ -20,7 +20,39 @@ assert.deepEqual(parseResultValue('479-0'), {
   status: 'live',
 });
 
+assert.deepEqual(parseResultValue('479-0*'), {
+  open: '479',
+  jodi: '0*',
+  close: '***',
+  raw: '479-0*-***',
+  status: 'live',
+});
+
+assert.deepEqual(parseResultValue('479-0-***'), {
+  open: '479',
+  jodi: '0*',
+  close: '***',
+  raw: '479-0*-***',
+  status: 'live',
+});
+
+assert.deepEqual(parseResultValue('479-**-***'), {
+  open: '479',
+  jodi: '**',
+  close: '***',
+  raw: '479-**-***',
+  status: 'live',
+});
+
 assert.deepEqual(parseResultValue('Loading...'), {
+  open: '***',
+  jodi: '**',
+  close: '***',
+  raw: '***-**-***',
+  status: 'waiting',
+});
+
+assert.deepEqual(parseResultValue('WAIT'), {
   open: '***',
   jodi: '**',
   close: '***',
@@ -31,7 +63,7 @@ assert.deepEqual(parseResultValue('Loading...'), {
 assert.equal(parseResultValue('<script>alert(1)</script>'), null);
 assert.equal(parseResultValue('invalid-text'), null);
 
-// 2. Test against synthetic HTML mirroring real dpbossss.com structure
+// 2. Test merge priority: if lv-mc lags at live (479-0) while tkt-val already updated to closed (479-06-268), closed must win
 const sampleHtml = `
 <div class="lv-mc">
   <span class="h8">RAJDHANI NIGHT</span>
@@ -44,6 +76,11 @@ const sampleHtml = `
     <h4>KALYAN MORNING</h4>
     <span>459-80-460</span>
     <p>11:59 AM &nbsp;&nbsp; 12:59 PM</p>
+  </div>
+  <div>
+    <h4>RAJDHANI NIGHT</h4>
+    <span>479-06-268</span>
+    <p>09:35 PM &nbsp;&nbsp; 11:45 PM</p>
   </div>
   <div>
     <h4>MAIN BAZAR</h4>
@@ -63,8 +100,8 @@ assert.equal(km?.raw, '459-80-460');
 assert.equal(km?.status, 'closed');
 
 const rn = parsedSample.results.find((r) => r.slug === 'rajdhani-night');
-assert.equal(rn?.raw, '479-0*-***');
-assert.equal(rn?.status, 'live');
+assert.equal(rn?.raw, '479-06-268');
+assert.equal(rn?.status, 'closed');
 assert.equal(rn?.isLiveTicker, true);
 
 const mb = parsedSample.results.find((r) => r.slug === 'main-bazar');
