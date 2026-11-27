@@ -295,10 +295,13 @@ const robotsContent = noindex
       .detail-hero {
         position: relative;
         overflow: hidden;
-        background:
-          radial-gradient(110% 140% at 88% 0%, rgba(255, 118, 128, 0.28) 0%, rgba(255, 118, 128, 0) 58%),
-          radial-gradient(90% 120% at 12% 100%, rgba(82, 7, 16, 0.55) 0%, rgba(82, 7, 16, 0) 62%),
-          linear-gradient(135deg, #680914 0%, #a91020 46%, #e21b2d 100%);
+        background-color: #680914;
+        background-image:
+          linear-gradient(135deg, rgba(64, 6, 14, 0.72) 0%, rgba(135, 12, 26, 0.54) 50%, rgba(203, 32, 45, 0.48) 100%),
+          url('/hero-banner.webp');
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
         border: 1px solid rgba(255, 255, 255, 0.14);
         border-radius: var(--r-lg);
         padding: 18px 16px 22px;

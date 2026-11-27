@@ -20,6 +20,7 @@
     "run_worker_first": [
       "/*",
       "!/brand-logo.png",
+      "!/hero-banner.webp",
       "!/favicon.png",
       "!/favicon.ico",
       "!/apple-touch-icon.png",
