@@ -140,6 +140,15 @@ function hydrateHtmlResponse(
           el.setAttribute('class', item.status === 'live' ? 'rc rc--live' : 'rc');
         },
       })
+      .on('[data-chart-live-card]', {
+        element(el) {
+          const slug = el.getAttribute('data-chart-live-card');
+          if (!slug) return;
+          const item = bySlug.get(slug);
+          if (!item) return;
+          el.setAttribute('class', item.status === 'live' ? 'chart-live-bar rc--live' : 'chart-live-bar');
+        },
+      })
       .on('[data-rv]', {
         element(el) {
           const slug = el.getAttribute('data-rv');

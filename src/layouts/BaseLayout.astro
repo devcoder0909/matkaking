@@ -791,7 +791,67 @@ const robotsContent = noindex
       .link-pill:hover { border-color: var(--brand); color: var(--brand); text-decoration: none; }
       .link-pill span { font-size: 12px; font-weight: 500; color: var(--muted); }
 
-      /* Native First-Party Chart Architecture (Exact 5 / 6 / 7-Day Row & Col Parity) */
+      /* Chart Top Live Result Strip */
+      .chart-live-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px 14px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: var(--r-md);
+        padding: 12px 14px;
+        margin-bottom: 14px;
+        box-shadow: var(--shadow-card);
+      }
+      .chart-live-bar.rc--live {
+        background: var(--brand);
+        border-color: var(--brand);
+        color: #ffffff;
+      }
+      .chart-live-bar__meta {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .chart-live-bar__head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .chart-live-bar__name {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--fg);
+      }
+      .chart-live-bar__name:hover { color: var(--brand); text-decoration: none; }
+      .chart-live-bar.rc--live .chart-live-bar__name,
+      .chart-live-bar.rc--live .chart-live-bar__num,
+      .chart-live-bar.rc--live .chart-live-bar__num .res-jodi {
+        color: #ffffff;
+      }
+      .chart-live-bar__time {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .chart-live-bar.rc--live .chart-live-bar__time {
+        color: rgba(255, 255, 255, 0.88);
+      }
+      .chart-live-bar__num {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 1.45rem;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        color: var(--fg);
+        line-height: 1.15;
+      }
+      .chart-live-bar__num:hover { color: var(--brand); text-decoration: none; }
+      .chart-live-bar__num .res-jodi { color: var(--brand); }
+
+      /* Native First-Party Chart Architecture (Zero Horizontal Scroll Across All Devices) */
       .chart-controls-bar {
         display: flex;
         flex-wrap: wrap;
@@ -824,13 +884,13 @@ const robotsContent = noindex
 
       .native-chart-mount {
         width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
+        overflow-x: hidden;
         background: #ffffff;
       }
 
       .native-chart-table {
         width: 100%;
+        table-layout: fixed;
         border-collapse: collapse;
         text-align: center;
         font-variant-numeric: tabular-nums;
@@ -842,9 +902,9 @@ const robotsContent = noindex
         z-index: 2;
         background: var(--fg);
         color: #ffffff;
-        font-size: 12px;
+        font-size: clamp(10.5px, 2.7vw, 13px);
         font-weight: 600;
-        padding: 8px 4px;
+        padding: clamp(5px, 1.3vw, 8px) 2px;
         border: 1px solid #444444;
       }
 
@@ -856,66 +916,71 @@ const robotsContent = noindex
         border: 1px solid #dcdcd8;
         color: var(--fg);
         vertical-align: middle;
+        overflow: hidden;
       }
 
-      /* Jodi Chart Cells (Larger, high-contrast digits on all screens) */
+      /* Jodi Chart Cells (Fluid responsive sizing — all 5/6/7 columns fit cleanly on mobile) */
       .native-chart--jodi tbody td {
-        padding: 9px 4px;
-        font-size: 18px;
+        padding: clamp(6px, 1.6vw, 10px) 2px;
+        font-size: clamp(15px, 4.2vw, 21px);
         line-height: 1.2;
         font-weight: 700;
       }
 
-      /* Panel Chart Exact 3-Cell-Per-Day Parity + Sticky Date Column */
-      .native-chart--panel thead th:first-child {
-        position: sticky;
-        left: 0;
-        z-index: 3;
-      }
+      /* Panel Chart Exact 3-Cell-Per-Day Fluid Responsive Fit (0 Horizontal Scroll on Mobile/Tablet/Desktop) */
       .native-chart--panel tbody td:first-child {
-        position: sticky;
-        left: 0;
-        z-index: 1;
-        width: 92px;
-        min-width: 88px;
-        padding: 6px 5px;
-        font-size: 12px;
-        line-height: 1.3;
+        padding: clamp(4px, 1vw, 7px) 1px;
+        font-size: clamp(7.5px, 2.2vw, 13px);
+        line-height: 1.15;
         font-weight: 600;
         background: var(--subtle);
         color: var(--fg);
-        box-shadow: inset -1px 0 0 #d5d5d0;
+        word-break: break-word;
       }
 
       /* Open Panna (left of day: cols 2, 5, 8...) */
       .native-chart--panel tbody tr td:nth-child(3n+2) {
         border-right-width: 0 !important;
-        padding: 6px 3px;
-        font-size: 12.5px;
-        line-height: 1.25;
+        padding: clamp(4px, 1vw, 7px) 0;
+        font-size: clamp(9.5px, 2.5vw, 14px);
+        line-height: 1.15;
         font-weight: 600;
-        min-width: 24px;
       }
 
       /* Center Jodi (middle of day: cols 3, 6, 9...) */
       .native-chart--panel tbody tr td:nth-child(3n+3) {
         border-left-width: 0 !important;
         border-right-width: 0 !important;
-        padding: 6px 4px;
-        font-size: 20px;
-        line-height: 1.15;
-        font-weight: 700;
-        min-width: 30px;
+        padding: clamp(4px, 1vw, 7px) 1px;
+        font-size: clamp(12.5px, 3.4vw, 22px);
+        line-height: 1.1;
+        font-weight: 800;
+        letter-spacing: -0.02em;
       }
 
       /* Close Panna (right of day: cols 4, 7, 10...) */
       .native-chart--panel tbody tr td:nth-child(3n+4) {
         border-left-width: 0 !important;
-        padding: 6px 3px;
-        font-size: 12.5px;
-        line-height: 1.25;
+        padding: clamp(4px, 1vw, 7px) 0;
+        font-size: clamp(9.5px, 2.5vw, 14px);
+        line-height: 1.15;
         font-weight: 600;
-        min-width: 24px;
+      }
+
+      /* Slightly larger mobile digits on 5-day & 6-day Panel tables */
+      .native-chart--panel.native-chart--5d tbody tr td:nth-child(3n+2),
+      .native-chart--panel.native-chart--5d tbody tr td:nth-child(3n+4),
+      .native-chart--panel.native-chart--6d tbody tr td:nth-child(3n+2),
+      .native-chart--panel.native-chart--6d tbody tr td:nth-child(3n+4) {
+        font-size: clamp(10.5px, 2.85vw, 14.5px);
+      }
+      .native-chart--panel.native-chart--5d tbody tr td:nth-child(3n+3),
+      .native-chart--panel.native-chart--6d tbody tr td:nth-child(3n+3) {
+        font-size: clamp(14px, 3.9vw, 23px);
+      }
+
+      @media (max-width: 599px) {
+        .chart-wrapper { margin-inline: -6px; border-radius: 10px; }
       }
 
       .native-chart-table td.r {
@@ -1285,24 +1350,7 @@ const robotsContent = noindex
         .link-grid { grid-template-columns: repeat(3, 1fr); }
         .footer-grid { grid-template-columns: repeat(4, 1fr); }
         .detail-result-number { font-size: 2.4rem; }
-        .native-chart--jodi tbody td { padding: 10px 6px; font-size: 21px; }
-        .native-chart--panel tbody td:first-child {
-          width: 112px;
-          min-width: 106px;
-          padding: 7px 6px;
-          font-size: 13px;
-        }
-        .native-chart--panel tbody tr td:nth-child(3n+2),
-        .native-chart--panel tbody tr td:nth-child(3n+4) {
-          padding: 7px 4px;
-          font-size: 14px;
-          min-width: 28px;
-        }
-        .native-chart--panel tbody tr td:nth-child(3n+3) {
-          padding: 7px 6px;
-          font-size: 22px;
-          min-width: 36px;
-        }
+        .chart-live-bar__num { font-size: 1.75rem; }
       }
       @media (min-width: 1024px) {
         .nav-search-btn__kbd { display: inline-block; }

@@ -19,6 +19,9 @@
     "html_handling": "auto-trailing-slash",
     "run_worker_first": [
       "/*",
+      "!/brand-logo.png",
+      "!/favicon.png",
+      "!/apple-touch-icon.png",
       "!/favicon.svg",
       "!/og-default.png",
       "!/manifest.json",
@@ -26,6 +29,16 @@
       "!/robots.txt",
       "!/sitemap-index.xml",
       "!/sitemap-0.xml",
+      "!/404.html",
+      "!/about/*",
+      "!/disclaimer/*",
+      "!/privacy/*",
+      "!/terms/*",
+      "!/how-to-read-matka-result/*",
+      "!/matka-panna-patti-chart/*",
+      "!/satta-matka-time-table/*",
+      "!/jodi-chart/",
+      "!/panel-chart/",
       "!/e4f8c9a12b3d4e5f90123456789abcde.txt"
     ]
   }

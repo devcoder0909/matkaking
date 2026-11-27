@@ -162,10 +162,21 @@ const { singleMarketSlug = '' } = Astro.props;
         }
 
         if (singleMarketSlug && map[singleMarketSlug]) {
-          var hero = document.querySelector('[data-detail-market="' + singleMarketSlug + '"]');
-          if (hero) applyResultToNode(hero, map[singleMarketSlug]);
-          var chartBottom = document.querySelector('[data-chart-bottom-market="' + singleMarketSlug + '"]');
-          if (chartBottom) applyResultToNode(chartBottom, map[singleMarketSlug]);
+          var singleNodes = document.querySelectorAll(
+            '[data-detail-market="' +
+              singleMarketSlug +
+              '"], [data-chart-top-market="' +
+              singleMarketSlug +
+              '"], [data-chart-bottom-market="' +
+              singleMarketSlug +
+              '"]'
+          );
+          for (var sIdx = 0; sIdx < singleNodes.length; sIdx++) {
+            if (singleNodes[sIdx].hasAttribute('data-chart-live-card')) {
+              singleNodes[sIdx].classList.toggle('rc--live', map[singleMarketSlug].status === 'live');
+            }
+            applyResultToNode(singleNodes[sIdx], map[singleMarketSlug]);
+          }
         }
 
         var cards = document.querySelectorAll(
@@ -196,7 +207,7 @@ const { singleMarketSlug = '' } = Astro.props;
     var checkedIso = rootMarker ? rootMarker.getAttribute('data-checked-at') : '';
     var edgeAgeMs = checkedIso ? Date.now() - Date.parse(checkedIso) : 999999;
 
-    if (edgeHydrated && edgeAgeMs >= 0 && edgeAgeMs < 15000) {
+    if (edgeHydrated && edgeAgeMs >= 0 && edgeAgeMs < 45000) {
       lastCheckAt = Date.now() - edgeAgeMs;
     } else {
       fetchResults(false);

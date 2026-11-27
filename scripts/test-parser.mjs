@@ -151,9 +151,20 @@ const chartOut = sanitizeChartTableHtml(unclosedPanelSample, 'panel', false);
 assert.ok(chartOut, 'Chart output must not be null');
 assert.equal(chartOut.totalRows, 2, 'Expected both completed week and unclosed current week');
 assert.equal(chartOut.daysCount, 7, 'Expected 7-day panel layout');
+assert.ok(chartOut.html.includes('<colgroup>'), 'Expected responsive <colgroup> in panel table');
 assert.ok(chartOut.html.includes('23/11/2026'), 'Latest unclosed week date must be present');
 assert.ok(chartOut.html.includes('4<br>5<br>9'), 'Latest Open Panna 459 must be present');
 assert.ok(chartOut.html.includes('80'), 'Latest Jodi 80 must be present');
 assert.ok(chartOut.html.includes('4<br>6<br>0'), 'Latest Close Panna 460 must be present');
+
+// CPU budget benchmark: 720-row 6-day Panel table in default (!full) mode must finish well inside Cloudflare 10ms limit
+const bigRowHtml = '<tr><td>23/11/2026<br/>to<br/>28/11/2026</td>' + '<td>1<br>2<br>3</td><td>60</td><td>4<br>5<br>6</td>'.repeat(6) + '</tr>';
+const bigTableHtml = `<table class="panel-chart"><thead><tr><th>Date</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr></thead><tbody>${bigRowHtml.repeat(720)}</tbody></table>`;
+const t0 = performance.now();
+const bigRecent = sanitizeChartTableHtml(bigTableHtml, 'panel', false);
+const elapsedMs = performance.now() - t0;
+console.log(`720-row Panel SSR (!full) sanitized in ${elapsedMs.toFixed(2)}ms`);
+assert.ok(bigRecent && bigRecent.shownRows === 208 && bigRecent.totalRows === 720);
+assert.ok(elapsedMs < 10, `Expected <10ms SSR parse CPU for 720-row chart, got ${elapsedMs.toFixed(2)}ms`);
 
 console.log('All parser tests passed!');

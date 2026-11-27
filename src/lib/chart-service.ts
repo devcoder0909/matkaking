@@ -17,7 +17,7 @@ const DEFAULT_CHART_ORIGINS = [
   'https://dpbosssattamatka.com',
 ];
 
-const CHART_TTL_SECONDS = 60; // 60s internal PoP cache matching live result cadence
+const CHART_TTL_SECONDS = 120; // 2m internal PoP cache with background SWR refresh (under Worker subrequest limits)
 const CHART_FALLBACK_SECONDS = 86400; // 24h fallback
 const CHART_TIMEOUT_MS = 3800;
 const LONG_CHART_RECENT_ROWS = 208; // ~4 latest years of weekly rows for fast default view
@@ -46,6 +46,19 @@ function resolveChartOrigins(env: LiveResultsEnv): string[] {
   return list.length > 0 ? list : DEFAULT_CHART_ORIGINS;
 }
 
+function buildNormalizedColgroup(type: 'jodi' | 'panel', daysCount: number): string {
+  if (type === 'jodi') {
+    const pct = (100 / daysCount).toFixed(2);
+    return `<colgroup>${`<col style="width:${pct}%">`.repeat(daysCount)}</colgroup>`;
+  }
+  const datePct = daysCount === 5 ? '15%' : '14%';
+  const dayTotal = daysCount === 5 ? 17 : daysCount === 6 ? 14.33 : 12.28;
+  const pannaPct = (dayTotal * 0.26).toFixed(2);
+  const jodiPct = (dayTotal * 0.48).toFixed(2);
+  const dayCols = `<col style="width:${pannaPct}%"><col style="width:${jodiPct}%"><col style="width:${pannaPct}%">`;
+  return `<colgroup><col style="width:${datePct}%">${dayCols.repeat(daysCount)}</colgroup>`;
+}
+
 function buildNormalizedThead(type: 'jodi' | 'panel', daysCount: number): string {
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].slice(0, daysCount);
   if (type === 'panel') {
@@ -54,71 +67,196 @@ function buildNormalizedThead(type: 'jodi' | 'panel', daysCount: number): string
   return `<thead><tr>${days.map((d) => `<th>${d}</th>`).join('')}</tr></thead>`;
 }
 
-function cleanRowMarkup(rawRow: string): string {
-  let row = rawRow.replace(/<(script|style|iframe|object|embed|noscript|form|button|input)[^>]*>[\s\S]*?<\/\1>/gi, '');
-  row = row.replace(/<!--[\s\S]*?-->/g, '');
+interface CleanedRow {
+  html: string;
+  tdCount: number;
+  hasColspan: boolean;
+}
 
-  // Ensure any unclosed <td> / <th> in malformed upstream trailing weeks is cleanly terminated
-  const hasTh = /<th\b/i.test(row) && !/<td\b/i.test(row);
-  if (hasTh) {
-    row = row.replace(/<th([^>]*)>([\s\S]*?)(?:<\/th>|(?=<th\b|<\/tr>|$))/gi, (_m, thAttrs: string, innerRaw: string) => {
-      const colspanMatch = thAttrs.match(/\bcolspan\s*=\s*["']?(\d+)["']?/i);
-      const rowspanMatch = thAttrs.match(/\browspan\s*=\s*["']?(\d+)["']?/i);
-      const cleanInner = innerRaw.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-      const attrs: string[] = [];
-      if (colspanMatch) attrs.push(`colspan="${colspanMatch[1]}"`);
-      if (rowspanMatch) attrs.push(`rowspan="${rowspanMatch[1]}"`);
-      return `<th${attrs.length ? ' ' + attrs.join(' ') : ''}>${cleanInner}</th>`;
-    });
-  } else {
-    row = row.replace(/<td([^>]*)>([\s\S]*?)(?:<\/td>|(?=<td\b|<\/tr>|$))/gi, (_m, tdAttrs: string, innerRaw: string) => {
-      const hasRedAttr =
-        /\bclass\s*=\s*["'][^"']*\br\b[^"']*["']/i.test(tdAttrs) ||
-        /\bclass\s*=\s*["'][^"']*\br\b[^"']*["']/i.test(innerRaw) ||
-        /color\s*:\s*(red|#ff00|#cb20|#d904|#e21b)/i.test(tdAttrs + innerRaw);
+function stripCellHtmlFast(raw: string): string {
+  let lt = raw.indexOf('<');
+  if (lt === -1) {
+    return raw.trim();
+  }
+  let out = '';
+  let cursor = 0;
+  while (lt !== -1) {
+    if (lt > cursor) out += raw.slice(cursor, lt);
+    const gt = raw.indexOf('>', lt + 1);
+    if (gt === -1) {
+      cursor = raw.length;
+      break;
+    }
+    const len = gt - lt - 1;
+    if (len >= 2) {
+      const c0 = raw.charCodeAt(lt + 1);
+      const c1 = raw.charCodeAt(lt + 2);
+      if ((c0 === 98 || c0 === 66) && (c1 === 114 || c1 === 82) && (len === 2 || raw.charCodeAt(lt + 3) === 32 || raw.charCodeAt(lt + 3) === 47)) {
+        out += '<br>';
+      }
+    }
+    cursor = gt + 1;
+    lt = raw.indexOf('<', cursor);
+  }
+  if (cursor < raw.length) out += raw.slice(cursor);
+  if (out.indexOf('\n') === -1 && out.indexOf('\r') === -1 && out.indexOf('\t') === -1 && out.indexOf('  ') === -1) {
+    return out.trim();
+  }
+  return out.replace(/\s+/g, ' ').trim();
+}
 
-      const colspanMatch = tdAttrs.match(/\bcolspan\s*=\s*["']?(\d+)["']?/i);
-      const rowspanMatch = tdAttrs.match(/\browspan\s*=\s*["']?(\d+)["']?/i);
-
-      const cleanInner = innerRaw
-        .replace(/<br\s*\/?>/gi, '[[BR]]')
-        .replace(/<[^>]+>/g, '')
-        .replace(/\[\[BR\]\]/g, '<br>')
-        .replace(/\s+/g, ' ')
-        .trim();
-
-      const attrs: string[] = [];
-      if (colspanMatch) attrs.push(`colspan="${colspanMatch[1]}"`);
-      if (rowspanMatch) attrs.push(`rowspan="${rowspanMatch[1]}"`);
-      if (hasRedAttr) attrs.push('class="r"');
-
-      return `<td${attrs.length ? ' ' + attrs.join(' ') : ''}>${cleanInner}</td>`;
-    });
+function cleanRowMarkup(rawRow: string): CleanedRow {
+  let row = rawRow;
+  let lower = row.toLowerCase();
+  if (lower.indexOf('<script') !== -1 || lower.indexOf('<style') !== -1 || lower.indexOf('<iframe') !== -1) {
+    row = row.replace(/<(script|style|iframe|object|embed|noscript|form|button|input)[^>]*>[\s\S]*?<\/\1>/gi, '');
+    lower = row.toLowerCase();
+  }
+  if (row.indexOf('<!--') !== -1) {
+    row = row.replace(/<!--[\s\S]*?-->/g, '');
+    lower = row.toLowerCase();
   }
 
-  // Preserve only clean <tr> wrapper containing sanitized cell elements
-  const innerCells = row.replace(/<\/?tr[^>]*>/gi, '').trim();
-  return `<tr>${innerCells}</tr>`;
+  const hasTd = lower.indexOf('<td') !== -1;
+  const hasTh = !hasTd && lower.indexOf('<th') !== -1;
+
+  if (hasTh) {
+    let out = '<tr>';
+    let pos = lower.indexOf('<th');
+    while (pos !== -1) {
+      const nextChar = lower.charCodeAt(pos + 3);
+      if (nextChar !== 32 && nextChar !== 62 && nextChar !== 9 && nextChar !== 10 && nextChar !== 13) {
+        pos = lower.indexOf('<th', pos + 3);
+        continue;
+      }
+      const gt = row.indexOf('>', pos + 3);
+      if (gt === -1) break;
+      const thAttrs = row.slice(pos + 3, gt);
+      const closeTh = lower.indexOf('</th>', gt + 1);
+      const nextTh = lower.indexOf('<th', gt + 1);
+      const endInner =
+        closeTh !== -1 && (nextTh === -1 || closeTh < nextTh)
+          ? closeTh
+          : nextTh !== -1
+          ? nextTh
+          : row.length;
+      const cleanInner = stripCellHtmlFast(row.slice(gt + 1, endInner));
+      const attrs: string[] = [];
+      if (thAttrs.indexOf('colspan') !== -1 || thAttrs.indexOf('COLSPAN') !== -1) {
+        const cm = thAttrs.match(/\bcolspan\s*=\s*["']?(\d+)["']?/i);
+        if (cm) attrs.push(`colspan="${cm[1]}"`);
+      }
+      if (thAttrs.indexOf('rowspan') !== -1 || thAttrs.indexOf('ROWSPAN') !== -1) {
+        const rm = thAttrs.match(/\browspan\s*=\s*["']?(\d+)["']?/i);
+        if (rm) attrs.push(`rowspan="${rm[1]}"`);
+      }
+      out += `<th${attrs.length ? ' ' + attrs.join(' ') : ''}>${cleanInner}</th>`;
+      pos = nextTh;
+    }
+    out += '</tr>';
+    return { html: out, tdCount: 0, hasColspan: out.indexOf('colspan') !== -1 };
+  }
+
+  let out = '<tr>';
+  let tdCount = 0;
+  let hasColspan = false;
+  let pos = lower.indexOf('<td');
+  while (pos !== -1) {
+    const nc = lower.charCodeAt(pos + 3);
+    if (nc !== 32 && nc !== 62 && nc !== 9 && nc !== 10 && nc !== 13 && !Number.isNaN(nc)) {
+      pos = lower.indexOf('<td', pos + 3);
+      continue;
+    }
+    const gt = row.indexOf('>', pos + 3);
+    if (gt === -1) break;
+    const tdAttrs = row.slice(pos + 3, gt);
+    const closeTd = lower.indexOf('</td>', gt + 1);
+    const nextTd = lower.indexOf('<td', gt + 1);
+    const endInner =
+      closeTd !== -1 && (nextTd === -1 || closeTd < nextTd)
+        ? closeTd
+        : nextTd !== -1
+        ? nextTd
+        : row.length;
+    const innerRaw = row.slice(gt + 1, endInner);
+    const cleanInner = stripCellHtmlFast(innerRaw);
+
+    let isRed = false;
+    if (
+      (tdAttrs.length > 0 && (tdAttrs.indexOf('class') !== -1 || tdAttrs.indexOf('CLASS') !== -1 || tdAttrs.indexOf('color') !== -1 || tdAttrs.indexOf('COLOR') !== -1)) ||
+      innerRaw.indexOf('class') !== -1 ||
+      innerRaw.indexOf('color') !== -1
+    ) {
+      isRed =
+        /\bclass\s*=\s*["'][^"']*\br\b[^"']*["']/i.test(tdAttrs) ||
+        (innerRaw.indexOf('class') !== -1 && /\bclass\s*=\s*["'][^"']*\br\b[^"']*["']/i.test(innerRaw)) ||
+        /color\s*:\s*(red|#ff00|#cb20|#d904|#e21b)/i.test(tdAttrs + innerRaw);
+    }
+
+    let attrStr = '';
+    if (tdAttrs.indexOf('col') !== -1 || tdAttrs.indexOf('COL') !== -1) {
+      const cm = tdAttrs.match(/\bcolspan\s*=\s*["']?(\d+)["']?/i);
+      if (cm) {
+        attrStr += ` colspan="${cm[1]}"`;
+        hasColspan = true;
+      }
+    }
+    if (tdAttrs.indexOf('row') !== -1 || tdAttrs.indexOf('ROW') !== -1) {
+      const rm = tdAttrs.match(/\browspan\s*=\s*["']?(\d+)["']?/i);
+      if (rm) attrStr += ` rowspan="${rm[1]}"`;
+    }
+    if (isRed) attrStr += ' class="r"';
+
+    out += `<td${attrStr}>${cleanInner}</td>`;
+    tdCount++;
+    pos = nextTd;
+  }
+  out += '</tr>';
+  return { html: out, tdCount, hasColspan };
 }
 
 /**
- * Splits a <tbody> or <table> chunk by opening <tr...> tags rather than requiring closing </tr>,
- * so live current-week rows on upstream chart pages that omit the final </tr> before </tbody>
- * are preserved intact.
+ * Extracts <tr...> row bounds from tbody using indexOf on already-lowercased HTML so unclosed
+ * final weeks are kept and older rows are never string-copied unless full archive is requested.
  */
-function extractRawTableRows(fragmentHtml: string): string[] {
-  const cleaned = fragmentHtml
-    .replace(/<\/?tbody[^>]*>/gi, '')
-    .replace(/<\/?table[^>]*>/gi, '');
-  const parts = cleaned.split(/<tr\b[^>]*>/i);
-  const rows: string[] = [];
-  for (let i = 1; i < parts.length; i++) {
-    const body = parts[i].replace(/<\/tr>[\s\S]*$/i, '').trim();
-    if (body && /<(td|th)\b/i.test(body)) {
-      rows.push(`<tr>${body}</tr>`);
+function extractRawTableRows(fragmentHtml: string, lowerFragment: string, hasThead: boolean, recentLimit?: number): {
+  totalRows: number;
+  slicedRows: string[];
+} {
+  const validBounds: { from: number; to: number }[] = [];
+  let pos = lowerFragment.indexOf('<tr');
+  const starts: number[] = [];
+  while (pos !== -1) {
+    const nc = lowerFragment.charCodeAt(pos + 3);
+    if (nc === 32 || nc === 62 || nc === 47 || nc === 9 || nc === 10 || nc === 13) {
+      starts.push(pos);
     }
+    pos = lowerFragment.indexOf('<tr', pos + 3);
   }
-  return rows;
+
+  for (let i = 0; i < starts.length; i++) {
+    const gt = lowerFragment.indexOf('>', starts[i] + 3);
+    if (gt === -1) break;
+    const nextStart = i + 1 < starts.length ? starts[i + 1] : lowerFragment.length;
+    if (!hasThead && i === 0 && lowerFragment.indexOf('<td', gt + 1) === -1) continue;
+    const firstTd = lowerFragment.indexOf('<td', gt + 1);
+    if (firstTd === -1 || firstTd >= nextStart) continue;
+    const endTr = lowerFragment.lastIndexOf('</tr>', nextStart - 1);
+    const rowEnd = endTr > gt ? endTr : nextStart;
+    validBounds.push({ from: gt + 1, to: rowEnd });
+  }
+
+  const totalRows = validBounds.length;
+  const target =
+    recentLimit && totalRows > recentLimit + 20
+      ? validBounds.slice(-recentLimit)
+      : validBounds;
+
+  const slicedRows = new Array<string>(target.length);
+  for (let k = 0; k < target.length; k++) {
+    slicedRows[k] = fragmentHtml.slice(target[k].from, target[k].to);
+  }
+  return { totalRows, slicedRows };
 }
 
 export interface SanitizedChartResult {
@@ -140,36 +278,43 @@ export function sanitizeChartTableHtml(
   type: 'jodi' | 'panel',
   full: boolean
 ): SanitizedChartResult | null {
-  const tableMatch =
-    rawHtml.match(/<table[^>]*class=["'][^"']*chart-table[^"']*["'][^>]*>[\s\S]*?<\/table>/i) ||
-    rawHtml.match(/<table[^>]*class=["'][^"']*panel-chart[^"']*["'][^>]*>[\s\S]*?<\/table>/i) ||
-    rawHtml.match(/<table[\s\S]*?<\/table>/i);
+  const lowerHtml = rawHtml.toLowerCase();
+  let tableIdx = lowerHtml.indexOf('chart-table');
+  if (tableIdx === -1) tableIdx = lowerHtml.indexOf('panel-chart');
+  let tableStart = tableIdx !== -1 ? lowerHtml.lastIndexOf('<table', tableIdx) : lowerHtml.indexOf('<table');
+  if (tableStart === -1) tableStart = lowerHtml.indexOf('<table');
+  if (tableStart === -1) return null;
 
-  if (!tableMatch) return null;
+  const tableEnd = lowerHtml.indexOf('</table>', tableStart);
+  const rawTable = tableEnd !== -1 ? rawHtml.slice(tableStart, tableEnd + 8) : rawHtml.slice(tableStart);
+  const lowerTable = tableEnd !== -1 ? lowerHtml.slice(tableStart, tableEnd + 8) : lowerHtml.slice(tableStart);
+  const hasUpstreamFullBtn = lowerHtml.indexOf('full_chart') !== -1;
 
-  const rawTable = tableMatch[0];
-  const hasUpstreamFullBtn = /full_chart/i.test(rawHtml);
+  const theadStart = lowerTable.indexOf('<thead');
+  const theadEnd = theadStart !== -1 ? lowerTable.indexOf('</thead>', theadStart) : -1;
+  const theadRaw = theadStart !== -1 && theadEnd !== -1 ? rawTable.slice(theadStart, theadEnd + 8) : '';
 
-  const theadRaw = rawTable.match(/<thead[\s\S]*?<\/thead>/i)?.[0] || '';
-  const tbodyRaw = rawTable.match(/<tbody[\s\S]*?(?:<\/tbody>|<\/table>|$)/i)?.[0] || rawTable;
+  const tbodyStart = lowerTable.indexOf('<tbody');
+  const tbodyEnd = tbodyStart !== -1 ? lowerTable.indexOf('</tbody>', tbodyStart) : -1;
+  const tbodySliceEnd = tbodyEnd !== -1 ? tbodyEnd + 8 : rawTable.length;
+  const tbodyRaw = tbodyStart !== -1 ? rawTable.slice(tbodyStart, tbodySliceEnd) : rawTable;
+  const lowerTbody = tbodyStart !== -1 ? lowerTable.slice(tbodyStart, tbodySliceEnd) : lowerTable;
 
-  const rawRows = extractRawTableRows(tbodyRaw);
-  // Filter out any duplicate header-only row accidentally placed inside tbody when no <thead> existed
-  const dataRowsRaw = theadRaw
-    ? rawRows
-    : rawRows.filter((r, idx) => idx > 0 || !/<th\b/i.test(r));
-
-  if (dataRowsRaw.length === 0) return null;
-
-  const cleanedRowsRaw = dataRowsRaw.map(cleanRowMarkup).filter((r) => /<td\b/i.test(r));
-  const totalRows = cleanedRowsRaw.length;
+  const { totalRows, slicedRows: targetSlices } = extractRawTableRows(
+    tbodyRaw,
+    lowerTbody,
+    Boolean(theadRaw),
+    full ? undefined : LONG_CHART_RECENT_ROWS
+  );
   if (totalRows === 0) return null;
 
-  // Detect exact weekday column count (5, 6, or 7 days) directly from data rows
+  const hasMoreArchive = hasUpstreamFullBtn || (!full && totalRows > LONG_CHART_RECENT_ROWS + 20);
+  const cleanedRows = targetSlices.map(cleanRowMarkup).filter((r) => r.tdCount > 0);
+  if (cleanedRows.length === 0) return null;
+
   let maxTds = 0;
-  for (let i = 0; i < Math.min(cleanedRowsRaw.length, 20); i++) {
-    const tdMatches = cleanedRowsRaw[i].match(/<td\b/gi);
-    if (tdMatches && tdMatches.length > maxTds) maxTds = tdMatches.length;
+  for (let i = 0; i < Math.min(cleanedRows.length, 20); i++) {
+    if (cleanedRows[i].tdCount > maxTds) maxTds = cleanedRows[i].tdCount;
   }
 
   let daysCount = type === 'panel' ? Math.round((maxTds - 1) / 3) : maxTds;
@@ -178,37 +323,25 @@ export function sanitizeChartTableHtml(
     daysCount = type === 'panel' ? Math.max(5, Math.min(7, thCount - 1)) : Math.max(5, Math.min(7, thCount));
   }
 
-  // Pad trailing partial week rows (e.g. current week Mon–Fri out of Mon–Sun) so grid stays rectangular
   const expectedColCount = type === 'panel' ? 1 + daysCount * 3 : daysCount;
-  const cleanedRows = cleanedRowsRaw.map((rowHtml) => {
-    const tdCount = (rowHtml.match(/<td\b/gi) || []).length;
-    const hasColspan = /\bcolspan\s*=/i.test(rowHtml);
-    if (!hasColspan && tdCount > 0 && tdCount < expectedColCount) {
-      const missing = expectedColCount - tdCount;
-      return rowHtml.replace(/<\/tr>$/i, `${'<td></td>'.repeat(missing)}</tr>`);
+  const rowsToRender = cleanedRows.map((cr) => {
+    if (!cr.hasColspan && cr.tdCount < expectedColCount) {
+      const missing = expectedColCount - cr.tdCount;
+      return cr.html.slice(0, -5) + '<td></td>'.repeat(missing) + '</tr>';
     }
-    return rowHtml;
+    return cr.html;
   });
 
-  // Check if source thead day count matches detected tbody day count
   const headerThCount = (theadRaw.match(/<th\b/gi) || []).length;
   const expectedThCount = type === 'panel' ? daysCount + 1 : daysCount;
   const cleanThead =
     theadRaw && headerThCount === expectedThCount
-      ? `<thead>${cleanRowMarkup(theadRaw.replace(/<\/?thead[^>]*>/gi, ''))}</thead>`
+      ? `<thead>${cleanRowMarkup(theadRaw.replace(/<\/?thead[^>]*>/gi, '')).html}</thead>`
       : buildNormalizedThead(type, daysCount);
-
-  // If long chart and default (!full) view requested, slice to latest ~4 years (~208 weeks)
-  let rowsToRender = cleanedRows;
-  let hasMoreArchive = hasUpstreamFullBtn;
-
-  if (!full && totalRows > LONG_CHART_RECENT_ROWS + 20) {
-    rowsToRender = cleanedRows.slice(-LONG_CHART_RECENT_ROWS);
-    hasMoreArchive = true;
-  }
+  const colgroupHtml = buildNormalizedColgroup(type, daysCount);
 
   const shownRows = rowsToRender.length;
-  const tableHtml = `<table class="native-chart-table native-chart--${type} native-chart--${daysCount}d" data-days="${daysCount}" data-has-more="${hasMoreArchive ? '1' : '0'}" data-is-full="${full ? '1' : '0'}" data-total-rows="${totalRows}" data-shown-rows="${shownRows}">${cleanThead}<tbody>${rowsToRender.join('')}</tbody></table>`;
+  const tableHtml = `<table class="native-chart-table native-chart--${type} native-chart--${daysCount}d" data-days="${daysCount}" data-has-more="${hasMoreArchive ? '1' : '0'}" data-is-full="${full ? '1' : '0'}" data-total-rows="${totalRows}" data-shown-rows="${shownRows}">${colgroupHtml}${cleanThead}<tbody>${rowsToRender.join('')}</tbody></table>`;
 
   return {
     html: tableHtml,
@@ -284,10 +417,10 @@ export async function getNativeChartHtml(
 
   const modeKey = full ? 'full' : 'recent';
   const cache = getCacheApi();
-  const primaryKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-v3.json`, {
+  const primaryKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-v4.json`, {
     method: 'GET',
   });
-  const fallbackKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-fb-v3.json`, {
+  const fallbackKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-fb-v4.json`, {
     method: 'GET',
   });
 

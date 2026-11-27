@@ -8,13 +8,11 @@ import LiveHydrator from '../../components/LiveHydrator.astro';
 import { CHART_BASE_URLS, PILLAR_URLS } from '../../config';
 import {
   categoryLabels,
-  formatDuration,
   getChronologicalNeighbors,
   getFamilySeriesMarkets,
   getJodiChartMarkets,
   getMarketUrl,
   getRelatedMarkets,
-  getScheduleShortLabel,
   getSessionPath,
   getTimeRange,
   type Market,
@@ -89,34 +87,34 @@ const schemaGraph = buildPageSchemaGraph({
       compact={true}
     >
       <div class="btn-row" slot="actions" style="margin-top:0;">
-        <a class="btn btn--primary" href={getMarketUrl(market.slug)}>Today's {market.name} Result</a>
         {market.hasPanelChart && market.chartSlug && (
-          <a class="btn" href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}>
-            {market.name} Panel Chart &rarr;
+          <a class="btn btn--primary" href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}>
+            {market.name} Panel Chart
           </a>
         )}
         <a class="btn" href={getSessionPath(market.category)}>{categoryLabels[market.category]}</a>
       </div>
     </PageHeader>
 
-    <div class="stats-strip">
-      <div class="stat-box">
-        <span class="stat-label">Open – Close (IST)</span>
-        <strong class="stat-val">{getTimeRange(market)}</strong>
+    <section
+      class="chart-live-bar"
+      data-chart-top-market={market.slug}
+      data-chart-live-card={market.slug}
+      aria-label={`${market.name} live result`}
+    >
+      <div class="chart-live-bar__meta">
+        <div class="chart-live-bar__head">
+          <a class="chart-live-bar__name" href={getMarketUrl(market.slug)}>{market.name} Result</a>
+          <span class="status-indicator" data-sm={market.slug} data-status="waiting">
+            <span class="status-text">WAITING</span>
+          </span>
+        </div>
+        <span class="chart-live-bar__time">{getTimeRange(market)} IST</span>
       </div>
-      <div class="stat-box">
-        <span class="stat-label">Weekly Schedule</span>
-        <strong class="stat-val">{getScheduleShortLabel(market.tradingDays)} &middot; {formatDuration(market.durationMinutes)}</strong>
-      </div>
-      <div class="stat-box">
-        <span class="stat-label">Pair Format</span>
-        <strong class="stat-val">2-Digit Jodi{market.chartSince ? ` (${market.chartSince}–2026)` : ' (00–99)'}</strong>
-      </div>
-      <div class="stat-box">
-        <span class="stat-label">Daily Schedule Rank</span>
-        <strong class="stat-val">#{analysis.chronoRank} of 188</strong>
-      </div>
-    </div>
+      <a class="chart-live-bar__num" href={getMarketUrl(market.slug)} data-rv={market.slug} aria-live="polite">
+        <span class="res-open">***</span><span>-</span><span class="res-jodi">**</span><span>-</span><span class="res-close">***</span>
+      </a>
+    </section>
 
     <ChartEmbed market={market} type="jodi" />
 
