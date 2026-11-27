@@ -48,7 +48,9 @@ function escapeHtml(text: string): string {
 }
 
 function statusTextLabel(status: MarketResult['status']): string {
-  return status === 'live' ? 'LIVE' : '';
+  if (status === 'live') return 'LIVE';
+  if (status === 'closed') return 'DECLARED';
+  return 'WAITING';
 }
 
 function buildLiveCardHtml(item: MarketResult): string {
@@ -149,12 +151,8 @@ function hydrateHtmlResponse(
           if (!item) return;
           el.setAttribute('data-status', item.status);
           const lbl = statusTextLabel(item.status);
-          el.setInnerContent(
-            lbl
-              ? `<span class="status-dot" aria-hidden="true"></span><span class="status-text">${lbl}</span>`
-              : '',
-            { html: true }
-          );
+          const dot = item.status === 'live' ? '<span class="status-dot" aria-hidden="true"></span>' : '';
+          el.setInnerContent(`${dot}<span class="status-text">${lbl}</span>`, { html: true });
         },
       })
       .on('#live-results-grid', {
@@ -223,6 +221,14 @@ export default {
     // Canonical market redirects
     if (url.pathname === '/kalyan-day-result' || url.pathname === '/kalyan-day-result/') {
       return Response.redirect(`${url.origin}/kalyan-result/`, 301);
+    }
+    if (
+      url.pathname === '/jodi-chart/kalyan-raja' ||
+      url.pathname === '/jodi-chart/kalyan-raja/' ||
+      url.pathname === '/panel-chart/kalyan-raja' ||
+      url.pathname === '/panel-chart/kalyan-raja/'
+    ) {
+      return Response.redirect(`${url.origin}/kalyan-raja-result/`, 301);
     }
     if (url.pathname.startsWith('/market/')) {
       const slug = url.pathname.replace(/^\/market\//, '').replace(/\/+$/, '');

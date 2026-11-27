@@ -1,6 +1,6 @@
 import { SITE } from '../config';
 import type { Market, MarketCategory } from '../data/markets';
-import { formatDuration, getSessionStats } from '../data/markets';
+import { formatDuration, getScheduleShortLabel, getSessionStats } from '../data/markets';
 
 /**
  * Clamp title strictly <= maxLen (60 chars) on word boundaries.
@@ -56,13 +56,14 @@ export function getMarketTitle(market: Market): string {
 
   const poolByVariant: string[][] = [
     [
-      `${market.name} Result Today | Live Satta Matka & Charts`,
+      `${market.name} Result Today | Live 2026 Satta Matka`,
       `${market.name} Result Today | Live Matka & Charts`,
       `${market.name} Result Today | Open Close Update`,
       `${market.name} Result Today | Matka Info`,
       `${market.name} Result Today`,
     ],
     [
+      `${market.name} Matka Result 2026 | Live Open Close`,
       `${market.name} Matka Result | ${market.openTimeDisplay} Open & Close`,
       `${market.name} Matka Result | Live Open Close`,
       `${market.name} Result | Today Live Draw`,
@@ -70,11 +71,12 @@ export function getMarketTitle(market: Market): string {
     ],
     [
       `Live ${market.name} Result Today | Panel & Jodi Charts`,
-      `Live ${market.name} Result Today | Timings & Chart`,
+      `Live ${market.name} Result | ${sessionTag} 2026 Draw`,
       `Live ${market.name} Result | ${sessionTag} Draw`,
       `${market.name} Live Result`,
     ],
     [
+      `${market.name} Satta Matka 2026 | Result & Charts`,
       `${market.name} Satta Matka | Result, Time & Records`,
       `${market.name} Satta Matka Result | IST Schedule`,
       `${market.name} Result & Chart Today`,
@@ -93,9 +95,11 @@ export function getMarketTitle(market: Market): string {
  */
 export function getMarketDescription(market: Market): string {
   const dur = formatDuration(market.durationMinutes);
+  const daysShort = getScheduleShortLabel(market.tradingDays);
+  const sinceNote = market.chartSince ? ` since ${market.chartSince}` : '';
   const chartText =
     market.hasJodiChart && market.hasPanelChart
-      ? 'plus linked Jodi and Panel history charts'
+      ? `with linked Jodi & Panel charts${sinceNote}`
       : 'with verified live draw status and schedule specs';
 
   const variant = market.sourceOrder % 5;
@@ -103,19 +107,19 @@ export function getMarketDescription(market: Market): string {
 
   switch (variant) {
     case 0:
-      raw = `Check fast ${market.name} Satta Matka result today (${market.openTimeDisplay} to ${market.closeTimeDisplay} IST, ${dur}) with open panna, jodi ${chartText}.`;
+      raw = `Check fast ${market.name} Satta Matka result today (${market.openTimeDisplay}–${market.closeTimeDisplay} IST, ${daysShort}) open panna & jodi ${chartText}.`;
       break;
     case 1:
-      raw = `View live ${market.name} result updates from the ${market.category} schedule, opening at ${market.openTimeDisplay} IST and closing at ${market.closeTimeDisplay} IST ${chartText}.`;
+      raw = `View live ${market.name} result updates on the ${market.category} schedule (${daysShort}), opening ${market.openTimeDisplay} & closing ${market.closeTimeDisplay} IST ${chartText}.`;
       break;
     case 2:
-      raw = `Get accurate ${market.name} open to close outcome over a ${dur} IST window (${market.openTimeDisplay} – ${market.closeTimeDisplay}) ${chartText}.`;
+      raw = `Get accurate ${market.name} open to close outcome over a ${dur} ${daysShort} IST window (${market.openTimeDisplay} – ${market.closeTimeDisplay}) ${chartText}.`;
       break;
     case 3:
-      raw = `Today's ${market.name} Matka draw runs ${market.openTimeDisplay}–${market.closeTimeDisplay} IST (${market.durationMinutes} min). Inspect verified numbers ${chartText}.`;
+      raw = `Today's ${market.name} Matka draw runs ${market.openTimeDisplay}–${market.closeTimeDisplay} IST (${market.durationMinutes} min, ${daysShort}). Inspect verified digits ${chartText}.`;
       break;
     default:
-      raw = `Track real-time ${market.name} Panna, Ank, and Jodi announcements (${market.category} slot at ${market.openTimeDisplay} IST) ${chartText}.`;
+      raw = `Track real-time ${market.name} Panna, Ank, and Jodi announcements (${market.category} ${daysShort} slot at ${market.openTimeDisplay} IST) ${chartText}.`;
       break;
   }
 
@@ -127,29 +131,34 @@ export function getMarketDescription(market: Market): string {
  */
 export function getChartTitle(market: Market, type: 'jodi' | 'panel'): string {
   const variant = (market.sourceOrder + (type === 'panel' ? 2 : 0)) % 4;
+  const span = market.chartSince ? `${market.chartSince}–2026` : '2026';
 
   const candidates =
     type === 'jodi'
       ? [
           [
+            `${market.name} Jodi Chart ${span} | Weekly Record`,
             `${market.name} Jodi Chart | Weekly Matka Record Table`,
             `${market.name} Jodi Chart | Weekly Record`,
             `${market.name} Jodi Chart Record`,
             `${market.name} Jodi Chart`,
           ],
           [
+            `${market.name} Matka Jodi Chart | ${market.tradingDays}-Day History`,
             `${market.name} Matka Jodi Chart | 2-Digit History`,
             `${market.name} Jodi Chart | Pair Archive`,
             `${market.name} Jodi Archive`,
             `${market.name} Jodi Chart`,
           ],
           [
+            `${market.name} Jodi Record ${span} | Satta History`,
             `${market.name} Jodi Record | Satta Matka History`,
             `${market.name} Jodi Record | Daily Chart`,
             `${market.name} Jodi Chart Table`,
             `${market.name} Jodi Chart`,
           ],
           [
+            `${market.name} Jodi Chart | ${market.tradingDays}-Day Archive ${span}`,
             `All ${market.name} Jodi Chart | Open Close Archive`,
             `${market.name} Jodi Chart | IST Schedule`,
             `${market.name} Jodi History`,
@@ -158,24 +167,28 @@ export function getChartTitle(market: Market, type: 'jodi' | 'panel'): string {
         ][variant]
       : [
           [
+            `${market.name} Panel Chart ${span} | Panna Record`,
             `${market.name} Panel Chart | Panna & Patti Record`,
             `${market.name} Panel Chart | Panna Record`,
             `${market.name} Panel Chart Record`,
             `${market.name} Panel Chart`,
           ],
           [
+            `${market.name} Patti Chart | ${market.tradingDays}-Day Panel History`,
             `${market.name} Patti Chart | Weekly Panel History`,
             `${market.name} Panel Chart | Weekly Archive`,
             `${market.name} Panel Table`,
             `${market.name} Panel Chart`,
           ],
           [
+            `${market.name} Panel Record ${span} | Open Close Patti`,
             `${market.name} Panel Record | Open Close Panna`,
             `${market.name} Panel Record | Matka Chart`,
             `${market.name} Panna Chart`,
             `${market.name} Panel Chart`,
           ],
           [
+            `${market.name} Satta Panel Chart | ${span} Table`,
             `${market.name} Satta Panel Chart | Historical Table`,
             `${market.name} Panel Chart | IST Archive`,
             `${market.name} Panel History`,
@@ -195,35 +208,42 @@ export function getChartTitle(market: Market, type: 'jodi' | 'panel'): string {
 export function getChartDescription(market: Market, type: 'jodi' | 'panel'): string {
   const dur = formatDuration(market.durationMinutes);
   const variant = market.sourceOrder % 3;
+  const daysPhrase =
+    market.tradingDays === 5
+      ? 'Monday to Friday (5 days/week)'
+      : market.tradingDays === 6
+      ? 'Monday to Saturday (6 days/week)'
+      : 'Monday to Sunday (7 days/week)';
+  const sincePhrase = market.chartSince ? ` since ${market.chartSince}` : '';
 
   if (type === 'jodi') {
     if (variant === 0) {
       return normalizeDescription(
-        `Inspect the ${market.name} Jodi Chart with historical two-digit pairs from daily ${market.openTimeDisplay} open and ${market.closeTimeDisplay} close IST draws (${dur}).`
+        `Inspect the ${market.name} Jodi Chart${sincePhrase} with verified two-digit pairs organized ${daysPhrase} from ${market.openTimeDisplay}–${market.closeTimeDisplay} IST draws.`
       );
     }
     if (variant === 1) {
       return normalizeDescription(
-        `Explore verified ${market.name} Satta Matka Jodi records organized Monday to Sunday during the ${market.category} session (${market.openTimeDisplay} – ${market.closeTimeDisplay} IST).`
+        `Explore ${market.name} Satta Matka Jodi records (${daysPhrase})${sincePhrase} during the ${market.category} session (${market.openTimeDisplay} – ${market.closeTimeDisplay} IST).`
       );
     }
     return normalizeDescription(
-      `View weekly ${market.name} Jodi history (00–99 pairs) alongside live result links for the ${dur} draw slot starting at ${market.openTimeDisplay} IST.`
+      `View weekly ${market.name} Jodi history${sincePhrase} (00–99 pairs) running ${daysPhrase} alongside live result links for the ${dur} slot.`
     );
   }
 
   if (variant === 0) {
     return normalizeDescription(
-      `Browse the ${market.name} Panel Chart featuring weekly 3-digit open panna, central jodi, and close patti records (${market.openTimeDisplay}–${market.closeTimeDisplay} IST).`
+      `Browse the ${market.name} Panel Chart${sincePhrase} featuring ${daysPhrase} 3-digit open panna, central jodi, and close patti columns (${market.openTimeDisplay}–${market.closeTimeDisplay} IST).`
     );
   }
   if (variant === 1) {
     return normalizeDescription(
-      `Complete ${market.name} Patti and Panel archive table tracking ${market.category} session open and close outcomes over a ${dur} daily schedule in IST.`
+      `Complete ${market.name} Patti and Panel archive${sincePhrase} tracking ${daysPhrase} ${market.category} open and close outcomes across a ${dur} IST schedule.`
     );
   }
   return normalizeDescription(
-    `Check historical ${market.name} Panna records week by week, covering open patti (${market.openTimeDisplay} IST), 2-digit jodi, and close panna (${market.closeTimeDisplay} IST).`
+    `Check historical ${market.name} Panna records week by week${sincePhrase}, covering ${daysPhrase} open patti (${market.openTimeDisplay} IST), jodi, and close panna.`
   );
 }
 

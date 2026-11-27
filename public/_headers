@@ -15,6 +15,9 @@
 /manifest.json
   Cache-Control: public, max-age=86400
 
+/search-index.json
+  Cache-Control: public, max-age=3600
+
 /api/*
   Access-Control-Allow-Origin: https://sattamatkaresult.online
   Cache-Control: no-store, no-cache, must-revalidate, max-age=0

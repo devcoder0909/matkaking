@@ -137,6 +137,33 @@ export function generateFAQNode(canonical: string, items: { question: string; an
   };
 }
 
+export interface DatasetSchemaOptions {
+  name: string;
+  description: string;
+  temporalCoverage?: string;
+  keywords?: string[];
+  variableMeasured?: string[];
+}
+
+export function generateDatasetNode(canonical: string, dataset: DatasetSchemaOptions) {
+  return {
+    '@type': 'Dataset',
+    '@id': `${canonical}#dataset`,
+    name: dataset.name,
+    description: dataset.description,
+    url: canonical,
+    inLanguage: 'en-IN',
+    isAccessibleForFree: true,
+    creator: { '@id': `${SITE.url}/#organization` },
+    publisher: { '@id': `${SITE.url}/#organization` },
+    ...(dataset.temporalCoverage ? { temporalCoverage: dataset.temporalCoverage } : {}),
+    ...(dataset.keywords && dataset.keywords.length > 0 ? { keywords: dataset.keywords } : {}),
+    ...(dataset.variableMeasured && dataset.variableMeasured.length > 0
+      ? { variableMeasured: dataset.variableMeasured }
+      : {}),
+  };
+}
+
 /**
  * Generates a single unified Schema.org @graph JSON-LD document with @id entity linking.
  */
@@ -148,6 +175,7 @@ export function buildPageSchemaGraph(options: {
   breadcrumbs?: BreadcrumbItem[];
   faqs?: { question: string; answer: string }[];
   itemList?: { name: string; items: ListSchemaItem[]; maxItems?: number };
+  dataset?: DatasetSchemaOptions;
   includeSiteEntities?: boolean;
   dateModified?: string;
 }): Record<string, unknown> {
@@ -159,6 +187,7 @@ export function buildPageSchemaGraph(options: {
     breadcrumbs,
     faqs,
     itemList,
+    dataset,
     includeSiteEntities = false,
     dateModified,
   } = options;
@@ -171,6 +200,7 @@ export function buildPageSchemaGraph(options: {
   }
 
   const listNodeId = itemList ? `${canonical}#itemlist` : undefined;
+  const datasetNodeId = dataset ? `${canonical}#dataset` : undefined;
   graph.push(
     generateWebPageNode({
       title,
@@ -178,13 +208,17 @@ export function buildPageSchemaGraph(options: {
       canonical,
       pageType,
       hasBreadcrumb: Boolean(breadcrumbs && breadcrumbs.length > 0),
-      mainEntityId: listNodeId,
+      mainEntityId: datasetNodeId || listNodeId,
       dateModified,
     })
   );
 
   if (breadcrumbs && breadcrumbs.length > 0) {
     graph.push(generateBreadcrumbNode(breadcrumbs, canonical));
+  }
+
+  if (dataset) {
+    graph.push(generateDatasetNode(canonical, dataset));
   }
 
   if (itemList && itemList.items.length > 0) {

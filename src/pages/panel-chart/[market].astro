@@ -14,6 +14,7 @@ import {
   getMarketUrl,
   getPanelChartMarkets,
   getRelatedMarkets,
+  getScheduleShortLabel,
   getSessionPath,
   getTimeRange,
   type Market,
@@ -37,6 +38,7 @@ const { market } = Astro.props;
 const title = getChartTitle(market, 'panel');
 const description = getChartDescription(market, 'panel');
 const canonical = generateCanonical(`${CHART_BASE_URLS.panel}/${market.chartSlug}/`);
+const allPanelCharts = getPanelChartMarkets();
 const related = getRelatedMarkets(market, 8).filter((m) => m.hasPanelChart && m.chartSlug);
 const family = getFamilySeriesMarkets(market, 4).filter((m) => m.hasPanelChart && m.chartSlug);
 const chrono = getChronologicalNeighbors(market.slug, 1);
@@ -56,6 +58,18 @@ const schemaGraph = buildPageSchemaGraph({
   pageType: 'WebPage',
   breadcrumbs,
   faqs: analysis.faqs,
+  dataset: {
+    name: `${market.name} Panel Chart Dataset`,
+    description,
+    temporalCoverage: market.chartSince ? `${market.chartSince}/..` : '2026/..',
+    keywords: [
+      `${market.name} panel chart`,
+      `${market.name} patti chart`,
+      `${market.name} panna chart`,
+      'satta matka panel chart',
+    ],
+    variableMeasured: ['Open Panna', '2-Digit Jodi', 'Close Panna'],
+  },
 });
 ---
 
@@ -92,12 +106,12 @@ const schemaGraph = buildPageSchemaGraph({
         <strong class="stat-val">{getTimeRange(market)}</strong>
       </div>
       <div class="stat-box">
-        <span class="stat-label">Draw Window</span>
-        <strong class="stat-val">{formatDuration(market.durationMinutes)}</strong>
+        <span class="stat-label">Weekly Schedule</span>
+        <strong class="stat-val">{getScheduleShortLabel(market.tradingDays)} &middot; {formatDuration(market.durationMinutes)}</strong>
       </div>
       <div class="stat-box">
         <span class="stat-label">Record Structure</span>
-        <strong class="stat-val">Panna (3) – Jodi (2) – Panna (3)</strong>
+        <strong class="stat-val">Panna – Jodi – Panna{market.chartSince ? ` (${market.chartSince}–2026)` : ''}</strong>
       </div>
       <div class="stat-box">
         <span class="stat-label">Daily Schedule Rank</span>
@@ -143,7 +157,7 @@ const schemaGraph = buildPageSchemaGraph({
       <section style="margin-bottom:var(--space-xl);">
         <div class="section-header">
           <h2 class="section-heading">Related {categoryLabels[market.category]} Panel Charts</h2>
-          <a href="/panel-chart/" style="font-size:0.85rem;font-weight:600;">All 181 Panel Charts &rarr;</a>
+          <a href="/panel-chart/" style="font-size:0.85rem;font-weight:600;">All {allPanelCharts.length} Panel Charts &rarr;</a>
         </div>
         <div class="link-grid">
           {chrono.prev.filter((m) => m.hasPanelChart && m.chartSlug).map((m) => (

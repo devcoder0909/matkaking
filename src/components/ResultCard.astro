@@ -23,7 +23,9 @@ const resultUrl = getMarketUrl(market.slug);
       <a class="rc-name" href={resultUrl}>{market.name}</a>
       <span class="rc-time">{timeRange}</span>
     </div>
-    <span class="status-indicator" data-sm={market.slug} data-status="waiting"></span>
+    <span class="status-indicator" data-sm={market.slug} data-status="waiting">
+      <span class="status-text">WAITING</span>
+    </span>
   </div>
 
   <div class="rc-body">

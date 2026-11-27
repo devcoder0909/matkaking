@@ -29,8 +29,10 @@ const { singleMarketSlug = '' } = Astro.props;
         if (item.status === 'live') {
           statusEl.innerHTML =
             '<span class="status-dot" aria-hidden="true"></span><span class="status-text">LIVE</span>';
+        } else if (item.status === 'closed') {
+          statusEl.innerHTML = '<span class="status-text">DECLARED</span>';
         } else {
-          statusEl.innerHTML = '';
+          statusEl.innerHTML = '<span class="status-text">WAITING</span>';
         }
       }
     }

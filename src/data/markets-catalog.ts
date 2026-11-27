@@ -1,4 +1,4 @@
-// Auto-generated verified market catalog (188 markets from dpbossss.com)
+// Auto-generated verified market catalog (188 markets)
 export const MARKETS_CATALOG = [
   {
     "name": "Kalyan Morning",
@@ -15,7 +15,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "kalyan-morning",
-    "sourceOrder": 1
+    "sourceOrder": 1,
+    "tradingDays": 7
   },
   {
     "name": "Milan Morning",
@@ -32,7 +33,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "milan-morning",
-    "sourceOrder": 2
+    "sourceOrder": 2,
+    "tradingDays": 7,
+    "chartSince": 2019
   },
   {
     "name": "Sridevi",
@@ -49,7 +52,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "sridevi",
-    "sourceOrder": 3
+    "sourceOrder": 3,
+    "tradingDays": 7,
+    "chartSince": 2018
   },
   {
     "name": "Main Bazar Morning",
@@ -66,7 +71,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "main-bazar-morning",
-    "sourceOrder": 4
+    "sourceOrder": 4,
+    "tradingDays": 5
   },
   {
     "name": "Madhuri",
@@ -83,7 +89,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "madhuri",
-    "sourceOrder": 5
+    "sourceOrder": 5,
+    "tradingDays": 7,
+    "chartSince": 2018
   },
   {
     "name": "Sridevi Morning",
@@ -100,7 +108,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "sridevi-morning",
-    "sourceOrder": 6
+    "sourceOrder": 6,
+    "tradingDays": 7,
+    "chartSince": 2020
   },
   {
     "name": "Maharani",
@@ -117,7 +127,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "maharani",
-    "sourceOrder": 7
+    "sourceOrder": 7,
+    "tradingDays": 7
   },
   {
     "name": "Karnataka Day",
@@ -134,7 +145,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "karnataka-day",
-    "sourceOrder": 8
+    "sourceOrder": 8,
+    "tradingDays": 7
   },
   {
     "name": "JIO Morning",
@@ -151,7 +163,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "jio-morning",
-    "sourceOrder": 9
+    "sourceOrder": 9,
+    "tradingDays": 7
   },
   {
     "name": "Time Bazar Morning",
@@ -168,7 +181,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "time-bazar-morning",
-    "sourceOrder": 10
+    "sourceOrder": 10,
+    "tradingDays": 7
   },
   {
     "name": "Main Sridevi Day",
@@ -185,7 +199,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "main-sridevi-day",
-    "sourceOrder": 11
+    "sourceOrder": 11,
+    "tradingDays": 7
   },
   {
     "name": "Time Bazar",
@@ -202,7 +217,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "time-bazar",
-    "sourceOrder": 12
+    "sourceOrder": 12,
+    "tradingDays": 7,
+    "chartSince": 2017
   },
   {
     "name": "Tara Mumbai Day",
@@ -219,7 +236,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "tara-mumbai-day",
-    "sourceOrder": 13
+    "sourceOrder": 13,
+    "tradingDays": 6,
+    "chartSince": 2019
   },
   {
     "name": "Prabhat",
@@ -236,7 +255,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "prabhat",
-    "sourceOrder": 14
+    "sourceOrder": 14,
+    "tradingDays": 6
   },
   {
     "name": "Diamond",
@@ -253,7 +273,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "diamond",
-    "sourceOrder": 15
+    "sourceOrder": 15,
+    "tradingDays": 6
   },
   {
     "name": "Time Bazar Day",
@@ -270,7 +291,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "time-bazar-day",
-    "sourceOrder": 16
+    "sourceOrder": 16,
+    "tradingDays": 7
   },
   {
     "name": "Milan Day",
@@ -287,7 +309,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "milan-day",
-    "sourceOrder": 17
+    "sourceOrder": 17,
+    "tradingDays": 7,
+    "chartSince": 2018
   },
   {
     "name": "Main Bazar Day",
@@ -304,7 +328,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "main-bazar-day",
-    "sourceOrder": 18
+    "sourceOrder": 18,
+    "tradingDays": 6
   },
   {
     "name": "Kalyan Express",
@@ -321,7 +346,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "kalyan-express",
-    "sourceOrder": 19
+    "sourceOrder": 19,
+    "tradingDays": 7
   },
   {
     "name": "Puna Bazar",
@@ -338,7 +364,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "puna-bazar",
-    "sourceOrder": 20
+    "sourceOrder": 20,
+    "tradingDays": 6
   },
   {
     "name": "Mumbai Morning",
@@ -355,7 +382,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "mumbai-morning",
-    "sourceOrder": 21
+    "sourceOrder": 21,
+    "tradingDays": 7
   },
   {
     "name": "New Time Bazar",
@@ -372,7 +400,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "new-time-bazar",
-    "sourceOrder": 22
+    "sourceOrder": 22,
+    "tradingDays": 6
   },
   {
     "name": "Kalyan",
@@ -389,7 +418,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "kalyan",
-    "sourceOrder": 23
+    "sourceOrder": 23,
+    "tradingDays": 6,
+    "chartSince": 2012
   },
   {
     "name": "Sridevi Night",
@@ -406,7 +437,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "sridevi-night",
-    "sourceOrder": 24
+    "sourceOrder": 24,
+    "tradingDays": 7,
+    "chartSince": 2019
   },
   {
     "name": "Diamond Night",
@@ -423,7 +456,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "diamond-night",
-    "sourceOrder": 25
+    "sourceOrder": 25,
+    "tradingDays": 5
   },
   {
     "name": "Madhuri Night",
@@ -440,7 +474,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "madhuri-night",
-    "sourceOrder": 26
+    "sourceOrder": 26,
+    "tradingDays": 7,
+    "chartSince": 2018
   },
   {
     "name": "Night Time Bazar",
@@ -457,7 +493,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "night-time-bazar",
-    "sourceOrder": 27
+    "sourceOrder": 27,
+    "tradingDays": 6,
+    "chartSince": 2018
   },
   {
     "name": "Tara Mumbai Night",
@@ -474,7 +512,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "tara-mumbai-night",
-    "sourceOrder": 28
+    "sourceOrder": 28,
+    "tradingDays": 5,
+    "chartSince": 2017
   },
   {
     "name": "Milan Night",
@@ -491,7 +531,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "milan-night",
-    "sourceOrder": 29
+    "sourceOrder": 29,
+    "tradingDays": 6,
+    "chartSince": 2018
   },
   {
     "name": "Rajdhani Night",
@@ -508,7 +550,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "rajdhani-night",
-    "sourceOrder": 30
+    "sourceOrder": 30,
+    "tradingDays": 5,
+    "chartSince": 2016
   },
   {
     "name": "Kalyan Night",
@@ -525,7 +569,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "kalyan-night",
-    "sourceOrder": 31
+    "sourceOrder": 31,
+    "tradingDays": 5,
+    "chartSince": 2019
   },
   {
     "name": "Rajshree",
@@ -542,7 +588,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "rajshree",
-    "sourceOrder": 32
+    "sourceOrder": 32,
+    "tradingDays": 7
   },
   {
     "name": "Main Sridevi",
@@ -559,7 +606,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "main-sridevi",
-    "sourceOrder": 33
+    "sourceOrder": 33,
+    "tradingDays": 7
   },
   {
     "name": "Maharani Day",
@@ -576,7 +624,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "maharani-day",
-    "sourceOrder": 34
+    "sourceOrder": 34,
+    "tradingDays": 7
   },
   {
     "name": "Parel Day",
@@ -593,7 +642,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "parel-day",
-    "sourceOrder": 35
+    "sourceOrder": 35,
+    "tradingDays": 6
   },
   {
     "name": "Bombay Day",
@@ -610,7 +660,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "bombay-day",
-    "sourceOrder": 36
+    "sourceOrder": 36,
+    "tradingDays": 7
   },
   {
     "name": "Main Bazar",
@@ -627,7 +678,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "main-bazar",
-    "sourceOrder": 37
+    "sourceOrder": 37,
+    "tradingDays": 5,
+    "chartSince": 2015
   },
   {
     "name": "Mumbai Night",
@@ -644,7 +697,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "mumbai-night",
-    "sourceOrder": 38
+    "sourceOrder": 38,
+    "tradingDays": 7
   },
   {
     "name": "Supreme Morning",
@@ -661,7 +715,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "supreme-morning",
-    "sourceOrder": 39
+    "sourceOrder": 39,
+    "tradingDays": 7
   },
   {
     "name": "Sridevi Day",
@@ -678,7 +733,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "sridevi-day",
-    "sourceOrder": 40
+    "sourceOrder": 40,
+    "tradingDays": 7,
+    "chartSince": 2021
   },
   {
     "name": "Prabhat Night",
@@ -695,7 +752,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "prabhat-night",
-    "sourceOrder": 41
+    "sourceOrder": 41,
+    "tradingDays": 5
   },
   {
     "name": "Super Day",
@@ -712,7 +770,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "super-day",
-    "sourceOrder": 42
+    "sourceOrder": 42,
+    "tradingDays": 7
   },
   {
     "name": "Mumbai Express",
@@ -729,7 +788,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "mumbai-express",
-    "sourceOrder": 43
+    "sourceOrder": 43,
+    "tradingDays": 6
   },
   {
     "name": "Old Mumbai",
@@ -746,7 +806,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "old-mumbai",
-    "sourceOrder": 44
+    "sourceOrder": 44,
+    "tradingDays": 7
   },
   {
     "name": "Madhur Morning",
@@ -763,7 +824,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "madhur-morning",
-    "sourceOrder": 45
+    "sourceOrder": 45,
+    "tradingDays": 7
   },
   {
     "name": "Madhur Day",
@@ -780,7 +842,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "madhur-day",
-    "sourceOrder": 46
+    "sourceOrder": 46,
+    "tradingDays": 7,
+    "chartSince": 2018
   },
   {
     "name": "Madhur Night",
@@ -797,7 +861,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "madhur-night",
-    "sourceOrder": 47
+    "sourceOrder": 47,
+    "tradingDays": 6
   },
   {
     "name": "Old Main Mumbai",
@@ -814,7 +879,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "old-main-mumbai",
-    "sourceOrder": 48
+    "sourceOrder": 48,
+    "tradingDays": 5
   },
   {
     "name": "Shri Day",
@@ -831,7 +897,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "shri-day",
-    "sourceOrder": 49
+    "sourceOrder": 49,
+    "tradingDays": 7
   },
   {
     "name": "Shri Night",
@@ -848,7 +915,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "shri-night",
-    "sourceOrder": 50
+    "sourceOrder": 50,
+    "tradingDays": 6
   },
   {
     "name": "Ratan Khatri",
@@ -865,7 +933,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "ratan-khatri",
-    "sourceOrder": 51
+    "sourceOrder": 51,
+    "tradingDays": 7
   },
   {
     "name": "Worli Morning",
@@ -882,7 +951,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "worli-morning",
-    "sourceOrder": 52
+    "sourceOrder": 52,
+    "tradingDays": 7
   },
   {
     "name": "Worli Night",
@@ -899,7 +969,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "worli-night",
-    "sourceOrder": 53
+    "sourceOrder": 53,
+    "tradingDays": 7
   },
   {
     "name": "Maharani Night",
@@ -916,7 +987,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "maharani-night",
-    "sourceOrder": 54
+    "sourceOrder": 54,
+    "tradingDays": 7
   },
   {
     "name": "Jay Shree Day",
@@ -933,7 +1005,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "jay-shree-day",
-    "sourceOrder": 55
+    "sourceOrder": 55,
+    "tradingDays": 7
   },
   {
     "name": "Sri Dhanalaxmi",
@@ -950,7 +1023,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "sri-dhanalaxmi",
-    "sourceOrder": 56
+    "sourceOrder": 56,
+    "tradingDays": 7
   },
   {
     "name": "Bombay Night",
@@ -967,7 +1041,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "bombay-night",
-    "sourceOrder": 57
+    "sourceOrder": 57,
+    "tradingDays": 5
   },
   {
     "name": "Sunday Bazar",
@@ -984,7 +1059,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "sunday-bazar",
-    "sourceOrder": 58
+    "sourceOrder": 58,
+    "tradingDays": 7
   },
   {
     "name": "Padmavathi",
@@ -1001,7 +1077,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "padmavathi",
-    "sourceOrder": 59
+    "sourceOrder": 59,
+    "tradingDays": 7
   },
   {
     "name": "Padmavathi Night",
@@ -1018,7 +1095,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "padmavathi-night",
-    "sourceOrder": 60
+    "sourceOrder": 60,
+    "tradingDays": 7
   },
   {
     "name": "JIO Day",
@@ -1035,7 +1113,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "jio-day",
-    "sourceOrder": 61
+    "sourceOrder": 61,
+    "tradingDays": 7
   },
   {
     "name": "JIO Night",
@@ -1052,7 +1131,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "jio-night",
-    "sourceOrder": 62
+    "sourceOrder": 62,
+    "tradingDays": 7
   },
   {
     "name": "Balaji",
@@ -1069,7 +1149,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "balaji",
-    "sourceOrder": 63
+    "sourceOrder": 63,
+    "tradingDays": 7
   },
   {
     "name": "Kamdhenu",
@@ -1086,7 +1167,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "kamdhenu",
-    "sourceOrder": 64
+    "sourceOrder": 64,
+    "tradingDays": 7
   },
   {
     "name": "Kamdhenu Night",
@@ -1103,7 +1185,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "kamdhenu-night",
-    "sourceOrder": 65
+    "sourceOrder": 65,
+    "tradingDays": 7
   },
   {
     "name": "Super Night",
@@ -1120,7 +1203,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "super-night",
-    "sourceOrder": 66
+    "sourceOrder": 66,
+    "tradingDays": 5
   },
   {
     "name": "Lucky Day",
@@ -1137,7 +1221,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "lucky-day",
-    "sourceOrder": 67
+    "sourceOrder": 67,
+    "tradingDays": 7
   },
   {
     "name": "Kalyan Sridevi",
@@ -1154,7 +1239,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "kalyan-sridevi",
-    "sourceOrder": 68
+    "sourceOrder": 68,
+    "tradingDays": 7
   },
   {
     "name": "Kalyan Sridevi Night",
@@ -1171,7 +1257,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "kalyan-sridevi-night",
-    "sourceOrder": 69
+    "sourceOrder": 69,
+    "tradingDays": 7
   },
   {
     "name": "Karnataka Evening",
@@ -1188,7 +1275,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "karnataka-evening",
-    "sourceOrder": 70
+    "sourceOrder": 70,
+    "tradingDays": 7
   },
   {
     "name": "Central Mumbai",
@@ -1205,7 +1293,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "central-mumbai",
-    "sourceOrder": 71
+    "sourceOrder": 71,
+    "tradingDays": 6,
+    "chartSince": 2012
   },
   {
     "name": "Mumbai Day",
@@ -1222,7 +1312,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "mumbai-day",
-    "sourceOrder": 72
+    "sourceOrder": 72,
+    "tradingDays": 7
   },
   {
     "name": "Kohinoor Day",
@@ -1239,7 +1330,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "kohinoor-day",
-    "sourceOrder": 73
+    "sourceOrder": 73,
+    "tradingDays": 7
   },
   {
     "name": "Kohinoor Night",
@@ -1256,7 +1348,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "kohinoor-night",
-    "sourceOrder": 74
+    "sourceOrder": 74,
+    "tradingDays": 7
   },
   {
     "name": "New Tara Mumbai Day",
@@ -1273,7 +1366,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "new-tara-mumbai-day",
-    "sourceOrder": 75
+    "sourceOrder": 75,
+    "tradingDays": 6
   },
   {
     "name": "Star Tara Morning",
@@ -1290,7 +1384,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "star-tara-morning",
-    "sourceOrder": 76
+    "sourceOrder": 76,
+    "tradingDays": 7
   },
   {
     "name": "Star Tara Day",
@@ -1307,7 +1402,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "star-tara-day",
-    "sourceOrder": 77
+    "sourceOrder": 77,
+    "tradingDays": 7
   },
   {
     "name": "Star Tara Night",
@@ -1324,7 +1420,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "star-tara-night",
-    "sourceOrder": 78
+    "sourceOrder": 78,
+    "tradingDays": 7
   },
   {
     "name": "Puna Night [ Main ]",
@@ -1341,7 +1438,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "puna-night-main",
-    "sourceOrder": 79
+    "sourceOrder": 79,
+    "tradingDays": 7
   },
   {
     "name": "Supreme Day",
@@ -1358,7 +1456,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "supreme-day",
-    "sourceOrder": 80
+    "sourceOrder": 80,
+    "tradingDays": 7
   },
   {
     "name": "Supreme Night",
@@ -1375,7 +1474,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "supreme-night",
-    "sourceOrder": 81
+    "sourceOrder": 81,
+    "tradingDays": 7
   },
   {
     "name": "Radha Mumbai Day",
@@ -1392,7 +1492,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "radha-mumbai-day",
-    "sourceOrder": 82
+    "sourceOrder": 82,
+    "tradingDays": 6
   },
   {
     "name": "Radha Mumbai Night",
@@ -1409,7 +1510,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "radha-mumbai-night",
-    "sourceOrder": 83
+    "sourceOrder": 83,
+    "tradingDays": 5
   },
   {
     "name": "Paras Day",
@@ -1426,7 +1528,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "paras-day",
-    "sourceOrder": 84
+    "sourceOrder": 84,
+    "tradingDays": 7
   },
   {
     "name": "Paras Night",
@@ -1443,7 +1546,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "paras-night",
-    "sourceOrder": 85
+    "sourceOrder": 85,
+    "tradingDays": 7
   },
   {
     "name": "Srilakshmi",
@@ -1460,7 +1564,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "srilakshmi",
-    "sourceOrder": 86
+    "sourceOrder": 86,
+    "tradingDays": 6
   },
   {
     "name": "Bhagya Day",
@@ -1477,7 +1582,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "bhagya-day",
-    "sourceOrder": 87
+    "sourceOrder": 87,
+    "tradingDays": 7
   },
   {
     "name": "Bhagya Night",
@@ -1494,7 +1600,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "bhagya-night",
-    "sourceOrder": 88
+    "sourceOrder": 88,
+    "tradingDays": 7
   },
   {
     "name": "Worli Mumbai Day",
@@ -1511,7 +1618,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "worli-mumbai-day",
-    "sourceOrder": 89
+    "sourceOrder": 89,
+    "tradingDays": 7
   },
   {
     "name": "Main Mumbai RK",
@@ -1528,7 +1636,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "main-mumbai-rk",
-    "sourceOrder": 90
+    "sourceOrder": 90,
+    "tradingDays": 7
   },
   {
     "name": "Worli Mumbai",
@@ -1545,7 +1654,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "worli-mumbai",
-    "sourceOrder": 91
+    "sourceOrder": 91,
+    "tradingDays": 7
   },
   {
     "name": "Sita Day",
@@ -1562,7 +1672,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "sita-day",
-    "sourceOrder": 92
+    "sourceOrder": 92,
+    "tradingDays": 7
   },
   {
     "name": "Country Bazar",
@@ -1579,7 +1690,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "country-bazar",
-    "sourceOrder": 93
+    "sourceOrder": 93,
+    "tradingDays": 7
   },
   {
     "name": "Amar Bazar",
@@ -1596,7 +1708,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "amar-bazar",
-    "sourceOrder": 94
+    "sourceOrder": 94,
+    "tradingDays": 7
   },
   {
     "name": "Rose Bazar Day",
@@ -1613,7 +1726,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "rose-bazar-day",
-    "sourceOrder": 95
+    "sourceOrder": 95,
+    "tradingDays": 7
   },
   {
     "name": "Rose Bazar Night",
@@ -1630,7 +1744,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "rose-bazar-night",
-    "sourceOrder": 96
+    "sourceOrder": 96,
+    "tradingDays": 6
   },
   {
     "name": "Janta Morning",
@@ -1647,7 +1762,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "janta-morning",
-    "sourceOrder": 97
+    "sourceOrder": 97,
+    "tradingDays": 6
   },
   {
     "name": "Central Bombay",
@@ -1664,7 +1780,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "central-bombay",
-    "sourceOrder": 98
+    "sourceOrder": 98,
+    "tradingDays": 6
   },
   {
     "name": "Teen Patti",
@@ -1681,7 +1798,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "teen-patti",
-    "sourceOrder": 99
+    "sourceOrder": 99,
+    "tradingDays": 7
   },
   {
     "name": "Durga Night",
@@ -1698,7 +1816,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "durga-night",
-    "sourceOrder": 100
+    "sourceOrder": 100,
+    "tradingDays": 7
   },
   {
     "name": "Mahadevi",
@@ -1715,7 +1834,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "mahadevi",
-    "sourceOrder": 101
+    "sourceOrder": 101,
+    "tradingDays": 7
   },
   {
     "name": "Super Time",
@@ -1732,7 +1852,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "super-time",
-    "sourceOrder": 102
+    "sourceOrder": 102,
+    "tradingDays": 7
   },
   {
     "name": "Kaali",
@@ -1749,7 +1870,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "kaali",
-    "sourceOrder": 103
+    "sourceOrder": 103,
+    "tradingDays": 7
   },
   {
     "name": "Main Mumbai Night",
@@ -1766,7 +1888,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "main-mumbai-night",
-    "sourceOrder": 104
+    "sourceOrder": 104,
+    "tradingDays": 5
   },
   {
     "name": "Sita Night",
@@ -1783,7 +1906,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "sita-night",
-    "sourceOrder": 105
+    "sourceOrder": 105,
+    "tradingDays": 7
   },
   {
     "name": "Kamal Morning",
@@ -1800,7 +1924,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "kamal-morning",
-    "sourceOrder": 106
+    "sourceOrder": 106,
+    "tradingDays": 7
   },
   {
     "name": "Kamal Day",
@@ -1817,7 +1942,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "kamal-day",
-    "sourceOrder": 107
+    "sourceOrder": 107,
+    "tradingDays": 7
   },
   {
     "name": "Kamal Night",
@@ -1834,7 +1960,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "kamal-night",
-    "sourceOrder": 108
+    "sourceOrder": 108,
+    "tradingDays": 7
   },
   {
     "name": "Andhra Morning",
@@ -1851,7 +1978,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "andhra-morning",
-    "sourceOrder": 109
+    "sourceOrder": 109,
+    "tradingDays": 7,
+    "chartSince": 2021
   },
   {
     "name": "Andhra Day",
@@ -1868,7 +1997,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "andhra-day",
-    "sourceOrder": 110
+    "sourceOrder": 110,
+    "tradingDays": 7,
+    "chartSince": 2021
   },
   {
     "name": "Andhra Night",
@@ -1885,7 +2016,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "andhra-night",
-    "sourceOrder": 111
+    "sourceOrder": 111,
+    "tradingDays": 7,
+    "chartSince": 2021
   },
   {
     "name": "Mahadevi Morning",
@@ -1902,7 +2035,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "mahadevi-morning",
-    "sourceOrder": 112
+    "sourceOrder": 112,
+    "tradingDays": 7
   },
   {
     "name": "Mahadevi Night",
@@ -1919,7 +2053,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "mahadevi-night",
-    "sourceOrder": 113
+    "sourceOrder": 113,
+    "tradingDays": 7
   },
   {
     "name": "Delhi Bazar",
@@ -1936,7 +2071,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "delhi-bazar",
-    "sourceOrder": 114
+    "sourceOrder": 114,
+    "tradingDays": 7
   },
   {
     "name": "Ratan Day",
@@ -1953,7 +2089,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "ratan-day",
-    "sourceOrder": 115
+    "sourceOrder": 115,
+    "tradingDays": 7
   },
   {
     "name": "Worli Mumbai Night",
@@ -1970,7 +2107,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "worli-mumbai-night",
-    "sourceOrder": 116
+    "sourceOrder": 116,
+    "tradingDays": 7
   },
   {
     "name": "Panchganga",
@@ -1987,7 +2125,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "panchganga",
-    "sourceOrder": 117
+    "sourceOrder": 117,
+    "tradingDays": 7
   },
   {
     "name": "Rajdhani Day",
@@ -2004,7 +2143,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "rajdhani-day",
-    "sourceOrder": 118
+    "sourceOrder": 118,
+    "tradingDays": 6,
+    "chartSince": 2013
   },
   {
     "name": "Time Night",
@@ -2021,7 +2162,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "time-night",
-    "sourceOrder": 119
+    "sourceOrder": 119,
+    "tradingDays": 6
   },
   {
     "name": "Bombay Rajshree Day",
@@ -2038,7 +2180,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "bombay-rajshree-day",
-    "sourceOrder": 120
+    "sourceOrder": 120,
+    "tradingDays": 7
   },
   {
     "name": "Bombay Rajshree Night",
@@ -2055,7 +2198,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "bombay-rajshree-night",
-    "sourceOrder": 121
+    "sourceOrder": 121,
+    "tradingDays": 6
   },
   {
     "name": "Cb",
@@ -2072,7 +2216,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "cb",
-    "sourceOrder": 122
+    "sourceOrder": 122,
+    "tradingDays": 7
   },
   {
     "name": "Chandni Morning",
@@ -2089,7 +2234,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "chandni-morning",
-    "sourceOrder": 123
+    "sourceOrder": 123,
+    "tradingDays": 7
   },
   {
     "name": "Gujrat Morning",
@@ -2106,7 +2252,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "gujrat-morning",
-    "sourceOrder": 124
+    "sourceOrder": 124,
+    "tradingDays": 7
   },
   {
     "name": "Gujrat Night",
@@ -2123,7 +2270,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "gujrat-night",
-    "sourceOrder": 125
+    "sourceOrder": 125,
+    "tradingDays": 6
   },
   {
     "name": "Gowa",
@@ -2140,7 +2288,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "gowa",
-    "sourceOrder": 126
+    "sourceOrder": 126,
+    "tradingDays": 6
   },
   {
     "name": "Rakhi Morning",
@@ -2157,7 +2306,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "rakhi-morning",
-    "sourceOrder": 127
+    "sourceOrder": 127,
+    "tradingDays": 7
   },
   {
     "name": "Ratna Morning",
@@ -2174,7 +2324,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "ratna-morning",
-    "sourceOrder": 128
+    "sourceOrder": 128,
+    "tradingDays": 7
   },
   {
     "name": "Geeta Morning",
@@ -2191,7 +2342,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "geeta-morning",
-    "sourceOrder": 129
+    "sourceOrder": 129,
+    "tradingDays": 7
   },
   {
     "name": "Ratna Day",
@@ -2208,7 +2360,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "ratna-day",
-    "sourceOrder": 130
+    "sourceOrder": 130,
+    "tradingDays": 7
   },
   {
     "name": "Ratna Night",
@@ -2225,7 +2378,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "ratna-night",
-    "sourceOrder": 131
+    "sourceOrder": 131,
+    "tradingDays": 7
   },
   {
     "name": "Tulsi Morning",
@@ -2242,7 +2396,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "tulsi-morning",
-    "sourceOrder": 132
+    "sourceOrder": 132,
+    "tradingDays": 7
   },
   {
     "name": "Srilaxmi Day",
@@ -2259,7 +2414,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "srilaxmi-day",
-    "sourceOrder": 133
+    "sourceOrder": 133,
+    "tradingDays": 7
   },
   {
     "name": "Ntr Morning",
@@ -2276,7 +2432,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "ntr-morning",
-    "sourceOrder": 134
+    "sourceOrder": 134,
+    "tradingDays": 7
   },
   {
     "name": "Ntr Day",
@@ -2293,7 +2450,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "ntr-day",
-    "sourceOrder": 135
+    "sourceOrder": 135,
+    "tradingDays": 7
   },
   {
     "name": "Ntr Night",
@@ -2310,7 +2468,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "ntr-night",
-    "sourceOrder": 136
+    "sourceOrder": 136,
+    "tradingDays": 7
   },
   {
     "name": "Maya Bazar",
@@ -2327,7 +2486,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "maya-bazar",
-    "sourceOrder": 137
+    "sourceOrder": 137,
+    "tradingDays": 5
   },
   {
     "name": "Super King",
@@ -2344,7 +2504,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "super-king",
-    "sourceOrder": 138
+    "sourceOrder": 138,
+    "tradingDays": 7
   },
   {
     "name": "Super King Night",
@@ -2361,7 +2522,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "super-king-night",
-    "sourceOrder": 139
+    "sourceOrder": 139,
+    "tradingDays": 7
   },
   {
     "name": "Meena Bazar",
@@ -2378,7 +2540,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "meena-bazar",
-    "sourceOrder": 140
+    "sourceOrder": 140,
+    "tradingDays": 6
   },
   {
     "name": "Kalyan King",
@@ -2395,7 +2558,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": false,
     "hasPanelChart": false,
     "chartSlug": null,
-    "sourceOrder": 141
+    "sourceOrder": 141,
+    "tradingDays": 7,
+    "chartSince": null
   },
   {
     "name": "Sitara Bazar",
@@ -2412,7 +2577,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "sitara-bazar",
-    "sourceOrder": 142
+    "sourceOrder": 142,
+    "tradingDays": 5
   },
   {
     "name": "Mangal Bazar",
@@ -2429,7 +2595,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "mangal-bazar",
-    "sourceOrder": 143
+    "sourceOrder": 143,
+    "tradingDays": 6
   },
   {
     "name": "Mangal Morning",
@@ -2446,7 +2613,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "mangal-morning",
-    "sourceOrder": 144
+    "sourceOrder": 144,
+    "tradingDays": 7
   },
   {
     "name": "Mangal Day",
@@ -2463,7 +2631,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "mangal-day",
-    "sourceOrder": 145
+    "sourceOrder": 145,
+    "tradingDays": 7
   },
   {
     "name": "Mangal Night",
@@ -2480,7 +2649,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "mangal-night",
-    "sourceOrder": 146
+    "sourceOrder": 146,
+    "tradingDays": 7
   },
   {
     "name": "Gama Morning",
@@ -2497,7 +2667,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "gama-morning",
-    "sourceOrder": 147
+    "sourceOrder": 147,
+    "tradingDays": 7
   },
   {
     "name": "Gama Day",
@@ -2514,7 +2685,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "gama-day",
-    "sourceOrder": 148
+    "sourceOrder": 148,
+    "tradingDays": 7
   },
   {
     "name": "Gama Night",
@@ -2531,7 +2703,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "gama-night",
-    "sourceOrder": 149
+    "sourceOrder": 149,
+    "tradingDays": 7
   },
   {
     "name": "Milan Bazar Morning",
@@ -2548,7 +2721,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "milan-bazar-morning",
-    "sourceOrder": 150
+    "sourceOrder": 150,
+    "tradingDays": 7
   },
   {
     "name": "Milan Bazar Day",
@@ -2565,7 +2739,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "milan-bazar-day",
-    "sourceOrder": 151
+    "sourceOrder": 151,
+    "tradingDays": 7
   },
   {
     "name": "Milan Bazar Night",
@@ -2582,7 +2757,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "milan-bazar-night",
-    "sourceOrder": 152
+    "sourceOrder": 152,
+    "tradingDays": 7
   },
   {
     "name": "Meena Morning",
@@ -2599,7 +2775,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "meena-morning",
-    "sourceOrder": 153
+    "sourceOrder": 153,
+    "tradingDays": 7
   },
   {
     "name": "Anmol",
@@ -2616,7 +2793,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "anmol",
-    "sourceOrder": 154
+    "sourceOrder": 154,
+    "tradingDays": 7
   },
   {
     "name": "City Bazar Day",
@@ -2633,7 +2811,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "city-bazar-day",
-    "sourceOrder": 155
+    "sourceOrder": 155,
+    "tradingDays": 6
   },
   {
     "name": "City Bazar Night",
@@ -2650,7 +2829,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "city-bazar-night",
-    "sourceOrder": 156
+    "sourceOrder": 156,
+    "tradingDays": 6
   },
   {
     "name": "Main Bazar Night",
@@ -2667,7 +2847,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "main-bazar-night",
-    "sourceOrder": 157
+    "sourceOrder": 157,
+    "tradingDays": 7
   },
   {
     "name": "Samskara Day",
@@ -2684,7 +2865,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": false,
     "hasPanelChart": false,
     "chartSlug": null,
-    "sourceOrder": 158
+    "sourceOrder": 158,
+    "tradingDays": 7,
+    "chartSince": null
   },
   {
     "name": "Samskara Night",
@@ -2701,7 +2884,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": false,
     "hasPanelChart": false,
     "chartSlug": null,
-    "sourceOrder": 159
+    "sourceOrder": 159,
+    "tradingDays": 7,
+    "chartSince": null
   },
   {
     "name": "Thalaiva Morning",
@@ -2718,7 +2903,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": false,
     "hasPanelChart": false,
     "chartSlug": null,
-    "sourceOrder": 160
+    "sourceOrder": 160,
+    "tradingDays": 7,
+    "chartSince": null
   },
   {
     "name": "Thalaiva Night",
@@ -2735,7 +2922,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": false,
     "hasPanelChart": false,
     "chartSlug": null,
-    "sourceOrder": 161
+    "sourceOrder": 161,
+    "tradingDays": 7,
+    "chartSince": null
   },
   {
     "name": "Thalaiva",
@@ -2752,7 +2941,9 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": false,
     "hasPanelChart": false,
     "chartSlug": null,
-    "sourceOrder": 162
+    "sourceOrder": 162,
+    "tradingDays": 7,
+    "chartSince": null
   },
   {
     "name": "Sita Morning",
@@ -2769,7 +2960,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "sita-morning",
-    "sourceOrder": 163
+    "sourceOrder": 163,
+    "tradingDays": 7
   },
   {
     "name": "Vaishnavi Day",
@@ -2786,7 +2978,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "vaishnavi-day",
-    "sourceOrder": 164
+    "sourceOrder": 164,
+    "tradingDays": 7
   },
   {
     "name": "Asha Bazar",
@@ -2803,7 +2996,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "asha-bazar",
-    "sourceOrder": 165
+    "sourceOrder": 165,
+    "tradingDays": 7
   },
   {
     "name": "Shagun",
@@ -2820,7 +3014,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "shagun",
-    "sourceOrder": 166
+    "sourceOrder": 166,
+    "tradingDays": 7
   },
   {
     "name": "Day Janta",
@@ -2837,7 +3032,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "day-janta",
-    "sourceOrder": 167
+    "sourceOrder": 167,
+    "tradingDays": 6
   },
   {
     "name": "Night Janta",
@@ -2854,7 +3050,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "night-janta",
-    "sourceOrder": 168
+    "sourceOrder": 168,
+    "tradingDays": 6
   },
   {
     "name": "Metro",
@@ -2871,7 +3068,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "metro",
-    "sourceOrder": 169
+    "sourceOrder": 169,
+    "tradingDays": 7
   },
   {
     "name": "Kirti",
@@ -2888,7 +3086,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "kirti",
-    "sourceOrder": 170
+    "sourceOrder": 170,
+    "tradingDays": 7
   },
   {
     "name": "Taqdeer Bazar",
@@ -2905,7 +3104,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "taqdeer-bazar",
-    "sourceOrder": 171
+    "sourceOrder": 171,
+    "tradingDays": 6
   },
   {
     "name": "Radio Bazar",
@@ -2922,7 +3122,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "radio-bazar",
-    "sourceOrder": 172
+    "sourceOrder": 172,
+    "tradingDays": 7
   },
   {
     "name": "Malwa Morning",
@@ -2939,7 +3140,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "malwa-morning",
-    "sourceOrder": 173
+    "sourceOrder": 173,
+    "tradingDays": 7
   },
   {
     "name": "Anant Day",
@@ -2956,7 +3158,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "anant-day",
-    "sourceOrder": 174
+    "sourceOrder": 174,
+    "tradingDays": 7
   },
   {
     "name": "Anant Night",
@@ -2973,7 +3176,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "anant-night",
-    "sourceOrder": 175
+    "sourceOrder": 175,
+    "tradingDays": 7
   },
   {
     "name": "Anna Bazar",
@@ -2990,7 +3194,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "anna-bazar",
-    "sourceOrder": 176
+    "sourceOrder": 176,
+    "tradingDays": 6
   },
   {
     "name": "Paisa Bazar",
@@ -3007,7 +3212,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "paisa-bazar",
-    "sourceOrder": 177
+    "sourceOrder": 177,
+    "tradingDays": 7
   },
   {
     "name": "Mahakal Morning",
@@ -3024,7 +3230,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "mahakal-morning",
-    "sourceOrder": 178
+    "sourceOrder": 178,
+    "tradingDays": 7
   },
   {
     "name": "Mahakal",
@@ -3041,7 +3248,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "mahakal",
-    "sourceOrder": 179
+    "sourceOrder": 179,
+    "tradingDays": 7
   },
   {
     "name": "Mahakal Night",
@@ -3058,7 +3266,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "mahakal-night",
-    "sourceOrder": 180
+    "sourceOrder": 180,
+    "tradingDays": 7
   },
   {
     "name": "Money Bazar",
@@ -3075,7 +3284,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "money-bazar",
-    "sourceOrder": 181
+    "sourceOrder": 181,
+    "tradingDays": 7
   },
   {
     "name": "Radio Night",
@@ -3092,7 +3302,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "radio-night",
-    "sourceOrder": 182
+    "sourceOrder": 182,
+    "tradingDays": 6
   },
   {
     "name": "New Ratan Day",
@@ -3109,7 +3320,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "new-ratan-day",
-    "sourceOrder": 183
+    "sourceOrder": 183,
+    "tradingDays": 7
   },
   {
     "name": "New Ratan Night",
@@ -3126,7 +3338,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "new-ratan-night",
-    "sourceOrder": 184
+    "sourceOrder": 184,
+    "tradingDays": 6
   },
   {
     "name": "Bangalore Day",
@@ -3143,7 +3356,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "bangalore-day",
-    "sourceOrder": 185
+    "sourceOrder": 185,
+    "tradingDays": 6
   },
   {
     "name": "Bangalore Night",
@@ -3160,7 +3374,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": true,
     "hasPanelChart": true,
     "chartSlug": "bangalore-night",
-    "sourceOrder": 186
+    "sourceOrder": 186,
+    "tradingDays": 5
   },
   {
     "name": "Kalyan Raja",
@@ -3174,10 +3389,12 @@ export const MARKETS_CATALOG = [
     "overnight": false,
     "category": "day",
     "featured": false,
-    "hasJodiChart": true,
-    "hasPanelChart": true,
-    "chartSlug": "kalyan-raja",
-    "sourceOrder": 187
+    "hasJodiChart": false,
+    "hasPanelChart": false,
+    "chartSlug": null,
+    "sourceOrder": 187,
+    "tradingDays": 7,
+    "chartSince": null
   },
   {
     "name": "Kalyan Rani",
@@ -3194,6 +3411,8 @@ export const MARKETS_CATALOG = [
     "hasJodiChart": false,
     "hasPanelChart": false,
     "chartSlug": null,
-    "sourceOrder": 188
+    "sourceOrder": 188,
+    "tradingDays": 7,
+    "chartSince": null
   }
 ];

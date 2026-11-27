@@ -6,7 +6,9 @@ import MarketGrid from '../components/MarketGrid.astro';
 import LiveHydrator from '../components/LiveHydrator.astro';
 import { CHART_BASE_URLS, PILLAR_URLS, SESSION_URLS, SITE } from '../config';
 import {
+  getJodiChartMarkets,
   getMarketUrl,
+  getPanelChartMarkets,
   getSessionStats,
   markets,
   marketsChronological,
@@ -19,6 +21,8 @@ const canonical = `${SITE.url}/`;
 const morningStats = getSessionStats('morning');
 const dayStats = getSessionStats('day');
 const nightStats = getSessionStats('night');
+const jodiChartCount = getJodiChartMarkets().length;
+const panelChartCount = getPanelChartMarkets().length;
 
 const homeFaqs = [
   {
@@ -85,8 +89,8 @@ const schemaGraph = buildPageSchemaGraph({
       <a class="silo-chip" href={SESSION_URLS.day}>Day ({dayStats.total})</a>
       <a class="silo-chip" href={SESSION_URLS.night}>Night ({nightStats.total})</a>
       <a class="silo-chip" href={PILLAR_URLS.timetable}>IST Time Table</a>
-      <a class="silo-chip" href={PILLAR_URLS.jodiHub}>Jodi Charts (181)</a>
-      <a class="silo-chip" href={PILLAR_URLS.panelHub}>Panel Charts (181)</a>
+      <a class="silo-chip" href={PILLAR_URLS.jodiHub}>Jodi Charts ({jodiChartCount})</a>
+      <a class="silo-chip" href={PILLAR_URLS.panelHub}>Panel Charts ({panelChartCount})</a>
       <a class="silo-chip" href={PILLAR_URLS.pannaGuide}>220 Panna List</a>
       <a class="silo-chip" href={PILLAR_URLS.howToRead}>Result Guide</a>
     </nav>
@@ -127,8 +131,8 @@ const schemaGraph = buildPageSchemaGraph({
         Browse organized weekly Jodi charts (2-digit pairs <code>00–99</code>), Panel/Patti charts (3-digit Open and Close Panna records), chronological IST schedules, and the 220-Panna formula table:
       </p>
       <div class="link-grid" style="margin-top:0.75rem;">
-        <a class="link-pill" href={PILLAR_URLS.jodiHub}>All Jodi Charts <span>181 markets</span></a>
-        <a class="link-pill" href={PILLAR_URLS.panelHub}>All Panel Charts <span>181 markets</span></a>
+        <a class="link-pill" href={PILLAR_URLS.jodiHub}>All Jodi Charts <span>{jodiChartCount} markets</span></a>
+        <a class="link-pill" href={PILLAR_URLS.panelHub}>All Panel Charts <span>{panelChartCount} markets</span></a>
         <a class="link-pill" href={getMarketUrl('kalyan')}>Kalyan Result Today <span>03:45 PM IST</span></a>
         <a class="link-pill" href={getMarketUrl('main-bazar')}>Main Bazar Result Today <span>09:55 PM IST</span></a>
         <a class="link-pill" href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart <span>Patti table &rarr;</span></a>

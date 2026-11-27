@@ -6,6 +6,7 @@ import {
   getChronologicalNeighbors,
   getConcurrentWindowMarkets,
   getFamilySeriesMarkets,
+  getScheduleDaysLabel,
   getSessionStats,
   getTimeRange,
   toSortMinutes,
@@ -135,10 +136,13 @@ export function buildMarketUniqueAnalysis(market: Market): MarketUniqueAnalysis 
           .join(', ')}. Tracking sibling sessions clarifies whether readers want the morning, afternoon, or night draw of this series.`
       : `${market.name} operates as an independent single-session market inside the ${catLabel} block rather than splitting across morning/day/night sister bazars.`;
 
+  const daysLabel = getScheduleDaysLabel(market.tradingDays);
+  const sinceSpan = market.chartSince ? `since ${market.chartSince}` : 'across complete weekly records';
+
   const chartAnalysis =
     market.hasJodiChart && market.hasPanelChart
-      ? `Dedicated weekly ${market.name} Jodi Chart (00–99 pairs) and ${market.name} Panel Chart (3-digit Open and Close Patti columns) archives are linked for historical Monday-to-Sunday lookup.`
-      : `${market.name} prioritizes real-time daily declaration tracking over the ${timeRange} IST window, while neighboring session pages cover full archive charts.`;
+      ? `Dedicated ${daysLabel} ${market.name} Jodi Chart (00–99 pairs) and ${market.name} Panel Chart (3-digit Open and Close Patti columns) archives are linked ${sinceSpan}.`
+      : `${market.name} prioritizes real-time ${daysLabel} daily declarations over the ${timeRange} IST window, while neighboring session pages cover full archive charts.`;
 
   const sampleListStr = refGroup.single.slice(0, 6).join(', ');
   const notationWalkthroughByVariant = [
@@ -177,8 +181,8 @@ export function buildMarketUniqueAnalysis(market: Market): MarketUniqueAnalysis 
         question: `Where can visitors inspect historical ${market.name} charts?`,
         answer:
           market.hasJodiChart && market.hasPanelChart
-            ? `Use the ${market.name} Jodi Chart and Panel Chart buttons above to review past Monday–Sunday weekly outcomes.`
-            : `${market.name} updates live during ${timeRange} IST directly on this page alongside ${catLabel.toLowerCase()} neighbors.`,
+            ? `Use the ${market.name} Jodi Chart and Panel Chart buttons above to review ${daysLabel} weekly outcomes ${sinceSpan}.`
+            : `${market.name} updates live across ${daysLabel} during ${timeRange} IST directly on this page alongside ${catLabel.toLowerCase()} neighbors.`,
       },
     ],
     [
@@ -201,7 +205,7 @@ export function buildMarketUniqueAnalysis(market: Market): MarketUniqueAnalysis 
     [
       {
         question: `How do I verify ${market.name} live status vs stale numbers?`,
-        answer: `Cards display LIVE only after ${market.openTimeDisplay} Open posts (${example.partialFormat}), RESULT once ${market.closeTimeDisplay} Close finalizes, and WAIT (***-**-***) before draw time.`,
+        answer: `Cards display LIVE only after ${market.openTimeDisplay} Open posts (${example.partialFormat}), DECLARED once ${market.closeTimeDisplay} Close finalizes, and WAITING (***-**-***) before draw time.`,
       },
       {
         question: `Which markets announce right around ${market.name}?`,
@@ -274,6 +278,8 @@ export function buildChartUniqueAnalysis(
   const dur = formatDuration(market.durationMinutes);
   const timeRange = getTimeRange(market);
   const catLabel = categoryLabels[market.category];
+  const daysLabel = getScheduleDaysLabel(market.tradingDays);
+  const sincePhrase = market.chartSince ? ` dating back to ${market.chartSince}` : '';
   const chrono = getChronologicalNeighbors(market.slug, 1);
   const { prev, next } = getAdjacentMarkets(market.slug);
   const example = getSampleNotationExample(market);
@@ -297,13 +303,17 @@ export function buildChartUniqueAnalysis(
       cutAnk: refGroup.cutAnk,
       singleSubset: refGroup.single.slice(0, 6),
       example,
-      summaryIntro: `${market.name} Jodi Chart archives weekly two-digit pair results (00–99) generated across the ${timeRange} IST ${catLabel.toLowerCase()} slot (#${chrono.rankCategory} of ${chrono.categoryTotal} in session; #${chrono.rankAll} overall).`,
-      readingGuide: `Every Monday–Sunday cell in the ${market.name} Jodi table pairs the Open Ank (${market.openTimeDisplay} IST sum mod 10, e.g. ${example.openAnk} from ${example.openPanna}) on the left with the Close Ank (${market.closeTimeDisplay} IST sum mod 10, e.g. ${example.closeAnk} from ${example.closePanna}) on the right, forming Jodi ${example.jodi}.`,
-      structureNotes: `Positioned between ${prev.name} (${prev.openTimeDisplay}) and ${next.name} (${next.openTimeDisplay}), ${market.name} wraps up in ${dur}. Paired digits with Cut Ank ${refGroup.cutAnk} and Single Pannas such as ${refGroup.single.slice(0, 4).join(', ')} appear cleanly when expanding into the full Panel table.`,
+      summaryIntro: `${market.name} Jodi Chart archives weekly two-digit pair results (00–99)${sincePhrase} on a ${daysLabel} schedule across the ${timeRange} IST ${catLabel.toLowerCase()} slot (#${chrono.rankCategory} of ${chrono.categoryTotal} in session; #${chrono.rankAll} overall).`,
+      readingGuide: `Every weekday cell in the ${market.tradingDays}-column ${market.name} Jodi table pairs the Open Ank (${market.openTimeDisplay} IST sum mod 10, e.g. ${example.openAnk} from ${example.openPanna}) on the left with the Close Ank (${market.closeTimeDisplay} IST sum mod 10, e.g. ${example.closeAnk} from ${example.closePanna}) on the right, forming Jodi ${example.jodi}.`,
+      structureNotes: `Positioned between ${prev.name} (${prev.openTimeDisplay}) and ${next.name} (${next.openTimeDisplay}), ${market.name} draws ${daysLabel} and completes in ${dur}. Paired digits with Cut Ank ${refGroup.cutAnk} and Single Pannas such as ${refGroup.single.slice(0, 4).join(', ')} appear cleanly inside the companion Panel table.`,
       faqs: [
         {
           question: `What do the two digits inside ${market.name} Jodi Chart cells indicate?`,
           answer: `Left digit = Open Ank declared around ${market.openTimeDisplay} IST; right digit = Close Ank finalized at ${market.closeTimeDisplay} IST.`,
+        },
+        {
+          question: `How many days per week is the ${market.name} Jodi Chart updated?`,
+          answer: `${market.name} operates on a ${daysLabel} weekly schedule${sincePhrase}, matching exact column count (${market.tradingDays} columns per row) in this chart.`,
         },
         {
           question: `How does ${market.name} Jodi compare to its Panel archive?`,
@@ -327,13 +337,17 @@ export function buildChartUniqueAnalysis(
     cutAnk: refGroup.cutAnk,
     singleSubset: refGroup.single.slice(0, 6),
     example,
-    summaryIntro: `${market.name} Panel Chart (also referenced as ${market.name} Patti or Panna Chart) documents historical weekly Panna & Jodi tables across the ${dur} ${catLabel.toLowerCase()} session (${timeRange} IST).`,
-    readingGuide: `Inside each weekly ${market.name} Panel row, three parts capture every active weekday: vertical Open Panna announced at ${market.openTimeDisplay} IST (sample ${example.openPanna}), bold central Jodi (${example.jodi}), and vertical Close Panna finalized at ${market.closeTimeDisplay} IST (sample ${example.closePanna}).`,
-    structureNotes: `Running ${market.durationMinutes} minutes between ${prev.name} and ${next.name}, ${market.name} entries follow standard 220-Patti ordering where digits like ${refGroup.single.slice(0, 5).join(', ')} correspond to Ank ${refGroup.ank} (Cut Ank ${refGroup.cutAnk}).`,
+    summaryIntro: `${market.name} Panel Chart (also referenced as ${market.name} Patti or Panna Chart) documents historical weekly Panna & Jodi tables${sincePhrase} across a ${daysLabel} schedule (${timeRange} IST, ${dur}).`,
+    readingGuide: `Inside each ${market.tradingDays}-day ${market.name} Panel row, three parts capture every active weekday: vertical Open Panna announced at ${market.openTimeDisplay} IST (sample ${example.openPanna}), bold central Jodi (${example.jodi}), and vertical Close Panna finalized at ${market.closeTimeDisplay} IST (sample ${example.closePanna}).`,
+    structureNotes: `Running ${market.durationMinutes} minutes between ${prev.name} and ${next.name} (${daysLabel}), ${market.name} entries follow standard 220-Patti ordering where digits like ${refGroup.single.slice(0, 5).join(', ')} correspond to Ank ${refGroup.ank} (Cut Ank ${refGroup.cutAnk}).`,
     faqs: [
       {
         question: `What distinguishes ${market.name} Panel Chart from ${market.name} Jodi Chart?`,
         answer: `The ${market.name} Panel record retains both vertical 3-digit Opening and Closing Pannas around each Jodi (${example.fullFormat}), while the Jodi archive lists only 2-digit pairs (${example.jodi}).`,
+      },
+      {
+        question: `Which days of the week are included in the ${market.name} Panel table?`,
+        answer: `${market.name} follows a ${daysLabel} schedule${sincePhrase}, displaying ${market.tradingDays} weekly day blocks alongside each week's date range.`,
       },
       {
         question: `When do today's ${market.name} Panna digits enter historical charts?`,

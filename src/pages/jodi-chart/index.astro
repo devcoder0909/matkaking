@@ -10,7 +10,7 @@ import { buildPageSchemaGraph } from '../../utils/schema';
 const chartMarkets = getJodiChartMarkets();
 const title = 'Jodi Chart | Satta Matka Jodi Records for All Markets';
 const description =
-  'Browse verified Satta Matka Jodi chart archives across 181 markets including Kalyan, Main Bazar, Milan Day, Rajdhani, Sridevi, and Time Bazar.';
+  `Browse verified Satta Matka Jodi chart archives across ${chartMarkets.length} markets including Kalyan, Main Bazar, Milan Day, Rajdhani, Sridevi, and Time Bazar.`;
 const canonical = `${SITE.url}/jodi-chart/`;
 
 const breadcrumbs = [
@@ -54,11 +54,11 @@ const schemaGraph = buildPageSchemaGraph({
         type="search"
         id="jodi-search"
         class="search-input"
-        placeholder="Filter 181 Jodi charts by market name..."
+        placeholder={`Filter ${chartMarkets.length} Jodi charts by market name...`}
         aria-label="Filter Jodi charts"
       />
       <div class="btn-row" style="margin-top:0;">
-        <a class="btn" href="/panel-chart/">Panel Charts (181)</a>
+        <a class="btn" href="/panel-chart/">Panel Charts ({chartMarkets.length})</a>
         <a class="btn btn--primary" href={PILLAR_URLS.pannaGuide}>220 Panna List</a>
       </div>
     </div>

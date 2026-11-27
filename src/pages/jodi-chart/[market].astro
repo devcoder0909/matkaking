@@ -14,6 +14,7 @@ import {
   getJodiChartMarkets,
   getMarketUrl,
   getRelatedMarkets,
+  getScheduleShortLabel,
   getSessionPath,
   getTimeRange,
   type Market,
@@ -37,6 +38,7 @@ const { market } = Astro.props;
 const title = getChartTitle(market, 'jodi');
 const description = getChartDescription(market, 'jodi');
 const canonical = generateCanonical(`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`);
+const allJodiCharts = getJodiChartMarkets();
 const related = getRelatedMarkets(market, 8).filter((m) => m.hasJodiChart && m.chartSlug);
 const family = getFamilySeriesMarkets(market, 4).filter((m) => m.hasJodiChart && m.chartSlug);
 const chrono = getChronologicalNeighbors(market.slug, 1);
@@ -56,6 +58,18 @@ const schemaGraph = buildPageSchemaGraph({
   pageType: 'WebPage',
   breadcrumbs,
   faqs: analysis.faqs,
+  dataset: {
+    name: `${market.name} Jodi Chart Dataset`,
+    description,
+    temporalCoverage: market.chartSince ? `${market.chartSince}/..` : '2026/..',
+    keywords: [
+      `${market.name} jodi chart`,
+      `${market.name} jodi record`,
+      `${market.name} matka chart`,
+      'satta matka jodi chart',
+    ],
+    variableMeasured: ['Open Ank', 'Close Ank', '2-Digit Jodi'],
+  },
 });
 ---
 
@@ -92,12 +106,12 @@ const schemaGraph = buildPageSchemaGraph({
         <strong class="stat-val">{getTimeRange(market)}</strong>
       </div>
       <div class="stat-box">
-        <span class="stat-label">Draw Window</span>
-        <strong class="stat-val">{formatDuration(market.durationMinutes)}</strong>
+        <span class="stat-label">Weekly Schedule</span>
+        <strong class="stat-val">{getScheduleShortLabel(market.tradingDays)} &middot; {formatDuration(market.durationMinutes)}</strong>
       </div>
       <div class="stat-box">
         <span class="stat-label">Pair Format</span>
-        <strong class="stat-val">2-Digit Jodi (00–99)</strong>
+        <strong class="stat-val">2-Digit Jodi{market.chartSince ? ` (${market.chartSince}–2026)` : ' (00–99)'}</strong>
       </div>
       <div class="stat-box">
         <span class="stat-label">Daily Schedule Rank</span>
@@ -127,7 +141,7 @@ const schemaGraph = buildPageSchemaGraph({
       <section style="margin-bottom:var(--space-lg);">
         <div class="section-header">
           <h2 class="section-heading">Same-Series Jodi Charts</h2>
-          <a href="/jodi-chart/" style="font-size:0.85rem;font-weight:600;">All 181 Jodi Charts &rarr;</a>
+          <a href="/jodi-chart/" style="font-size:0.85rem;font-weight:600;">All {allJodiCharts.length} Jodi Charts &rarr;</a>
         </div>
         <div class="link-grid">
           {family.map((fam) => (

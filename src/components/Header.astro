@@ -22,8 +22,24 @@ function isActive(href: string): boolean {
   <div class="container header-inner">
     <a href="/" class="site-logo">
       <span class="site-logo__mark" aria-hidden="true">SM</span>
-      <span>Satta Matka Result</span>
+      <span class="site-logo__text">Satta Matka Result</span>
     </a>
+
+    <button
+      type="button"
+      class="nav-search-btn"
+      id="nav-search-trigger"
+      aria-label="Search all markets, Jodi and Panel charts"
+      aria-haspopup="dialog"
+      aria-controls="search-modal"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7.5" />
+        <path stroke-linecap="round" d="m20 20-3.8-3.8" />
+      </svg>
+      <span class="nav-search-btn__text">Search markets &amp; charts...</span>
+      <kbd class="nav-search-btn__kbd" aria-hidden="true">/</kbd>
+    </button>
 
     <button
       class="nav-toggle"
@@ -51,21 +67,296 @@ function isActive(href: string): boolean {
   </div>
 </header>
 
+<div class="search-modal" id="search-modal" hidden role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
+  <div class="search-modal__backdrop" data-close-search></div>
+  <div class="search-modal__panel">
+    <div class="search-modal__top">
+      <div class="container search-modal__bar">
+        <span class="sr-only" id="search-modal-title">Live Market and Chart Search</span>
+        <div class="search-modal__input-wrap">
+          <svg class="search-modal__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7.5" />
+            <path stroke-linecap="round" d="m20 20-3.8-3.8" />
+          </svg>
+          <input
+            type="search"
+            id="global-search-input"
+            class="search-modal__input"
+            placeholder="Search Kalyan, Main Bazar, Jodi or Panel charts..."
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search markets, live results, Jodi and Panel charts"
+          />
+          <button type="button" id="global-search-clear" class="search-modal__clear" hidden aria-label="Clear search">Clear</button>
+        </div>
+        <button type="button" id="search-modal-close" class="search-modal__close" aria-label="Close search">Close</button>
+      </div>
+      <div class="container search-modal__subbar">
+        <div class="search-modal__filters" role="group" aria-label="Filter results">
+          <button type="button" class="filter-pill is-active" data-sfilter="all">All</button>
+          <button type="button" class="filter-pill" data-sfilter="live">Live Now</button>
+          <button type="button" class="filter-pill" data-sfilter="morning">Morning</button>
+          <button type="button" class="filter-pill" data-sfilter="day">Day</button>
+          <button type="button" class="filter-pill" data-sfilter="night">Night</button>
+        </div>
+        <span class="search-modal__count" id="search-modal-count">Loading markets...</span>
+      </div>
+    </div>
+
+    <div class="container search-modal__body">
+      <div class="search-quick-row" id="search-quick-chips">
+        <span class="search-quick-label">Popular:</span>
+        <button type="button" class="search-qchip" data-qpick="kalyan">Kalyan</button>
+        <button type="button" class="search-qchip" data-qpick="main bazar">Main Bazar</button>
+        <button type="button" class="search-qchip" data-qpick="milan">Milan Day / Night</button>
+        <button type="button" class="search-qchip" data-qpick="rajdhani">Rajdhani</button>
+        <button type="button" class="search-qchip" data-qpick="sridevi">Sridevi</button>
+        <button type="button" class="search-qchip" data-qpick="time bazar">Time Bazar</button>
+        <a class="search-qchip search-qchip--link" href="/matka-panna-patti-chart/">220 Panna Chart</a>
+      </div>
+
+      <div class="search-results-list" id="global-search-results" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
 <script is:inline>
   (function () {
     var toggle = document.querySelector('.nav-toggle');
     var nav = document.getElementById('nav-links');
-    if (!toggle || !nav) return;
+    if (toggle && nav) {
+      toggle.addEventListener('click', function () {
+        var open = nav.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
 
-    toggle.addEventListener('click', function () {
-      var open = nav.classList.toggle('is-open');
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.addEventListener('click', function (e) {
+        if (!toggle.contains(e.target) && !nav.contains(e.target)) {
+          nav.classList.remove('is-open');
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    var trigger = document.getElementById('nav-search-trigger');
+    var modal = document.getElementById('search-modal');
+    var closeBtn = document.getElementById('search-modal-close');
+    var input = document.getElementById('global-search-input');
+    var clearBtn = document.getElementById('global-search-clear');
+    var countEl = document.getElementById('search-modal-count');
+    var listEl = document.getElementById('global-search-results');
+    var filterBtns = document.querySelectorAll('[data-sfilter]');
+    var quickBtns = document.querySelectorAll('[data-qpick]');
+
+    if (!trigger || !modal || !input || !listEl) return;
+
+    var indexData = null;
+    var liveMap = {};
+    var activeFilter = 'all';
+    var lastFocused = null;
+    var catNames = { morning: 'Morning', day: 'Day', night: 'Night' };
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function statusMeta(slug) {
+      var live = liveMap[slug];
+      if (!live) {
+        return {
+          status: 'waiting',
+          label: 'WAITING',
+          open: '***',
+          jodi: '**',
+          close: '***'
+        };
+      }
+      var label = live.status === 'live' ? 'LIVE' : live.status === 'closed' ? 'DECLARED' : 'WAITING';
+      return {
+        status: live.status || 'waiting',
+        label: label,
+        open: live.open || '***',
+        jodi: live.jodi || '**',
+        close: live.close || '***'
+      };
+    }
+
+    function renderResults() {
+      if (!indexData) {
+        listEl.innerHTML = '<div class="chart-loading">Loading market directory...</div>';
+        return;
+      }
+
+      var q = input.value.trim().toLowerCase();
+      if (clearBtn) clearBtn.hidden = q.length === 0;
+
+      var matched = [];
+      for (var i = 0; i < indexData.length; i++) {
+        var row = indexData[i];
+        var slug = row.s || row[0] || '';
+        var name = row.n || row[1] || '';
+        var time = row.t || row[2] || '';
+        var cat = row.c || row[3] || '';
+        var chartSlug = row.cs !== undefined ? row.cs : (row[4] || '');
+        var days = row.d || row[5] || 7;
+        var live = liveMap[slug];
+        var st = live ? live.status : 'waiting';
+
+        if (activeFilter === 'live' && st !== 'live') continue;
+        if ((activeFilter === 'morning' || activeFilter === 'day' || activeFilter === 'night') && cat !== activeFilter) continue;
+
+        if (q) {
+          var hay = (name + ' ' + slug + ' ' + cat + ' ' + time).toLowerCase();
+          if (hay.indexOf(q) === -1) continue;
+        }
+        matched.push({ slug: slug, name: name, time: time, cat: cat, chartSlug: chartSlug, days: days });
+      }
+
+      var statusOrder = { live: 0, closed: 1, waiting: 2 };
+      if (!q) {
+        matched.sort(function (a, b) {
+          var sa = statusOrder[statusMeta(a.slug).status] || 2;
+          var sb = statusOrder[statusMeta(b.slug).status] || 2;
+          if (sa !== sb) return sa - sb;
+          return 0;
+        });
+      }
+
+      var shown = q ? matched.slice(0, 60) : matched.slice(0, 48);
+      if (countEl) {
+        countEl.textContent = matched.length === 0
+          ? '0 matches'
+          : (matched.length > shown.length
+              ? 'Showing ' + shown.length + ' of ' + matched.length + ' markets'
+              : matched.length + ' market' + (matched.length === 1 ? '' : 's'));
+      }
+
+      if (shown.length === 0) {
+        listEl.innerHTML = '<div class="chart-empty">No matching markets found for "' + esc(input.value) + '". Try Kalyan, Milan, Rajdhani, or Sridevi.</div>';
+        return;
+      }
+
+      var html = '';
+      for (var j = 0; j < shown.length; j++) {
+        var m = shown[j];
+        var meta = statusMeta(m.slug);
+        var dot = meta.status === 'live' ? '<span class="status-dot" aria-hidden="true"></span>' : '';
+        var chartLinks = m.chartSlug
+          ? '<a class="sr-chip" href="/jodi-chart/' + esc(m.chartSlug) + '/">Jodi</a>' +
+            '<a class="sr-chip" href="/panel-chart/' + esc(m.chartSlug) + '/">Panel</a>'
+          : '';
+        html +=
+          '<div class="sr-item">' +
+            '<div class="sr-main">' +
+              '<div class="sr-title-row">' +
+                '<a class="sr-name" href="/' + esc(m.slug) + '-result/">' + esc(m.name) + '</a>' +
+                '<span class="status-indicator" data-status="' + esc(meta.status) + '">' + dot + '<span class="status-text">' + meta.label + '</span></span>' +
+              '</div>' +
+              '<div class="sr-meta">' + esc(catNames[m.cat] || m.cat) + ' &middot; ' + esc(m.time) + ' IST &middot; ' + esc(m.days) + ' Days/Wk</div>' +
+            '</div>' +
+            '<div class="sr-num">' +
+              '<span>' + esc(meta.open) + '</span><span>-</span><span class="res-jodi">' + esc(meta.jodi) + '</span><span>-</span><span>' + esc(meta.close) + '</span>' +
+            '</div>' +
+            '<div class="sr-actions">' +
+              '<a class="sr-chip sr-chip--primary" href="/' + esc(m.slug) + '-result/">Result</a>' +
+              chartLinks +
+            '</div>' +
+          '</div>';
+      }
+      listEl.innerHTML = html;
+    }
+
+    function loadSearchData() {
+      var reqs = [];
+      if (!indexData) {
+        reqs.push(
+          fetch('/search-index.json')
+            .then(function (r) { return r.json(); })
+            .then(function (d) { indexData = d; })
+            .catch(function () { indexData = []; })
+        );
+      }
+      reqs.push(
+        fetch('/api/results.json', { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d || !Array.isArray(d.results)) return;
+            var map = {};
+            for (var i = 0; i < d.results.length; i++) {
+              map[d.results[i].slug] = d.results[i];
+            }
+            liveMap = map;
+          })
+          .catch(function () {})
+      );
+      Promise.all(reqs).then(renderResults);
+    }
+
+    function openSearch(presetQuery) {
+      lastFocused = document.activeElement;
+      if (typeof presetQuery === 'string') input.value = presetQuery;
+      modal.hidden = false;
+      document.documentElement.classList.add('search-open');
+      if (nav) nav.classList.remove('is-open');
+      if (toggle) toggle.setAttribute('aria-expanded', 'false');
+      loadSearchData();
+      setTimeout(function () { input.focus(); }, 20);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      document.documentElement.classList.remove('search-open');
+      if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+    }
+
+    trigger.addEventListener('click', function () { openSearch(); });
+    if (closeBtn) closeBtn.addEventListener('click', closeSearch);
+    modal.addEventListener('click', function (e) {
+      if (e.target && e.target.hasAttribute('data-close-search')) closeSearch();
     });
 
-    document.addEventListener('click', function (e) {
-      if (!toggle.contains(e.target) && !nav.contains(e.target)) {
-        nav.classList.remove('is-open');
-        toggle.setAttribute('aria-expanded', 'false');
+    input.addEventListener('input', renderResults);
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function () {
+        input.value = '';
+        renderResults();
+        input.focus();
+      });
+    }
+
+    for (var f = 0; f < filterBtns.length; f++) {
+      filterBtns[f].addEventListener('click', function () {
+        activeFilter = this.getAttribute('data-sfilter') || 'all';
+        for (var k = 0; k < filterBtns.length; k++) {
+          filterBtns[k].classList.toggle('is-active', filterBtns[k] === this);
+        }
+        renderResults();
+      });
+    }
+
+    for (var qIdx = 0; qIdx < quickBtns.length; qIdx++) {
+      quickBtns[qIdx].addEventListener('click', function () {
+        input.value = this.getAttribute('data-qpick') || '';
+        renderResults();
+        input.focus();
+      });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !modal.hidden) {
+        closeSearch();
+        return;
+      }
+      if (e.key === '/' && modal.hidden && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !(e.target && e.target.isContentEditable)) {
+          e.preventDefault();
+          openSearch();
+        }
       }
     });
   })();

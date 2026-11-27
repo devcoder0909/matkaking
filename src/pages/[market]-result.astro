@@ -11,6 +11,7 @@ import {
   formatDuration,
   getMarketUrl,
   getRelatedMarkets,
+  getScheduleDaysLabel,
   getSessionPath,
   getTimeRange,
   type Market,
@@ -70,12 +71,11 @@ const schemaGraph = buildPageSchemaGraph({
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
         <h1 class="page-h1">{market.name} Result Today</h1>
         <span class="status-indicator" data-sm={market.slug} data-status="waiting">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span class="status-text">Syncing</span>
+          <span class="status-text">WAITING</span>
         </span>
       </div>
       <p class="portal-subtitle" style="margin-top:0.4rem;">
-        <a href={sessionUrl} style="font-weight:600;">{categoryLabels[market.category]}</a> &middot; Slot #{analysis.rankCategory} of {analysis.categoryTotal} (#{analysis.rankAll}/{markets.length} daily) &middot; {timeRange} IST ({durationText}{market.overnight ? ', next-day close' : ''})
+        <a href={sessionUrl} style="font-weight:600;">{categoryLabels[market.category]}</a> &middot; Slot #{analysis.rankCategory} of {analysis.categoryTotal} (#{analysis.rankAll}/{markets.length} daily) &middot; {timeRange} IST ({getScheduleDaysLabel(market.tradingDays)})
       </p>
 
       <div class="detail-result-box">
@@ -134,6 +134,10 @@ const schemaGraph = buildPageSchemaGraph({
               <td>{market.closeTimeDisplay} IST{market.overnight ? ' (Next Day)' : ''} ({market.closeTime} hrs)</td>
             </tr>
             <tr>
+              <th>Weekly Schedule</th>
+              <td>{getScheduleDaysLabel(market.tradingDays)}{market.chartSince ? ` (Charts since ${market.chartSince})` : ''}</td>
+            </tr>
+            <tr>
               <th>Draw Duration</th>
               <td>{durationText} ({market.durationMinutes} minutes)</td>
             </tr>
@@ -173,10 +177,10 @@ const schemaGraph = buildPageSchemaGraph({
         {market.hasJodiChart && market.hasPanelChart && market.chartSlug ? (
           <div style="display:flex;flex-direction:column;gap:0.5rem;">
             <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}>
-              {market.name} Jodi Chart <span>00–99 archive &rarr;</span>
+              {market.name} Jodi Chart <span>00–99 archive{market.chartSince ? ` (${market.chartSince}–2026)` : ''} &rarr;</span>
             </a>
             <a class="link-pill" href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}>
-              {market.name} Panel Chart <span>Patti history &rarr;</span>
+              {market.name} Panel Chart <span>Patti history{market.chartSince ? ` (${market.chartSince}–2026)` : ''} &rarr;</span>
             </a>
           </div>
         ) : (

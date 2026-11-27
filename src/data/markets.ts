@@ -18,6 +18,20 @@ export interface Market {
   hasPanelChart: boolean;
   chartSlug: string | null;
   sourceOrder: number;
+  tradingDays: 5 | 6 | 7;
+  chartSince?: number | null;
+}
+
+export function getScheduleDaysLabel(days: 5 | 6 | 7 = 7): string {
+  if (days === 5) return 'Monday – Friday (5 Days)';
+  if (days === 6) return 'Monday – Saturday (6 Days)';
+  return 'Monday – Sunday (7 Days)';
+}
+
+export function getScheduleShortLabel(days: 5 | 6 | 7 = 7): string {
+  if (days === 5) return 'Mon–Fri (5d)';
+  if (days === 6) return 'Mon–Sat (6d)';
+  return 'Mon–Sun (7d)';
 }
 
 export interface MarketResult {
