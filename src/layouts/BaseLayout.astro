@@ -653,7 +653,21 @@ const robotsContent = noindex
         border-color: var(--border-strong);
         box-shadow: var(--shadow-hover);
       }
-      /* Distinctive Gradient Highlight for Active Live / Featured Markets */
+      /* Distinctive Highlight for Featured & Active Live Markets */
+      .rc--featured {
+        border: 1.5px solid rgba(154, 7, 20, 0.45);
+        background: linear-gradient(135deg, #fff5f6 0%, #ffffff 72%);
+        box-shadow: 0 4px 14px rgba(154, 7, 20, 0.09);
+      }
+      .rc--featured:hover {
+        border-color: var(--brand);
+        box-shadow: 0 6px 18px rgba(154, 7, 20, 0.14);
+      }
+      .rc--featured .rc-name {
+        color: var(--brand);
+        font-weight: 700;
+      }
+
       .rc--live {
         border-color: #9f1212;
         background: linear-gradient(45deg, #571111, #ed1313);

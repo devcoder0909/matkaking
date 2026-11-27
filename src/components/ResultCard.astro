@@ -13,7 +13,7 @@ const resultUrl = getMarketUrl(market.slug);
 ---
 
 <article
-  class="rc"
+  class:list={['rc', market.featured && 'rc--featured']}
   data-market={market.slug}
   data-category={market.category}
   data-search={market.name.toLowerCase()}

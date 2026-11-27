@@ -78,8 +78,31 @@ const chronoIndexBySlug = new Map<string, number>(
   marketsChronological.map((m, idx) => [m.slug, idx])
 );
 
+const MORNING_PRIORITY_SLUGS = [
+  'kalyan-morning',
+  'milan-morning',
+  'sridevi',
+  'main-bazar-morning',
+  'madhuri',
+  'sridevi-morning',
+  'maharani',
+  'karnataka-day',
+];
+const morningPriorityRank = new Map<string, number>(
+  MORNING_PRIORITY_SLUGS.map((slug, idx) => [slug, idx])
+);
+
 const categoryGroupedCache: Record<MarketCategory, Market[]> = {
-  morning: marketsChronological.filter((m) => m.category === 'morning'),
+  morning: marketsChronological
+    .filter((m) => m.category === 'morning')
+    .sort((a, b) => {
+      const ra = morningPriorityRank.get(a.slug);
+      const rb = morningPriorityRank.get(b.slug);
+      if (ra !== undefined && rb !== undefined) return ra - rb;
+      if (ra !== undefined) return -1;
+      if (rb !== undefined) return 1;
+      return 0;
+    }),
   day: marketsChronological.filter((m) => m.category === 'day'),
   night: marketsChronological.filter((m) => m.category === 'night'),
 };
