@@ -3,10 +3,13 @@ const currentPath = Astro.url.pathname;
 
 const navItems = [
   { label: 'Home', href: '/' },
-  { label: 'All Markets', href: '/markets/' },
+  { label: 'Morning', href: '/morning-markets/' },
+  { label: 'Day', href: '/day-markets/' },
+  { label: 'Night', href: '/night-markets/' },
+  { label: 'Time Table', href: '/satta-matka-time-table/' },
   { label: 'Jodi Charts', href: '/jodi-chart/' },
   { label: 'Panel Charts', href: '/panel-chart/' },
-  { label: 'About', href: '/about/' },
+  { label: '220 Panna', href: '/matka-panna-patti-chart/' },
 ];
 
 function isActive(href: string): boolean {

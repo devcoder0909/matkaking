@@ -26,24 +26,24 @@ const resultUrl = getMarketUrl(market.slug);
       </h3>
       <span class="result-card__time">{timeRange} IST</span>
     </div>
-    <span class="status-indicator" data-status="waiting">
+    <span class="status-indicator" data-sm={market.slug} data-status="waiting">
       <span class="status-dot" aria-hidden="true"></span>
       <span class="status-text">Syncing</span>
     </span>
   </div>
 
-  <div class="result-card__result result-value" aria-live="polite">
+  <div class="result-card__result result-value" data-rv={market.slug} aria-live="polite">
     <span class="res-open">***</span><span>-</span><span class="res-jodi">**</span><span>-</span><span class="res-close">***</span>
   </div>
 
   <div class="result-card__meta">
-    <span class="result-date">Today</span>
-    <span class="result-updated" data-updated="">Checking feed</span>
+    <span class="result-date" data-dm={market.slug}>Today (IST)</span>
+    <span class="result-updated" data-um={market.slug}>Live 60s</span>
   </div>
 
   <div class="result-card__footer">
     <div class="result-card__links">
-      <a href={resultUrl}>View Result</a>
+      <a href={resultUrl}>{market.name} Result</a>
       {market.hasJodiChart && market.chartSlug && (
         <a href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}>Jodi Chart</a>
       )}

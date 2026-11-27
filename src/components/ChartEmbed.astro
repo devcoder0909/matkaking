@@ -27,7 +27,7 @@ const label = type === 'jodi' ? 'Jodi Chart' : 'Panel Chart';
     class="chart-frame"
     src={sourceUrl}
     title={`${market.name} ${label}`}
-    loading="eager"
+    loading="lazy"
     sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
     referrerpolicy="no-referrer-when-downgrade"
   ></iframe>

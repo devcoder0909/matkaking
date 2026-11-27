@@ -1,61 +1,53 @@
-# Technical SEO Plan & Keyword-to-URL Mapping
+# Technical SEO & Programmatic Silo Plan
 
 Domain: `https://sattamatkaresult.online/`
 
 ---
 
-## 1. Site Architecture & Anti-Cannibalization Strategy
+## 1. Site Architecture & Anti-Cannibalization Silos
 
-| Page Type | URL Pattern | Count | Search Intent |
+| Tier & Page Type | URL Pattern | Count | Primary High-Volume Intent |
 |---|---|---:|---|
-| Homepage | `/` | 1 | Head queries ("satta matka result", "today satta matka result", "live matka result") |
-| All Markets Directory | `/markets/` | 1 | Full market directory, IST draw timings, session browsing |
-| Individual Market Result | `/{slug}-result/` | 188 | Specific market daily result & schedule ("kalyan result", "main bazar result") |
-| Jodi Charts Hub | `/jodi-chart/` | 1 | General 2-digit Jodi chart lookup across all markets |
-| Market Jodi Chart | `/jodi-chart/{slug}/` | 181 | Market-specific Jodi archive ("kalyan jodi chart", "milan day jodi chart") |
-| Panel Charts Hub | `/panel-chart/` | 1 | General 3-digit Panna/Panel chart lookup |
-| Market Panel Chart | `/panel-chart/{slug}/` | 181 | Market-specific Panel archive ("kalyan panel chart", "main bazar panel chart") |
-| Trust & Policy Pages | `/about/`, `/disclaimer/`, `/privacy/`, `/terms/` | 4 | E-E-A-T, transparency, legal compliance |
+| Tier 1: Homepage | `/` | 1 | `"satta matka result"`, `"satta matka result today"`, `"live matka result"` |
+| Tier 2: Session Silo Hubs | `/morning-markets/`<br>`/day-markets/`<br>`/night-markets/` | 3 | `"morning satta matka result"`, `"day matka result"`, `"night matka result"` |
+| Tier 2: Master Time Table | `/satta-matka-time-table/` | 1 | `"satta matka time table"`, `"kalyan open close time"`, `"matka bazar timing"` |
+| Tier 2: 220 Panna Reference | `/matka-panna-patti-chart/` | 1 | `"single panna list"`, `"double panna list"`, `"triple panna list"`, `"220 patti chart"` |
+| Tier 2: Notation Formula Guide | `/how-to-read-matka-result/` | 1 | `"how to read satta matka result"`, `"matka ank calculation"`, `"jodi panna meaning"` |
+| Tier 2: Full Directory | `/markets/` | 1 | `"all satta matka markets"`, site search target (`/?q=`) |
+| Tier 2: Chart Hubs | `/jodi-chart/`, `/panel-chart/` | 2 | `"satta matka jodi chart"`, `"satta matka panel chart"` |
+| Tier 3: Individual Results | `/{slug}-result/` | 188 | `"{Market} result today"`, `"{Market} satta matka"`, `"{Market} open close"` |
+| Tier 3: Market Jodi Charts | `/jodi-chart/{slug}/` | 181 | `"{Market} jodi chart"`, `"{Market} jodi record"` |
+| Tier 3: Market Panel Charts | `/panel-chart/{slug}/` | 181 | `"{Market} panel chart"`, `"{Market} patti chart"` |
+| Trust & Compliance | `/about/`, `/disclaimer/`, `/privacy/`, `/terms/` | 4 | E-E-A-T, publisher transparency, informational scope |
 | Error Page (Noindex) | `/404/` (`404.html`) | 1 | Excluded from XML sitemap, `noindex, nofollow` |
 
-- **Canonical Redirect Rule (`public/_redirects`)**:
-  - `www.sattamatkaresult.online/*` → `https://sattamatkaresult.online/:splat` (`301`)
-  - `/kalyan-day-result/` → `/kalyan-result/` (`301`) — consolidates "kalyan day result" search demand onto canonical `/kalyan-result/` without doorway duplication.
-  - `/market/:slug/` → `/:slug-result/` (`301`)
+- **Total Built Pages**: `565` HTML pages (`564` indexable URLs in `sitemap-0.xml`).
+- **Canonical Consolidations**:
+  - `www.sattamatkaresult.online/*` → `https://sattamatkaresult.online/:splat` (`301` Cloudflare Redirect Rule + Worker backup)
+  - `/kalyan-day-result/` → `/kalyan-result/` (`301`)
+  - `/market/{slug}/` → `/{slug}-result/` (`301`)
 
 ---
 
-## 2. Core Keyword-to-URL Mapping (Primary Clusters)
+## 2. Edge Freshness & Zero-Cache Architecture
 
-| Keyword Cluster | Target URL | Title Tag (<= 60 chars) | H1 | Intent |
-|---|---|---|---|---|
-| satta matka result / result today / live matka result | `/` | `Satta Matka Result Today \| Live Matka Results & Charts` | `Satta Matka Result Today` | Live results portal |
-| all satta matka markets / matka timings | `/markets/` | `All 188 Satta Matka Markets \| Timings & Live Results` | `All Satta Matka Markets (188)` | Directory / IST schedule |
-| kalyan result / kalyan matka result / kalyan day result | `/kalyan-result/` | `Kalyan Result Today \| Timings and Charts` | `Kalyan Result Today` | Specific afternoon market |
-| kalyan morning result | `/kalyan-morning-result/` | `Kalyan Morning Result Today \| Timings and Charts` | `Kalyan Morning Result Today` | Specific morning market |
-| kalyan night result | `/kalyan-night-result/` | `Kalyan Night Result Today \| Timings and Charts` | `Kalyan Night Result Today` | Specific night market |
-| main bazar result | `/main-bazar-result/` | `Main Bazar Result Today \| Timings and Charts` | `Main Bazar Result Today` | Flagship late-night market |
-| milan morning / day / night result | `/milan-{morning\|day\|night}-result/` | `Milan {Session} Result Today \| Timings and Charts` | `Milan {Session} Result Today` | Milan series results |
-| rajdhani day / night result | `/rajdhani-{day\|night}-result/` | `Rajdhani {Session} Result Today \| Timings and Charts` | `Rajdhani {Session} Result Today` | Rajdhani series results |
-| sridevi / morning / night result | `/sridevi{-morning\|-night\|}-result/` | `Sridevi ... Result Today \| Timings and Charts` | `Sridevi ... Result Today` | Sridevi series results |
-| time bazar result | `/time-bazar-result/` | `Time Bazar Result Today \| Timings and Charts` | `Time Bazar Result Today` | Afternoon classic market |
-| madhur morning / day / night result | `/madhur-{morning\|day\|night}-result/` | `Madhur {Session} Result Today \| Timings and Charts` | `Madhur {Session} Result Today` | Madhur series results |
-| supreme day / night result | `/supreme-{day\|night}-result/` | `Supreme {Session} Result Today \| Timings and Charts` | `Supreme {Session} Result Today` | Supreme series results |
-| jodi chart / matka jodi chart | `/jodi-chart/` | `Jodi Chart \| Satta Matka Jodi Records for All Markets` | `Satta Matka Jodi Charts (181 Markets)` | Historical pair lookup |
-| `{market}` jodi chart | `/jodi-chart/{slug}/` | `{Market} Jodi Chart \| Historical Record Table` | `{Market} Jodi Chart` | Market-specific Jodi chart |
-| panel chart / matka panel chart | `/panel-chart/` | `Panel Chart \| Satta Matka Panel Records for All Markets` | `Satta Matka Panel Charts (181 Markets)` | Historical Panna lookup |
-| `{market}` panel chart | `/panel-chart/{slug}/` | `{Market} Panel Chart \| Historical Record Table` | `{Market} Panel Chart` | Market-specific Panel chart |
-
-*All 188 verified markets follow this exact mapping; chart routes are generated strictly for the 181 markets where verified source charts exist.*
+1. **Zero Stale HTML (`Cache-Control: no-store, no-cache, must-revalidate, max-age=0`)**:
+   - Every HTML document and `/api/results.json` response explicitly blocks browser and CDN stale page caching via `CDN-Cache-Control: no-store`.
+2. **Cloudflare `HTMLRewriter` Live SSR Hydration (`src/worker.ts`)**:
+   - Intercepts HTML pages via `run_worker_first` (excluding `.svg`, `.png`, `.json`, `.txt`, `.xml` static assets to preserve free-tier Worker budget).
+   - Reads the shared 45-second internal PoP upstream sync cache (`getLiveResultsPayload`) in `<1ms` CPU (bounded at `2.0s` max on cold miss) and injects verified live Open/Jodi/Close numbers, status badges, and today's IST date directly into the initial HTML stream before TTFB completes.
+   - Crawlers (`Googlebot`, `Bingbot`, `OAI-SearchBot`, `PerplexityBot`) receive live verified results in initial HTML without waiting on client JavaScript.
 
 ---
 
-## 3. Verified Technical & Programmatic SEO Gates
+## 3. Algorithmic Internal Linking & Content Quality Controls
 
-- **Title Tags**: Strictly `<= 60` characters across all 559 generated HTML pages (`0` violations).
-- **Meta Descriptions**: Strictly `120–158` characters across all 559 pages (`0` violations), varied across session/time parameters with `0` templated metadata flags (`site_risk: low`).
-- **Heading Hierarchy**: Exactly one `<h1>` per page matching primary search intent (`0` violations).
-- **Canonical URLs**: Self-referencing trailing-slash canonicals matching `@astrojs/sitemap` (`558` indexable URLs; `/404/` excluded).
-- **Structured Data**: Validated JSON-LD in `<head>` (`WebSite` + `Organization` on homepage; `WebPage` + `BreadcrumbList` on subpages; market-specific `FAQPage` on market detail pages).
-- **Internal Linking**: Hub-and-spoke across `/` → `/markets/` → `/{slug}-result/` ↔ `/jodi-chart/{slug}/` ↔ `/panel-chart/{slug}/`, plus chronological previous/next neighbors and same-category peers (`0` broken links).
-- **Crawl & Security Controls**: `public/robots.txt` allows `/` and disallows `/api/`, references `sitemap-index.xml`; `public/_headers` sets `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, and `Permissions-Policy`.
+- **Strict Silo Breadcrumbs**: `Home > {Morning|Day|Night} Markets > {Market} Result > {Market} Jodi/Panel Chart`.
+- **Same-Series Family Clustering (`getFamilySeriesMarkets`)**: Automatically connects multi-session market families (e.g., `Kalyan Morning` ↔ `Kalyan` ↔ `Kalyan Night`).
+- **Chronological Neighbor Mesh (`getChronologicalNeighbors`)**: Links `-2/-1/+1/+2` IST schedule peers per page plus concurrent opening-window markets (`±35 min`), eliminating orphan pages.
+- **Mathematical Differentiation**: Every market page computes unique schedule ranks (`#rankCategory` of session, `#rankAll` of 188), duration profiles, and deterministic modulo-10 Panna walkthrough examples alongside `220` canonical Panna tables on `/matka-panna-patti-chart/`.
+- **Strict SEO Gates**:
+  - Titles strictly `<= 60` chars across all 564 indexable pages (`0` duplicates).
+  - Meta descriptions strictly `120–158` chars with multi-variant syntax.
+  - Unified Schema.org `@graph` (`WebSite` with `SearchAction`, `Organization`, `CollectionPage`/`WebPage`, `BreadcrumbList`, `ItemList`, `FAQPage`).
+  - IndexNow support (`public/e4f8c9a12b3d4e5f90123456789abcde.txt` + `scripts/submit-indexnow.mjs`).

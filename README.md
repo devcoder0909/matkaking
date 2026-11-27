@@ -14,60 +14,69 @@ Public Sources (Primary / Secondary / Tertiary)
          │
          │ Conditional HTTP (If-None-Match / If-Modified-Since, 4.5s timeout, 1 safe retry)
          ▼
-Cloudflare Edge Endpoint (/api/results.json)
-  - Pages Function: functions/api/results.json.ts
-  - Optional Standalone Worker: worker/src/index.ts
-  - Shared Logic: src/lib/results-service.ts + src/lib/results-parser.ts
-  - Cache API: 60s primary edge cache + 6h last-verified fallback + isolate request dedup
+Cloudflare Edge Layer (src/worker.ts + wrangler.jsonc)
+  - Workers Static Assets: 565 pre-rendered HTML pages served via ASSETS binding
+  - Live SSR Hydration: HTMLRewriter injects verified Open/Jodi/Close results + IST dates on edge fetch
+  - Zero-Cache Headers: Cache-Control: no-store, no-cache, must-revalidate, max-age=0 + CDN-Cache-Control: no-store
+  - API Endpoint (/api/results.json): Shared 45s internal PoP upstream sync + 6h fallback + isolate dedup
          │
-         │ Clean validated JSON (never fabricates missing digits)
+         │ Clean validated JSON + edge-hydrated HTML (never fabricates missing digits)
          ▼
-Astro Static Site (dist/ — 559 static HTML pages)
-  - Immediate First Paint (inlined critical CSS, zero external CSS/JS blocking)
-  - Client Hydration: src/components/LiveHydrator.astro (60s visibility-aware polling)
-  - Chart Archives: 181 Jodi + 181 Panel pages embedding permitted source charts via responsive iframe
+Astro Static Site + Client Refresh (src/components/LiveHydrator.astro)
+  - Instant First Paint (inlined critical CSS, zero external CSS/JS render blockers)
+  - Background Auto-Sync: 60s visibility-aware polling + manual Refresh
+  - Programmatic Silos: Morning/Day/Night hubs, IST Time Table, 220 Panna Chart, 181 Jodi & 181 Panel pages
 ```
 
 ### Cloudflare Free-Tier Compliance
-- **Cloudflare Pages Free**: Unlimited static bandwidth; 568 total output files (limit: 20,000 files/site); max file size ~264 KB (limit: 25 MiB); 500 builds/month.
-- **Cloudflare Workers / Pages Functions Free**: 100,000 requests/day, 10ms CPU/invocation. Edge Cache API (`60s` TTL), browser `max-age=30`, isolate request deduplication, conditional `304` checks, and `visibilityState`-gated polling keep origin requests and CPU minimal.
-- **No Database / No KV / No Paid APIs**: Zero storage costs; verified market catalog (`188` markets) is static JSON/TS compiled into the bundle.
+- **Workers Static Assets Free**: Unlimited static non-HTML assets (icons, OG image, robots, sitemaps bypass Worker); 565 HTML pages (`max ~296 KB`); 100,000 Worker invocations/day (shared single-flight 45s upstream cache + native `<1–2ms` C++ `HTMLRewriter` transformation keeps CPU well under 10ms).
+- **No Database / No KV / No Paid APIs**: Zero storage costs; verified market catalog (`188` markets) and mathematical `220` Panna table are static JSON/TS compiled directly into the bundle.
 
 ---
 
 ## 2. Directory Structure
 
 ```text
-├── .github/workflows/deploy.yml     # CI tests, typecheck, Astro build & Cloudflare Pages deploy
-├── functions/api/results.json.ts    # Cloudflare Pages Function for /api/results.json
+├── .github/workflows/deploy.yml     # CI tests, typecheck, Astro build & Cloudflare deploy
+├── wrangler.jsonc                   # Root Workers Static Assets + run_worker_first config
+├── functions/api/results.json.ts    # Legacy Cloudflare Pages Function for /api/results.json
 ├── public/
-│   ├── _headers                     # Security & cache headers
-│   ├── _redirects                   # www → non-www (301), /kalyan-day-result/ → /kalyan-result/
-│   ├── _routes.json                 # Routes /api/results.json exclusively to Pages Function
+│   ├── _headers                     # Security & zero-cache HTML/API headers
+│   ├── _redirects                   # Relative canonical redirects (/kalyan-day-result/ → /kalyan-result/)
+│   ├── .assetsignore                # Excludes Pages-only _routes.json in Workers mode
+│   ├── e4f8c9a12b3d4e5f90123456789abcde.txt # IndexNow public verification key
 │   ├── favicon.svg                  # Brand SVG icon
 │   ├── manifest.json                # Web app manifest
 │   ├── og-default.png               # 1200x630 Open Graph share image
 │   └── robots.txt                   # Allows crawling, disallows /api/, points to sitemap-index.xml
 ├── scripts/
+│   ├── submit-indexnow.mjs          # Pings Bing / Yandex IndexNow with built sitemap URLs
 │   └── test-parser.mjs              # Unit & snapshot tests for HTML result parser
 ├── src/
-│   ├── components/                  # Header, Footer, Breadcrumb, ResultCard, MarketGrid, ChartEmbed, LiveHydrator
+│   ├── components/                  # Header, Footer, Breadcrumb, ResultCard, MarketGrid, SessionHubPage, ChartEmbed, LiveHydrator
 │   ├── data/
 │   │   ├── markets.json             # 188 verified markets with IST open/close schedules & chart availability
 │   │   ├── markets-catalog.ts       # Pure TS catalog for Worker/esbuild compatibility
-│   │   └── markets.ts               # Helpers, chronological sorting, related/adjacent market lookups
-│   ├── layouts/BaseLayout.astro     # Critical inline CSS, SEO meta, JSON-LD, optional GA4/GSC/CF beacons
+│   │   └── markets.ts               # Silo stats, family series grouping, concurrent & chronological neighbor helpers
+│   ├── layouts/BaseLayout.astro     # Critical inline CSS, SEO meta, Schema.org @graph, zero-cache meta
 │   ├── lib/
 │   │   ├── results-parser.ts        # Sanitizing parser for full, partial (open-declared), & waiting formats
-│   │   └── results-service.ts       # Conditional HTTP, retries, multi-source failover, Cache API & dedup
+│   │   └── results-service.ts       # Conditional HTTP, retries, multi-source failover, shared 45s PoP sync lock
 │   ├── pages/
-│   │   ├── index.astro              # Homepage (/)
-│   │   ├── markets.astro            # All 188 markets directory (/markets/)
+│   │   ├── index.astro              # Homepage (/) with Silo Hub bar, Live Grid & visible FAQ/Guide
+│   │   ├── morning-markets.astro    # Morning Silo Hub (47 markets)
+│   │   ├── day-markets.astro        # Day Silo Hub (73 markets)
+│   │   ├── night-markets.astro      # Night Silo Hub (68 markets)
+│   │   ├── satta-matka-time-table.astro # Full 188-market chronological IST schedule table
+│   │   ├── matka-panna-patti-chart.astro # Complete mathematical 220 Single/Double/Triple Panna list
+│   │   ├── how-to-read-matka-result.astro # Modulo-10 Ank, Jodi & Panna notation guide
+│   │   ├── markets.astro            # All 188 markets directory (/markets/?q= search target)
 │   │   ├── [market]-result.astro    # 188 individual market pages (/{slug}-result/)
 │   │   ├── jodi-chart/              # Index + 181 verified Jodi chart pages (/jodi-chart/{slug}/)
 │   │   ├── panel-chart/             # Index + 181 verified Panel chart pages (/panel-chart/{slug}/)
 │   │   ├── about.astro, disclaimer.astro, privacy.astro, terms.astro, 404.astro
-│   └── utils/                       # schema.ts (JSON-LD), seo.ts (title/description/canonical guards)
+│   ├── utils/                       # market-content.ts, panna-math.ts, schema.ts (@graph), seo.ts
+│   └── worker.ts                    # Workers Static Assets entrypoint + HTMLRewriter SSR hydration + /api/results.json
 ├── worker/                          # Optional standalone Worker configuration (wrangler.toml)
 ├── astro.config.mjs                 # Site URL, trailingSlash: 'always', sitemap integration, inline CSS
 └── SEO-PLAN.md                      # Keyword-to-URL mapping & technical SEO architecture

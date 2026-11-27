@@ -2,7 +2,7 @@ export const SITE = {
   title: 'Satta Matka Result',
   shortName: 'SattaMatkaResult',
   description:
-    'Check live Satta Matka results, IST market timings, Jodi charts, and Panel charts across 188 verified markets including Kalyan, Main Bazar, and Milan.',
+    'Check live Satta Matka results today, Kalyan & Main Bazar open close timings, and verified Jodi and Panel charts across 188 markets.',
   url: 'https://sattamatkaresult.online',
   ogImage: '/og-default.png',
   lang: 'en',
@@ -10,7 +10,22 @@ export const SITE = {
 } as const;
 
 export const RESULT_API = '/api/results.json';
-export const CACHE_TTL_SECONDS = 60;
+export const CACHE_TTL_SECONDS = 45;
+
+export const SESSION_URLS = {
+  morning: '/morning-markets/',
+  day: '/day-markets/',
+  night: '/night-markets/',
+} as const;
+
+export const PILLAR_URLS = {
+  markets: '/markets/',
+  timetable: '/satta-matka-time-table/',
+  pannaGuide: '/matka-panna-patti-chart/',
+  howToRead: '/how-to-read-matka-result/',
+  jodiHub: '/jodi-chart/',
+  panelHub: '/panel-chart/',
+} as const;
 
 /** Upstream public source websites (primary, secondary, tertiary) */
 export const SOURCE_URLS = [

@@ -4,18 +4,22 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import ChartEmbed from '../../components/ChartEmbed.astro';
-import { CHART_BASE_URLS } from '../../config';
+import { CHART_BASE_URLS, PILLAR_URLS } from '../../config';
 import {
   categoryLabels,
   formatDuration,
+  getChronologicalNeighbors,
+  getFamilySeriesMarkets,
   getMarketUrl,
   getPanelChartMarkets,
   getRelatedMarkets,
+  getSessionPath,
   getTimeRange,
   type Market,
 } from '../../data/markets';
 import { generateCanonical, getChartDescription, getChartTitle } from '../../utils/seo';
-import { generateBreadcrumbSchema, generateWebPageSchema } from '../../utils/schema';
+import { buildPageSchemaGraph } from '../../utils/schema';
+import { buildChartUniqueAnalysis } from '../../utils/market-content';
 
 export function getStaticPaths() {
   return getPanelChartMarkets().map((market) => ({
@@ -32,60 +36,126 @@ const { market } = Astro.props;
 const title = getChartTitle(market, 'panel');
 const description = getChartDescription(market, 'panel');
 const canonical = generateCanonical(`${CHART_BASE_URLS.panel}/${market.chartSlug}/`);
-const related = getRelatedMarkets(market, 6).filter((m) => m.hasPanelChart && m.chartSlug);
+const related = getRelatedMarkets(market, 8).filter((m) => m.hasPanelChart && m.chartSlug);
+const family = getFamilySeriesMarkets(market, 4).filter((m) => m.hasPanelChart && m.chartSlug);
+const chrono = getChronologicalNeighbors(market.slug, 1);
+const analysis = buildChartUniqueAnalysis(market, 'panel');
 
 const breadcrumbs = [
   { label: 'Home', href: '/' },
   { label: 'Panel Charts', href: '/panel-chart/' },
+  { label: `${market.name} Result`, href: getMarketUrl(market.slug) },
   { label: `${market.name} Panel Chart` },
 ];
 
-const schemas = [
-  generateWebPageSchema({ title, description, canonical }),
-  generateBreadcrumbSchema(breadcrumbs, canonical),
-];
+const schemaGraph = buildPageSchemaGraph({
+  title,
+  description,
+  canonical,
+  pageType: 'WebPage',
+  breadcrumbs,
+  faqs: analysis.faqs,
+});
 ---
 
-<BaseLayout title={title} description={description} canonical={canonical} schemas={schemas}>
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  preconnectChart={true}
+  schemas={[schemaGraph]}
+>
   <Header />
 
   <main class="container">
     <Breadcrumb items={breadcrumbs} />
 
     <section class="portal-header">
-      <h1 class="page-h1">{market.name} Panel Chart</h1>
+      <h1 class="page-h1">{market.name} Panel Chart Record</h1>
       <p class="portal-subtitle">
-        Weekly Panna and Patti historical table for {market.name} ({categoryLabels[market.category]} &middot; {getTimeRange(market)} IST, {formatDuration(market.durationMinutes)} session).
+        {analysis.summaryIntro}
       </p>
       <div class="btn-row">
         <a class="btn btn--primary" href={getMarketUrl(market.slug)}>Today's {market.name} Result</a>
         {market.hasJodiChart && market.chartSlug && (
           <a class="btn" href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}>
-            View {market.name} Jodi Chart &rarr;
+            {market.name} Jodi Chart &rarr;
           </a>
         )}
+        <a class="btn" href={PILLAR_URLS.pannaGuide}>220 Panna List</a>
       </div>
     </section>
+
+    <div class="stats-strip">
+      <div class="stat-box">
+        <span class="stat-label">Open – Close (IST)</span>
+        <strong class="stat-val">{getTimeRange(market)}</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Draw Window</span>
+        <strong class="stat-val">{formatDuration(market.durationMinutes)}</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Record Structure</span>
+        <strong class="stat-val">Panna (3) – Jodi (2) – Panna (3)</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Daily Schedule Rank</span>
+        <strong class="stat-val">#{analysis.chronoRank} of 188</strong>
+      </div>
+    </div>
 
     <ChartEmbed market={market} type="panel" />
 
     <section class="prose-section">
-      <h2>How to Read the {market.name} Panel Chart</h2>
+      <h2>{analysis.headingMain}</h2>
+      <p>{analysis.readingGuide}</p>
+      <p>{analysis.structureNotes}</p>
       <p>
-        Each week's entry in the {market.name} Panel chart starts with the date span, followed by columns for Monday through Sunday showing the vertical 3-digit Open Panna (declared around {market.openTimeDisplay} IST), the central 2-digit Jodi, and the vertical 3-digit Close Panna (declared around {market.closeTimeDisplay} IST).
+        Illustrative Ank Single Pannas (<code>{analysis.singleSubset.join(', ')}</code>, Cut Ank <code>{analysis.cutAnk}</code>). Switch to <a href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}>{market.name} Jodi Chart</a>, browse all 220 combinations in the <a href={PILLAR_URLS.pannaGuide}>Matka Panna Patti Chart</a>, or check <a href={getMarketUrl(market.slug)}>{market.name} Result Today</a>.
       </p>
-      <p>
-        Need a quicker overview of two-digit pairs only? View the <a href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}>{market.name} Jodi Chart</a> or return to <a href={getMarketUrl(market.slug)}>{market.name} Result Today</a>.
-      </p>
+
+      {analysis.faqs.map((faq) => (
+        <div style="margin-top:0.85rem;">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
     </section>
+
+    {family.length > 0 && (
+      <section style="margin-bottom:var(--space-lg);">
+        <div class="section-header">
+          <h2 class="section-heading">Same-Series Panel Charts</h2>
+          <a href={getSessionPath(market.category)} style="font-size:0.85rem;font-weight:600;">{categoryLabels[market.category]} &rarr;</a>
+        </div>
+        <div class="link-grid">
+          {family.map((fam) => (
+            <a class="link-pill" href={`${CHART_BASE_URLS.panel}/${fam.chartSlug}/`}>
+              {fam.name} Panel Record <span>{fam.openTimeDisplay} IST</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
 
     {related.length > 0 && (
       <section style="margin-bottom:var(--space-xl);">
         <div class="section-header">
           <h2 class="section-heading">Related {categoryLabels[market.category]} Panel Charts</h2>
-          <a href="/panel-chart/" style="font-size:0.85rem;font-weight:600;">All Panel Charts &rarr;</a>
+          <a href="/panel-chart/" style="font-size:0.85rem;font-weight:600;">All 181 Panel Charts &rarr;</a>
         </div>
         <div class="link-grid">
+          {chrono.prev.filter((m) => m.hasPanelChart && m.chartSlug).map((m) => (
+            <a class="link-pill" href={`${CHART_BASE_URLS.panel}/${m.chartSlug}/`}>
+              Prev: {m.name} Panel <span>{m.openTimeDisplay}</span>
+            </a>
+          ))}
+          {chrono.next.filter((m) => m.hasPanelChart && m.chartSlug).map((m) => (
+            <a class="link-pill" href={`${CHART_BASE_URLS.panel}/${m.chartSlug}/`}>
+              Next: {m.name} Panel <span>{m.openTimeDisplay}</span>
+            </a>
+          ))}
           {related.map((rel) => (
             <a class="link-pill" href={`${CHART_BASE_URLS.panel}/${rel.chartSlug}/`}>
               {rel.name} Panel Chart <span>{rel.openTimeDisplay}</span>

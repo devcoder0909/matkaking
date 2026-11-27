@@ -5,13 +5,13 @@ import Footer from '../components/Footer.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import MarketGrid from '../components/MarketGrid.astro';
 import LiveHydrator from '../components/LiveHydrator.astro';
-import { SITE } from '../config';
-import { markets } from '../data/markets';
-import { generateBreadcrumbSchema, generateWebPageSchema } from '../utils/schema';
+import { PILLAR_URLS, SESSION_URLS, SITE } from '../config';
+import { getMarketUrl, getSessionStats, markets, marketsChronological } from '../data/markets';
+import { buildPageSchemaGraph } from '../utils/schema';
 
 const title = 'All 188 Satta Matka Markets | Timings & Live Results';
 const description =
-  'Browse all 188 verified Satta Matka markets organized chronologically across morning, day, and night sessions with IST timings and chart links.';
+  'Browse all 188 verified Satta Matka markets sorted chronologically across morning, day, and night sessions with IST timings and chart links.';
 const canonical = `${SITE.url}/markets/`;
 
 const breadcrumbs = [
@@ -19,13 +19,29 @@ const breadcrumbs = [
   { label: 'All Markets' },
 ];
 
-const schemas = [
-  generateWebPageSchema({ title, description, canonical }),
-  generateBreadcrumbSchema(breadcrumbs, canonical),
-];
+const morningStats = getSessionStats('morning');
+const dayStats = getSessionStats('day');
+const nightStats = getSessionStats('night');
+
+const schemaGraph = buildPageSchemaGraph({
+  title,
+  description,
+  canonical,
+  pageType: 'CollectionPage',
+  breadcrumbs,
+  itemList: {
+    name: 'All Verified Satta Matka Markets',
+    items: marketsChronological.slice(0, 50).map((m, idx) => ({
+      name: `${m.name} Result (${m.openTimeDisplay} – ${m.closeTimeDisplay})`,
+      url: getMarketUrl(m.slug),
+      position: idx + 1,
+    })),
+    maxItems: 50,
+  },
+});
 ---
 
-<BaseLayout title={title} description={description} canonical={canonical} schemas={schemas}>
+<BaseLayout title={title} description={description} canonical={canonical} schemas={[schemaGraph]}>
   <Header />
 
   <main class="container">
@@ -34,11 +50,11 @@ const schemas = [
     <section class="portal-header">
       <h1 class="page-h1">All Satta Matka Markets ({markets.length})</h1>
       <p class="portal-subtitle">
-        Complete chronological directory of verified Morning, Day, and Night markets with IST open/close times, live result sync, and historical chart links.
+        Complete chronological directory of verified Morning ({morningStats.total}), Day ({dayStats.total}), and Night ({nightStats.total}) markets with IST open/close schedules, live result updates, and historical chart links.
       </p>
     </section>
 
-    <div class="sync-bar" role="status" aria-live="polite">
+    <div class="sync-bar" id="sync-bar" role="status" aria-live="polite">
       <div class="sync-meta">
         <span>Date: <strong id="result-date-global">Today (IST)</strong></span>
         <span>Last Sync: <strong id="last-sync">Checking...</strong></span>
@@ -47,19 +63,27 @@ const schemas = [
       <button type="button" class="btn-refresh" id="btn-refresh-results">Refresh Results</button>
     </div>
 
+    <nav class="quick-silos" aria-label="Session silos">
+      <a class="silo-chip" href={SESSION_URLS.morning}>Morning Markets ({morningStats.total})</a>
+      <a class="silo-chip" href={SESSION_URLS.day}>Day Markets ({dayStats.total})</a>
+      <a class="silo-chip" href={SESSION_URLS.night}>Night Markets ({nightStats.total})</a>
+      <a class="silo-chip" href={PILLAR_URLS.timetable}>IST Schedule Table</a>
+      <a class="silo-chip" href={PILLAR_URLS.pannaGuide}>220 Panna Patti Chart</a>
+    </nav>
+
     <div class="controls-bar">
       <input
         type="search"
         id="dir-search"
         class="search-input"
-        placeholder="Search any market name..."
+        placeholder="Search any of 188 markets (e.g., Kalyan, Milan, Rajdhani)..."
         aria-label="Search markets"
       />
       <div class="filter-tabs" role="group" aria-label="Session filter">
         <button type="button" class="filter-tab" data-dir-cat="all" aria-pressed="true">All ({markets.length})</button>
-        <button type="button" class="filter-tab" data-dir-cat="morning" aria-pressed="false">Morning</button>
-        <button type="button" class="filter-tab" data-dir-cat="day" aria-pressed="false">Day</button>
-        <button type="button" class="filter-tab" data-dir-cat="night" aria-pressed="false">Night</button>
+        <button type="button" class="filter-tab" data-dir-cat="morning" aria-pressed="false">Morning ({morningStats.total})</button>
+        <button type="button" class="filter-tab" data-dir-cat="day" aria-pressed="false">Day ({dayStats.total})</button>
+        <button type="button" class="filter-tab" data-dir-cat="night" aria-pressed="false">Night ({nightStats.total})</button>
       </div>
     </div>
 
@@ -97,7 +121,18 @@ const schemas = [
         }
       }
 
-      if (input) input.addEventListener('input', filterDir);
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var qParam = params.get('q');
+        if (qParam && input) {
+          input.value = qParam;
+        }
+      } catch (e) {}
+
+      if (input) {
+        input.addEventListener('input', filterDir);
+        if (input.value) filterDir();
+      }
       for (var b = 0; b < buttons.length; b++) {
         buttons[b].addEventListener('click', function () {
           currentCat = this.getAttribute('data-dir-cat') || 'all';

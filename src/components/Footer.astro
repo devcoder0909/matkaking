@@ -1,6 +1,6 @@
 ---
 import { markets, getMarketUrl } from '../data/markets';
-import { CHART_BASE_URLS } from '../config';
+import { CHART_BASE_URLS, PILLAR_URLS, SESSION_URLS } from '../config';
 
 const currentYear = new Date().getFullYear();
 
@@ -21,20 +21,29 @@ const popularMarkets = popularSlugs
 
 const chartLinks = [
   { label: 'Kalyan Jodi Chart', href: `${CHART_BASE_URLS.jodi}/kalyan/` },
-  { label: 'Main Bazar Jodi Chart', href: `${CHART_BASE_URLS.jodi}/main-bazar/` },
-  { label: 'Milan Day Jodi Chart', href: `${CHART_BASE_URLS.jodi}/milan-day/` },
   { label: 'Kalyan Panel Chart', href: `${CHART_BASE_URLS.panel}/kalyan/` },
+  { label: 'Main Bazar Jodi Chart', href: `${CHART_BASE_URLS.jodi}/main-bazar/` },
   { label: 'Main Bazar Panel Chart', href: `${CHART_BASE_URLS.panel}/main-bazar/` },
+  { label: 'Milan Day Jodi Chart', href: `${CHART_BASE_URLS.jodi}/milan-day/` },
   { label: 'Rajdhani Night Panel Chart', href: `${CHART_BASE_URLS.panel}/rajdhani-night/` },
 ];
 
-const infoLinks = [
-  { label: 'All 188 Markets', href: '/markets/' },
-  { label: 'All Jodi Charts', href: '/jodi-chart/' },
-  { label: 'All Panel Charts', href: '/panel-chart/' },
+const siloLinks = [
+  { label: 'Morning Markets (47)', href: SESSION_URLS.morning },
+  { label: 'Day Markets (73)', href: SESSION_URLS.day },
+  { label: 'Night Markets (68)', href: SESSION_URLS.night },
+  { label: 'IST Time Table (188)', href: PILLAR_URLS.timetable },
+  { label: '220 Panna Patti Chart', href: PILLAR_URLS.pannaGuide },
+  { label: 'How to Read Results', href: PILLAR_URLS.howToRead },
+  { label: 'All 188 Markets', href: PILLAR_URLS.markets },
+  { label: 'All Jodi & Panel Hubs', href: PILLAR_URLS.jodiHub },
+];
+
+const trustLinks = [
   { label: 'About Platform', href: '/about/' },
-  { label: 'Disclaimer', href: '/disclaimer/' },
+  { label: 'Legal Disclaimer', href: '/disclaimer/' },
   { label: 'Privacy Policy', href: '/privacy/' },
+  { label: 'Terms of Use', href: '/terms/' },
 ];
 ---
 
@@ -42,9 +51,9 @@ const infoLinks = [
   <div class="container">
     <div class="footer-grid">
       <div class="footer-col">
-        <h4>Navigation</h4>
+        <h4>Sessions &amp; Guides</h4>
         <ul>
-          {infoLinks.map(({ label, href }) => (
+          {siloLinks.map(({ label, href }) => (
             <li><a href={href}>{label}</a></li>
           ))}
         </ul>
@@ -69,9 +78,14 @@ const infoLinks = [
       </div>
 
       <div class="footer-col">
-        <h4>Portal Scope</h4>
-        <p style="font-size:0.85rem;color:var(--color-text-secondary);line-height:1.65;">
-          SattaMatkaResult.online is an informational portal publishing verified public Matka market timings, synchronized draw results, and historical Jodi and Panel chart archives.
+        <h4>Portal &amp; Trust</h4>
+        <ul>
+          {trustLinks.map(({ label, href }) => (
+            <li><a href={href}>{label}</a></li>
+          ))}
+        </ul>
+        <p style="font-size:0.82rem;color:var(--color-text-secondary);line-height:1.6;margin-top:0.65rem;">
+          SattaMatkaResult.online delivers fresh, edge-synchronized public Matka market schedules and chart links with zero stale caching.
         </p>
       </div>
     </div>

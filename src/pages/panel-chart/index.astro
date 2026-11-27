@@ -3,9 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
-import { CHART_BASE_URLS, SITE } from '../../config';
+import { CHART_BASE_URLS, PILLAR_URLS, SESSION_URLS, SITE } from '../../config';
 import { getMarketUrl, getPanelChartMarkets } from '../../data/markets';
-import { generateBreadcrumbSchema, generateWebPageSchema } from '../../utils/schema';
+import { buildPageSchemaGraph } from '../../utils/schema';
 
 const chartMarkets = getPanelChartMarkets();
 const title = 'Panel Chart | Satta Matka Panel Records for All Markets';
@@ -18,13 +18,25 @@ const breadcrumbs = [
   { label: 'Panel Charts' },
 ];
 
-const schemas = [
-  generateWebPageSchema({ title, description, canonical }),
-  generateBreadcrumbSchema(breadcrumbs, canonical),
-];
+const schemaGraph = buildPageSchemaGraph({
+  title,
+  description,
+  canonical,
+  pageType: 'CollectionPage',
+  breadcrumbs,
+  itemList: {
+    name: 'All Satta Matka Panel & Patti Charts',
+    items: chartMarkets.slice(0, 50).map((m, idx) => ({
+      name: `${m.name} Panel Chart`,
+      url: `${CHART_BASE_URLS.panel}/${m.chartSlug}/`,
+      position: idx + 1,
+    })),
+    maxItems: 50,
+  },
+});
 ---
 
-<BaseLayout title={title} description={description} canonical={canonical} schemas={schemas}>
+<BaseLayout title={title} description={description} canonical={canonical} schemas={[schemaGraph]}>
   <Header />
 
   <main class="container">
@@ -45,7 +57,10 @@ const schemas = [
         placeholder="Filter 181 Panel charts by market name..."
         aria-label="Filter Panel charts"
       />
-      <a class="btn" href="/jodi-chart/">Switch to Jodi Charts &rarr;</a>
+      <div class="btn-row" style="margin-top:0;">
+        <a class="btn" href="/jodi-chart/">Jodi Charts (181)</a>
+        <a class="btn btn--primary" href={PILLAR_URLS.pannaGuide}>220 Panna List</a>
+      </div>
     </div>
 
     <div class="link-grid" id="panel-list">
@@ -55,7 +70,7 @@ const schemas = [
           href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}
           data-chart-search={market.name.toLowerCase()}
         >
-          <span><strong style="color:var(--color-text);">{market.name}</strong></span>
+          <span><strong style="color:var(--color-text);">{market.name} Panel</strong></span>
           <span>{market.openTimeDisplay} – {market.closeTimeDisplay}</span>
         </a>
       ))}
@@ -67,7 +82,7 @@ const schemas = [
         A Panel chart (also known as a Patti or Panna chart) presents week-by-week historical tables containing date ranges alongside each weekday's Open 3-digit Panna, 2-digit Jodi, and Close 3-digit Panna.
       </p>
       <p>
-        If you only need the compact 2-digit pair grid, explore our <a href="/jodi-chart/">Jodi Charts Directory</a> or view today's live numbers for <a href={getMarketUrl('main-bazar')}>Main Bazar Result</a>.
+        Need the compact 2-digit pair grid? Explore our <a href="/jodi-chart/">Jodi Charts Directory</a>, verify valid three-digit combinations on the <a href={PILLAR_URLS.pannaGuide}>220 Panna Patti Chart</a>, or view live numbers for <a href={getMarketUrl('main-bazar')}>Main Bazar Result</a> and session hubs (<a href={SESSION_URLS.morning}>Morning</a>, <a href={SESSION_URLS.day}>Day</a>, <a href={SESSION_URLS.night}>Night</a>).
       </p>
     </section>
   </main>

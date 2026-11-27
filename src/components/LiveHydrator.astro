@@ -99,7 +99,7 @@ const { singleMarketSlug = '' } = Astro.props;
       if (syncEl) {
         syncEl.textContent = data.lastSync
           ? formatIstTime(data.lastSync) +
-            (data.stale ? ' (Cached Fallback — auto-retrying in 60s)' : ' (Auto-sync every 60s)')
+            (data.stale ? ' (Cached Fallback — retrying)' : ' (Auto-sync every 60s)')
           : 'Unavailable — auto-retrying in 60s';
       }
     }
@@ -147,9 +147,10 @@ const { singleMarketSlug = '' } = Astro.props;
       }
 
       try {
-        var res = await fetch(API_URL, {
-          headers: { Accept: 'application/json' },
-          cache: isManual ? 'no-cache' : 'default',
+        var reqUrl = isManual ? API_URL + '?r=' + Date.now() : API_URL;
+        var res = await fetch(reqUrl, {
+          headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' },
+          cache: 'no-store',
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         var data = await res.json();
@@ -189,7 +190,17 @@ const { singleMarketSlug = '' } = Astro.props;
       }
     }
 
-    fetchResults(false);
+    // Check if Edge HTMLRewriter already hydrated fresh numbers in the last 15 seconds
+    var syncBar = document.querySelector('[data-edge-synced="1"]');
+    var edgeSynced = Boolean(syncBar);
+    var syncedIso = syncBar ? syncBar.getAttribute('data-synced-at') : '';
+    var edgeAgeMs = syncedIso ? Date.now() - Date.parse(syncedIso) : 999999;
+
+    if (edgeSynced && edgeAgeMs >= 0 && edgeAgeMs < 15000) {
+      lastCheckAt = Date.now() - edgeAgeMs;
+    } else {
+      fetchResults(false);
+    }
 
     var refreshBtn = document.getElementById('btn-refresh-results');
     if (refreshBtn) {

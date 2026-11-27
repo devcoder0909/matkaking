@@ -3,6 +3,7 @@ import ResultCard from './ResultCard.astro';
 import {
   getMarketsGrouped,
   categoryLabels,
+  getSessionPath,
   type Market,
   type MarketCategory,
 } from '../data/markets';
@@ -21,8 +22,12 @@ const categories: MarketCategory[] = ['morning', 'day', 'night'];
   categories.map((cat) => (
     <section class="market-category" data-category-section={cat}>
       <div class="section-header">
-        <h2 class="section-heading">{categoryLabels[cat]}</h2>
-        <span class="section-count">{grouped[cat].length} markets</span>
+        <h2 class="section-heading">
+          <a href={getSessionPath(cat)} style="color:inherit;">{categoryLabels[cat]}</a>
+        </h2>
+        <a href={getSessionPath(cat)} class="section-count" style="color:var(--color-primary);font-weight:600;">
+          View all {grouped[cat].length} {cat} markets &rarr;
+        </a>
       </div>
       <div class="market-grid">
         {grouped[cat].map((market) => (

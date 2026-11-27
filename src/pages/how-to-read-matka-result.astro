@@ -1,0 +1,144 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { PILLAR_URLS, SESSION_URLS, SITE } from '../config';
+import { getMarketUrl } from '../data/markets';
+import { buildPageSchemaGraph } from '../utils/schema';
+import { clampTitle, generateCanonical, normalizeDescription } from '../utils/seo';
+
+const title = clampTitle('How to Read Satta Matka Result | Ank, Jodi & Panna');
+const description = normalizeDescription(
+  'Understand Satta Matka result format (459-80-460), Open and Close Panna modulo-10 Ank math, partial live notation (479-0*-***), and Jodi/Panel charts.'
+);
+const canonical = generateCanonical(PILLAR_URLS.howToRead);
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'How to Read Matka Result' },
+];
+
+const faqs = [
+  {
+    question: 'What does 459-80-460 mean in Satta Matka results?',
+    answer:
+      'The first 3 digits (459) are the Open Panna; 4+5+9 = 18 leaves Open Ank 8. The middle 2 digits (80) are the final Jodi combining Open Ank (8) and Close Ank (0). The last 3 digits (460) are the Close Panna; 4+6+0 = 10 leaves Close Ank 0.',
+  },
+  {
+    question: 'What does 479-0*-*** mean on live Matka tickers?',
+    answer:
+      'It indicates a partial live state where the Open result has been declared (Panna 479, sum 20 -> Ank 0), while the Closing draw is still awaited later in that market IST window.',
+  },
+  {
+    question: 'What is the difference between Single, Double, and Triple Panna?',
+    answer:
+      'Single Panna has three different digits (e.g., 127), Double Panna has two repeating digits (e.g., 118), and Triple Panna has all three digits equal (e.g., 777). All 220 valid Pannas are cataloged in our Panna Patti guide.',
+  },
+];
+
+const schemaGraph = buildPageSchemaGraph({
+  title,
+  description,
+  canonical,
+  pageType: 'WebPage',
+  breadcrumbs,
+  faqs,
+});
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} schemas={[schemaGraph]}>
+  <Header />
+
+  <main class="container">
+    <Breadcrumb items={breadcrumbs} />
+
+    <section class="portal-header">
+      <h1 class="page-h1">How to Read Satta Matka Result Format</h1>
+      <p class="portal-subtitle">
+        Complete informational guide to Satta Matka result anatomy—covering Open Panna, Close Panna, modulo-10 Ank arithmetic, 2-digit Jodi formation, and live status labels.
+      </p>
+    </section>
+
+    <div class="info-grid">
+      <section class="info-card">
+        <h2>Step-by-Step Notation Breakdown</h2>
+        <div class="detail-result-box" style="margin-block:0.75rem;">
+          <div style="font-size:0.8rem;color:var(--color-text-secondary);font-weight:700;text-transform:uppercase;">Sample Full Result</div>
+          <div class="detail-result-number" style="font-size:2rem;">
+            <span class="res-open">459</span><span>-</span><span class="res-jodi">80</span><span>-</span><span class="res-close">460</span>
+          </div>
+        </div>
+        <table class="data-table">
+          <tbody>
+            <tr>
+              <th>Open Panna (3 digits)</th>
+              <td><code>459</code> &rarr; 4 + 5 + 9 = 18 &rarr; Unit digit <strong>8</strong> (Open Ank)</td>
+            </tr>
+            <tr>
+              <th>Close Panna (3 digits)</th>
+              <td><code>460</code> &rarr; 4 + 6 + 0 = 10 &rarr; Unit digit <strong>0</strong> (Close Ank)</td>
+            </tr>
+            <tr>
+              <th>Final Jodi (2 digits)</th>
+              <td>Open Ank (<strong>8</strong>) + Close Ank (<strong>0</strong>) = <strong>80</strong></td>
+            </tr>
+            <tr>
+              <th>Half Sangam</th>
+              <td>Pairing Open Panna + Close Ank (e.g., <code>459-0</code>) or Open Ank + Close Panna</td>
+            </tr>
+            <tr>
+              <th>Full Sangam</th>
+              <td>Exact triple combination of Open Panna + Close Panna (<code>459-460</code>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="info-card">
+        <h2>Live Result Display States</h2>
+        <table class="data-table">
+          <tbody>
+            <tr>
+              <th>Waiting (<code>***-**-***</code>)</th>
+              <td>The scheduled IST Open time has not been announced by the public source yet. No guessed digits are shown.</td>
+            </tr>
+            <tr>
+              <th>Live Open (<code>479-0*-***</code>)</th>
+              <td>The Open Panna (<code>479</code>) and Open Ank (<code>0</code>) are declared; the Close declaration is pending until closing IST time.</td>
+            </tr>
+            <tr>
+              <th>Declared (<code>459-80-460</code>)</th>
+              <td>Both Open and Close draws have finalized for the current daily cycle and the full Jodi is complete.</td>
+            </tr>
+            <tr>
+              <th>Cached Fallback</th>
+              <td>Shown transparently only if upstream public websites experience temporary downtime, clearly marked with original sync timestamp.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="prose-section">
+      <h2>Essential Satta Matka Guides &amp; Market Hubs</h2>
+      <div class="link-grid" style="margin-top:0.85rem;">
+        <a class="link-pill" href={PILLAR_URLS.pannaGuide}>220 Panna &amp; Patti List <span>SP / DP / TP &rarr;</span></a>
+        <a class="link-pill" href={PILLAR_URLS.timetable}>188 Market IST Time Table <span>All timings &rarr;</span></a>
+        <a class="link-pill" href={SESSION_URLS.morning}>Morning Markets Result <span>47 markets</span></a>
+        <a class="link-pill" href={SESSION_URLS.day}>Day Markets Result <span>73 markets</span></a>
+        <a class="link-pill" href={SESSION_URLS.night}>Night Markets Result <span>68 markets</span></a>
+        <a class="link-pill" href={getMarketUrl('kalyan')}>Kalyan Result Today <span>Live card &rarr;</span></a>
+      </div>
+
+      {faqs.map((faq) => (
+        <div style="margin-top:1rem;">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>

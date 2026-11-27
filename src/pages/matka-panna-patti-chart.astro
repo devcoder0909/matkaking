@@ -1,0 +1,208 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { CHART_BASE_URLS, PILLAR_URLS, SITE } from '../config';
+import { getAllPannaGroups, getPannaStats } from '../utils/panna-math';
+import { buildPageSchemaGraph } from '../utils/schema';
+import { clampTitle, generateCanonical, normalizeDescription } from '../utils/seo';
+
+const groups = getAllPannaGroups();
+const stats = getPannaStats();
+
+const title = clampTitle('Matka Panna Patti Chart | 220 Single Double Triple List');
+const description = normalizeDescription(
+  `Complete ${stats.total} Matka Panna and Patti list grouped by Ank 0-9: ${stats.singleCount} Single Panna, ${stats.doubleCount} Double Panna, and ${stats.tripleCount} Triple Panna combinations with cut digits.`
+);
+const canonical = generateCanonical(PILLAR_URLS.pannaGuide);
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Panel Charts', href: '/panel-chart/' },
+  { label: '220 Panna & Patti List' },
+];
+
+const faqs = [
+  {
+    question: 'How many total Panna or Patti combinations exist in Satta Matka?',
+    answer: `There are exactly ${stats.total} canonical ordered three-digit Pannas in standard Matka arithmetic: ${stats.singleCount} Single Pannas (3 unique digits), ${stats.doubleCount} Double Pannas (2 identical digits), and ${stats.tripleCount} Triple Pannas (all 3 digits matching).`,
+  },
+  {
+    question: 'Why is 0 placed after 9 in Matka Patti sorting?',
+    answer:
+      'In traditional Matka Panna order (1 < 2 < 3 < 4 < 5 < 6 < 7 < 8 < 9 < 0), zero ranks highest so combinations like 120 or 380 retain canonical ascending order without shifting digits.',
+  },
+  {
+    question: 'How does the Ank sum work from a Panna?',
+    answer:
+      'Add all three digits of the Panna together and take the rightmost unit digit (sum modulo 10). For example, 4 + 5 + 9 = 18 gives Ank 8, and 4 + 6 + 0 = 10 gives Ank 0.',
+  },
+];
+
+const schemaGraph = buildPageSchemaGraph({
+  title,
+  description,
+  canonical,
+  pageType: 'CollectionPage',
+  breadcrumbs,
+  faqs,
+});
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} schemas={[schemaGraph]}>
+  <Header />
+
+  <main class="container">
+    <Breadcrumb items={breadcrumbs} />
+
+    <section class="portal-header">
+      <h1 class="page-h1">Matka Panna &amp; Patti Chart ({stats.total} Patti List)</h1>
+      <p class="portal-subtitle">
+        Complete mathematical reference table of all {stats.total} valid Satta Matka three-digit Panna combinations—covering {stats.singleCount} Single Panna, {stats.doubleCount} Double Panna, and {stats.tripleCount} Triple Panna entries indexed by Ank (0–9).
+      </p>
+    </section>
+
+    <div class="stats-strip">
+      <div class="stat-box">
+        <span class="stat-label">Total Canonical Pannas</span>
+        <strong class="stat-val">{stats.total} Patti</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Single Panna (SP)</span>
+        <strong class="stat-val">{stats.singleCount} (12 per Ank)</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Double Panna (DP)</span>
+        <strong class="stat-val">{stats.doubleCount} (9 per Ank)</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Triple Panna (TP)</span>
+        <strong class="stat-val">{stats.tripleCount} (1 per Ank)</strong>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <input
+        type="search"
+        id="panna-search"
+        class="search-input"
+        placeholder="Find any 3-digit Panna (e.g., 127, 459, 000) to see its Ank..."
+        aria-label="Search Panna number"
+      />
+      <div class="filter-tabs" role="group" aria-label="Filter by Ank">
+        <button type="button" class="filter-tab" data-ank-filter="all" aria-pressed="true">All Ank</button>
+        {groups.map((g) => (
+          <button type="button" class="filter-tab" data-ank-filter={String(g.ank)} aria-pressed="false">
+            Ank {g.ank}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="panna-grid">
+      {groups.map((group) => (
+        <section
+          class="info-card panna-card"
+          data-ank-card={String(group.ank)}
+          data-panna-list={[...group.single, ...group.double, ...group.triple].join(' ')}
+        >
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.75rem;border-bottom:1px solid var(--color-border);padding-bottom:0.5rem;">
+            <h2 style="margin:0;border:0;padding:0;">Ank {group.ank} Panna List</h2>
+            <span class="sync-pill" data-state="fresh">Cut / Opposite: {group.cutAnk}</span>
+          </div>
+
+          <div class="panna-group-block">
+            <h3 style="font-size:0.84rem;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:0.35rem;">
+              Single Panna ({group.single.length})
+            </h3>
+            <div class="panna-chips">
+              {group.single.map((p) => (
+                <code class="panna-chip" data-panna-val={p}>{p}</code>
+              ))}
+            </div>
+          </div>
+
+          <div class="panna-group-block" style="margin-top:0.75rem;">
+            <h3 style="font-size:0.84rem;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:0.35rem;">
+              Double Panna ({group.double.length})
+            </h3>
+            <div class="panna-chips">
+              {group.double.map((p) => (
+                <code class="panna-chip panna-chip--dp" data-panna-val={p}>{p}</code>
+              ))}
+            </div>
+          </div>
+
+          <div class="panna-group-block" style="margin-top:0.75rem;">
+            <h3 style="font-size:0.84rem;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:0.35rem;">
+              Triple Panna (1)
+            </h3>
+            <div class="panna-chips">
+              {group.triple.map((p) => (
+                <code class="panna-chip panna-chip--tp" data-panna-val={p}>{p}</code>
+              ))}
+            </div>
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <section class="prose-section">
+      <h2>Cut Ank (Opposite Digit) Reference Table</h2>
+      <p>
+        In Matka notation reference tables, each single digit from <code>0</code> to <code>9</code> pairs mathematically with an opposite ("Cut") digit separated by `+5` modulo 10: <code>1 ↔ 6</code>, <code>2 ↔ 7</code>, <code>3 ↔ 8</code>, <code>4 ↔ 9</code>, and <code>5 ↔ 0</code>.
+      </p>
+      {faqs.map((faq) => (
+        <div style="margin-top:0.85rem;">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+      <div class="link-grid" style="margin-top:1rem;">
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart <span>Inspect records &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/main-bazar/`}>Main Bazar Panel Chart <span>Inspect records &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/milan-day/`}>Milan Day Panel Chart <span>Inspect records &rarr;</span></a>
+        <a class="link-pill" href={PILLAR_URLS.howToRead}>How Result Format Works <span>Read formula &rarr;</span></a>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+
+  <script is:inline>
+    (function () {
+      var input = document.getElementById('panna-search');
+      var btns = document.querySelectorAll('[data-ank-filter]');
+      var cards = document.querySelectorAll('[data-ank-card]');
+      var selectedAnk = 'all';
+
+      function apply() {
+        var q = (input && input.value ? input.value : '').trim();
+        for (var i = 0; i < cards.length; i++) {
+          var card = cards[i];
+          var ank = card.getAttribute('data-ank-card');
+          var list = card.getAttribute('data-panna-list') || '';
+          var ok = (selectedAnk === 'all' || ank === selectedAnk) && (!q || list.indexOf(q) !== -1);
+          card.classList.toggle('is-hidden', !ok);
+        }
+        var chips = document.querySelectorAll('[data-panna-val]');
+        for (var j = 0; j < chips.length; j++) {
+          var val = chips[j].getAttribute('data-panna-val') || '';
+          chips[j].classList.toggle('panna-chip--match', Boolean(q) && val.indexOf(q) !== -1);
+        }
+      }
+
+      if (input) input.addEventListener('input', apply);
+      for (var b = 0; b < btns.length; b++) {
+        btns[b].addEventListener('click', function () {
+          selectedAnk = this.getAttribute('data-ank-filter') || 'all';
+          for (var k = 0; k < btns.length; k++) {
+            btns[k].setAttribute('aria-pressed', btns[k] === this ? 'true' : 'false');
+          }
+          apply();
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

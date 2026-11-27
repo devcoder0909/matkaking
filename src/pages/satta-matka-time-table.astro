@@ -1,0 +1,215 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { CHART_BASE_URLS, PILLAR_URLS, SESSION_URLS, SITE } from '../config';
+import {
+  categoryLabels,
+  formatDuration,
+  getMarketUrl,
+  getSessionPath,
+  getSessionStats,
+  marketsChronological,
+} from '../data/markets';
+import { buildPageSchemaGraph } from '../utils/schema';
+import { clampTitle, generateCanonical, normalizeDescription } from '../utils/seo';
+
+const title = clampTitle('Satta Matka Time Table | 188 Market Open & Close IST');
+const description = normalizeDescription(
+  'Complete Satta Matka time table sorted chronologically in IST for all 188 markets including Kalyan, Main Bazar, Milan Day, Rajdhani & Sridevi with chart links.'
+);
+const canonical = generateCanonical(PILLAR_URLS.timetable);
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'All Markets', href: '/markets/' },
+  { label: 'Satta Matka Time Table' },
+];
+
+const morningStats = getSessionStats('morning');
+const dayStats = getSessionStats('day');
+const nightStats = getSessionStats('night');
+
+const faqs = [
+  {
+    question: 'Which Satta Matka market opens earliest in India (IST)?',
+    answer: `${marketsChronological[0].name} opens first in the daily ${morningStats.label.toLowerCase()} sequence at ${morningStats.earliestOpen} IST.`,
+  },
+  {
+    question: 'What is Kalyan Matka open and close timing in IST?',
+    answer:
+      'Kalyan (afternoon session) opens daily around 03:45 PM IST and closes at 05:45 PM IST, while Kalyan Morning opens at 11:59 AM IST and Kalyan Night opens at 09:25 PM IST.',
+  },
+  {
+    question: 'Why do some night markets show Next Day close times?',
+    answer: `Across ${nightStats.total} night markets, ${nightStats.overnightCount} late-evening draws (such as Main Bazar opening at 09:55 PM IST and closing at 12:05 AM IST) wrap up past midnight into the following calendar morning.`,
+  },
+];
+
+const schemaGraph = buildPageSchemaGraph({
+  title,
+  description,
+  canonical,
+  pageType: 'CollectionPage',
+  breadcrumbs,
+  faqs,
+  itemList: {
+    name: 'Complete Satta Matka Market IST Schedule',
+    items: marketsChronological.slice(0, 50).map((m, idx) => ({
+      name: `${m.name} (${m.openTimeDisplay} – ${m.closeTimeDisplay} IST)`,
+      url: getMarketUrl(m.slug),
+      position: idx + 1,
+    })),
+    maxItems: 50,
+  },
+});
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} schemas={[schemaGraph]}>
+  <Header />
+
+  <main class="container">
+    <Breadcrumb items={breadcrumbs} />
+
+    <section class="portal-header">
+      <h1 class="page-h1">Satta Matka Time Table ({marketsChronological.length} Markets)</h1>
+      <p class="portal-subtitle">
+        Master chronological open and close announcement timetable (IST) spanning Morning ({morningStats.total}), Day ({dayStats.total}), and Night ({nightStats.total}) Matka bazars with direct live result and chart links.
+      </p>
+    </section>
+
+    <div class="stats-strip">
+      <a class="stat-box" href={SESSION_URLS.morning}>
+        <span class="stat-label">Morning Slot ({morningStats.total})</span>
+        <strong class="stat-val">{morningStats.earliestOpen} – {morningStats.latestClose}</strong>
+      </a>
+      <a class="stat-box" href={SESSION_URLS.day}>
+        <span class="stat-label">Day Slot ({dayStats.total})</span>
+        <strong class="stat-val">{dayStats.earliestOpen} – {dayStats.latestClose}</strong>
+      </a>
+      <a class="stat-box" href={SESSION_URLS.night}>
+        <span class="stat-label">Night Slot ({nightStats.total})</span>
+        <strong class="stat-val">{nightStats.earliestOpen} – {nightStats.latestClose}</strong>
+      </a>
+      <div class="stat-box">
+        <span class="stat-label">Time Zone</span>
+        <strong class="stat-val">IST (UTC+05:30)</strong>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <input
+        type="search"
+        id="tt-search"
+        class="search-input"
+        placeholder="Filter timetable by market name or timing (e.g., Kalyan, 03:45 PM)..."
+        aria-label="Filter timetable"
+      />
+      <div class="filter-tabs" role="group" aria-label="Session filter">
+        <button type="button" class="filter-tab" data-tt-cat="all" aria-pressed="true">All ({marketsChronological.length})</button>
+        <button type="button" class="filter-tab" data-tt-cat="morning" aria-pressed="false">Morning ({morningStats.total})</button>
+        <button type="button" class="filter-tab" data-tt-cat="day" aria-pressed="false">Day ({dayStats.total})</button>
+        <button type="button" class="filter-tab" data-tt-cat="night" aria-pressed="false">Night ({nightStats.total})</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table data-table--wide" id="timetable-grid">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Market Name</th>
+            <th>Session</th>
+            <th>Open Time (IST)</th>
+            <th>Close Time (IST)</th>
+            <th>Window</th>
+            <th>Historical Charts</th>
+          </tr>
+        </thead>
+        <tbody>
+          {marketsChronological.map((m, idx) => (
+            <tr
+              data-tt-row={m.category}
+              data-tt-search={`${m.name.toLowerCase()} ${m.openTimeDisplay.toLowerCase()} ${m.closeTimeDisplay.toLowerCase()}`}
+            >
+              <td>{idx + 1}</td>
+              <td>
+                <a href={getMarketUrl(m.slug)} style="font-weight:700;">
+                  {m.name} Result
+                </a>
+              </td>
+              <td>
+                <a href={getSessionPath(m.category)} class="session-badge" data-cat={m.category}>
+                  {categoryLabels[m.category].replace(' Markets', '')}
+                </a>
+              </td>
+              <td>{m.openTimeDisplay}</td>
+              <td>{m.closeTimeDisplay}{m.overnight ? ' (+1d)' : ''}</td>
+              <td>{formatDuration(m.durationMinutes)}</td>
+              <td class="chart-cell-links">
+                {m.hasJodiChart && m.chartSlug ? (
+                  <>
+                    <a href={`${CHART_BASE_URLS.jodi}/${m.chartSlug}/`}>Jodi</a>
+                    <span aria-hidden="true">&middot;</span>
+                    <a href={`${CHART_BASE_URLS.panel}/${m.chartSlug}/`}>Panel</a>
+                  </>
+                ) : (
+                  <span style="color:var(--color-text-secondary);">Live only</span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <section class="prose-section">
+      <h2>How Satta Matka Timings &amp; Sessions Are Organized</h2>
+      <p>
+        Every Satta Matka market operates on a structured two-phase IST clock: the Opening Panna posts at the designated Open Time, followed by the Closing Panna and completed 2-digit Jodi at Close Time. Ordering markets chronologically from early Morning ({morningStats.earliestOpen} IST) through Day ({dayStats.earliestOpen} IST) and late Night ({nightStats.latestClose} IST) makes it simple to locate whichever market is declaring next.
+      </p>
+      {faqs.map((faq) => (
+        <div style="margin-top:0.85rem;">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+      <p style="margin-top:0.85rem;">
+        Looking for live scores right now? Return to <a href="/">Live Satta Matka Result Today</a>, inspect the <a href={PILLAR_URLS.pannaGuide}>220 Matka Panna &amp; Patti Chart</a>, or learn <a href={PILLAR_URLS.howToRead}>How to Read Matka Result Notation</a>.
+      </p>
+    </section>
+  </main>
+
+  <Footer />
+
+  <script is:inline>
+    (function () {
+      var input = document.getElementById('tt-search');
+      var btns = document.querySelectorAll('[data-tt-cat]');
+      var rows = document.querySelectorAll('#timetable-grid tbody tr');
+      var cat = 'all';
+
+      function apply() {
+        var q = (input && input.value ? input.value : '').trim().toLowerCase();
+        for (var i = 0; i < rows.length; i++) {
+          var rCat = rows[i].getAttribute('data-tt-row');
+          var rText = rows[i].getAttribute('data-tt-search') || '';
+          var show = (cat === 'all' || rCat === cat) && (!q || rText.indexOf(q) !== -1);
+          rows[i].classList.toggle('is-hidden', !show);
+        }
+      }
+
+      if (input) input.addEventListener('input', apply);
+      for (var b = 0; b < btns.length; b++) {
+        btns[b].addEventListener('click', function () {
+          cat = this.getAttribute('data-tt-cat') || 'all';
+          for (var k = 0; k < btns.length; k++) {
+            btns[k].setAttribute('aria-pressed', btns[k] === this ? 'true' : 'false');
+          }
+          apply();
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

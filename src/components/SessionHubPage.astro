@@ -1,0 +1,256 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import Breadcrumb from './Breadcrumb.astro';
+import MarketGrid from './MarketGrid.astro';
+import LiveHydrator from './LiveHydrator.astro';
+import { CHART_BASE_URLS, PILLAR_URLS, SITE } from '../config';
+import {
+  formatDuration,
+  getMarketsByCategory,
+  getMarketUrl,
+  getSessionPath,
+  getSessionStats,
+  type MarketCategory,
+} from '../data/markets';
+import { buildPageSchemaGraph } from '../utils/schema';
+import { generateCanonical, getSessionSeoMeta } from '../utils/seo';
+
+interface Props {
+  category: MarketCategory;
+}
+
+const { category } = Astro.props;
+const sessionMarkets = getMarketsByCategory(category);
+const stats = getSessionStats(category);
+const { title, description } = getSessionSeoMeta(category);
+const canonical = generateCanonical(getSessionPath(category));
+
+const sessionMetaCopy: Record<
+  MarketCategory,
+  {
+    h1: string;
+    subtitle: string;
+    guideTitle: string;
+    intro: string;
+    detail: string;
+    faqs: { question: string; answer: string }[];
+  }
+> = {
+  morning: {
+    h1: 'Morning Satta Matka Result Today',
+    subtitle: `Live Morning Matka results, IST timings (${stats.earliestOpen} to ${stats.latestClose}), and Jodi & Panel chart links across ${stats.total} morning markets.`,
+    guideTitle: 'Morning Matka Session Schedule & Coverage',
+    intro: `The Morning Satta Matka session kicks off the daily IST draw cycle starting from ${stats.earliestOpen} IST. Popular early draws including Kalyan Morning, Milan Morning, Sridevi, Madhuri, and Time Bazar Morning declare Open and Close outcomes before afternoon markets begin.`,
+    detail: `Across ${stats.total} Morning markets tracked on SattaMatkaResult.online, ${stats.withCharts} markets preserve dedicated weekly Jodi and Panel history charts, with session intervals ranging from ${formatDuration(stats.shortestDuration)} to ${formatDuration(stats.longestDuration)}.`,
+    faqs: [
+      {
+        question: 'When do Morning Satta Matka results start and finish in IST?',
+        answer: `Morning session markets begin announcing Open results from ${stats.earliestOpen} IST, while final Close declarations for late morning markets complete by ${stats.latestClose} IST.`,
+      },
+      {
+        question: 'Which are the top searched Morning Satta Matka markets?',
+        answer: `Kalyan Morning, Milan Morning, Sridevi, Sridevi Morning, Time Bazar Morning, and Main Bazar Morning rank among the most actively tracked morning draws, each with linked Jodi and Panel charts.`,
+      },
+    ],
+  },
+  day: {
+    h1: 'Day Satta Matka Result Today',
+    subtitle: `Real-time afternoon Matka results featuring Kalyan, Milan Day, Time Bazar, and Rajdhani Day across ${stats.total} scheduled markets.`,
+    guideTitle: 'Afternoon & Day Session Timing Overview',
+    intro: `Day markets represent the busiest afternoon window in Indian Satta Matka schedules, spanning ${stats.total} active markets starting from ${stats.earliestOpen} IST. Flagship hubs such as Kalyan, Time Bazar, Milan Day, Rajdhani Day, and Supreme Day operate in this midday slot.`,
+    detail: `Of the ${stats.total} Day session draws synchronized every 60 seconds here, ${stats.withCharts} carry full Jodi and Panel archive records, helping visitors trace open-close sequences seamlessly through afternoon hours.`,
+    faqs: [
+      {
+        question: 'What time does Kalyan and Day Matka Result declare?',
+        answer: `Kalyan opens around 03:45 PM IST and closes at 05:45 PM IST. Across all ${stats.total} Day markets, schedules run from ${stats.earliestOpen} IST through ${stats.latestClose} IST.`,
+      },
+      {
+        question: 'Why does Kalyan use /kalyan-result/ instead of Kalyan Day?',
+        answer: `Verified upstream charts list the flagship afternoon draw under Kalyan (15:45–17:45 IST), so /kalyan-result/ serves as the canonical result hub with direct Kalyan Jodi and Panel chart links.`,
+      },
+    ],
+  },
+  night: {
+    h1: 'Night Satta Matka Result Today',
+    subtitle: `Fast Night Matka updates including Main Bazar, Kalyan Night, Milan Night, and Rajdhani Night across ${stats.total} evening and late-night markets.`,
+    guideTitle: 'Night & Midnight Crossover Matka Draws',
+    intro: `Night Satta Matka markets close out the daily calendar across ${stats.total} evening and late-night sessions starting around ${stats.earliestOpen} IST. Major draws like Main Bazar, Kalyan Night, Milan Night, Rajdhani Night, Sridevi Night, and Madhur Night report open figures in the evening before completing close outcomes up to ${stats.latestClose} IST.`,
+    detail: `In this night silo, ${stats.overnightCount} markets span past midnight (opening late evening and closing early morning IST next day), while ${stats.withCharts} markets feature full Jodi and Panel historical records.`,
+    faqs: [
+      {
+        question: 'Which Night Matka markets close after midnight?',
+        answer: `${stats.overnightCount} night markets—including flagship draws like Main Bazar (closes 12:05 AM IST) and late-evening bazar pairs—complete their closing declaration past midnight on the next IST date.`,
+      },
+      {
+        question: 'How often do Night Matka results refresh during live draws?',
+        answer: `Our edge synchronization layer verifies live Open Panna and closing Jodi declarations against primary public sources every 60 seconds without serving stale cached pages.`,
+      },
+    ],
+  },
+};
+
+const copy = sessionMetaCopy[category];
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: stats.label },
+];
+
+const otherCategories: MarketCategory[] = (['morning', 'day', 'night'] as MarketCategory[]).filter(
+  (c) => c !== category
+);
+
+const schemaGraph = buildPageSchemaGraph({
+  title,
+  description,
+  canonical,
+  pageType: 'CollectionPage',
+  breadcrumbs,
+  faqs: copy.faqs,
+  itemList: {
+    name: `${stats.label} Directory`,
+    items: sessionMarkets.slice(0, 50).map((m, idx) => ({
+      name: `${m.name} Result (${m.openTimeDisplay} – ${m.closeTimeDisplay})`,
+      url: getMarketUrl(m.slug),
+      position: idx + 1,
+    })),
+    maxItems: 50,
+  },
+});
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} schemas={[schemaGraph]}>
+  <Header />
+
+  <main class="container">
+    <Breadcrumb items={breadcrumbs} />
+
+    <section class="portal-header">
+      <h1 class="page-h1">{copy.h1}</h1>
+      <p class="portal-subtitle">{copy.subtitle}</p>
+    </section>
+
+    <div class="sync-bar" id="sync-bar" role="status" aria-live="polite">
+      <div class="sync-meta">
+        <span>Date: <strong id="result-date-global">Today (IST)</strong></span>
+        <span>Last Sync: <strong id="last-sync">Checking...</strong></span>
+        <span>Source Updated: <strong id="source-modified">Checking...</strong></span>
+        <span class="sync-pill" id="sync-state">Connecting...</span>
+      </div>
+      <button type="button" class="btn-refresh" id="btn-refresh-results">Refresh Results</button>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-box">
+        <span class="stat-label">{stats.label}</span>
+        <strong class="stat-val">{stats.total} Markets</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Window (IST)</span>
+        <strong class="stat-val">{stats.earliestOpen} – {stats.latestClose}</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Chart Archives</span>
+        <strong class="stat-val">{stats.withCharts} / {stats.total} Markets</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Popular Draws</span>
+        <strong class="stat-val">{stats.featuredCount} Featured</strong>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <input
+        type="search"
+        id="session-search"
+        class="search-input"
+        placeholder={`Filter ${stats.total} ${category} markets by name...`}
+        aria-label={`Search ${category} markets`}
+      />
+      <div class="btn-row" style="margin-top:0;">
+        {otherCategories.map((other) => (
+          <a class="btn" href={getSessionPath(other)}>
+            {getSessionStats(other).label} ({getSessionStats(other).total})
+          </a>
+        ))}
+        <a class="btn btn--primary" href={PILLAR_URLS.timetable}>IST Time Table</a>
+      </div>
+    </div>
+
+    <section class="market-category" aria-label={stats.label}>
+      <div class="section-header">
+        <h2 class="section-heading">Chronological {stats.label} ({sessionMarkets.length})</h2>
+        <span class="section-count">Sorted by Open Time IST</span>
+      </div>
+      <MarketGrid marketsList={sessionMarkets} groupByCategory={false} />
+    </section>
+
+    <p
+      id="no-session-matches"
+      class="is-hidden"
+      style="padding:1rem;background:var(--color-bg-subtle);border:1px solid var(--color-border);border-radius:var(--radius-sm);color:var(--color-text-secondary);"
+    >
+      No {category} markets match your filter. Clear search to view all {sessionMarkets.length} markets.
+    </p>
+
+    {stats.featuredSample.length > 0 && (
+      <section class="prose-section" aria-labelledby="featured-charts-heading">
+        <h2 id="featured-charts-heading">Top {stats.label} Result &amp; Chart Links</h2>
+        <div class="link-grid" style="margin-top:0.75rem;">
+          {stats.featuredSample.map((m) => (
+            <a class="link-pill" href={getMarketUrl(m.slug)}>
+              {m.name} Result <span>{m.openTimeDisplay} IST</span>
+            </a>
+          ))}
+          {stats.featuredSample
+            .filter((m) => m.hasJodiChart && m.chartSlug)
+            .slice(0, 6)
+            .map((m) => (
+              <a class="link-pill" href={`${CHART_BASE_URLS.panel}/${m.chartSlug}/`}>
+                {m.name} Panel Chart <span>Archive &rarr;</span>
+              </a>
+            ))}
+        </div>
+      </section>
+    )}
+
+    <section class="prose-section">
+      <h2>{copy.guideTitle}</h2>
+      <p>{copy.intro}</p>
+      <p>{copy.detail}</p>
+      <p>
+        Compare draw times in our <a href={PILLAR_URLS.timetable}>Complete 188-Market IST Time Table</a>, browse all <a href={PILLAR_URLS.jodiHub}>Jodi Charts</a> and <a href={PILLAR_URLS.panelHub}>Panel Charts</a>, or inspect the <a href={PILLAR_URLS.pannaGuide}>220 Matka Panna &amp; Patti List</a>.
+      </p>
+      {copy.faqs.map((faq) => (
+        <div style="margin-top:0.85rem;">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </main>
+
+  <Footer />
+  <LiveHydrator />
+
+  <script is:inline>
+    (function () {
+      var input = document.getElementById('session-search');
+      var cards = document.querySelectorAll('[data-market]');
+      var empty = document.getElementById('no-session-matches');
+      if (!input) return;
+      input.addEventListener('input', function () {
+        var q = input.value.trim().toLowerCase();
+        var visible = 0;
+        for (var i = 0; i < cards.length; i++) {
+          var nm = cards[i].getAttribute('data-search') || '';
+          var ok = !q || nm.indexOf(q) !== -1;
+          cards[i].classList.toggle('is-hidden', !ok);
+          if (ok) visible++;
+        }
+        if (empty) empty.classList.toggle('is-hidden', visible > 0);
+      });
+    })();
+  </script>
+</BaseLayout>

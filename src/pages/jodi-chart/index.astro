@@ -3,9 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
-import { CHART_BASE_URLS, SITE } from '../../config';
+import { CHART_BASE_URLS, PILLAR_URLS, SESSION_URLS, SITE } from '../../config';
 import { getJodiChartMarkets, getMarketUrl } from '../../data/markets';
-import { generateBreadcrumbSchema, generateWebPageSchema } from '../../utils/schema';
+import { buildPageSchemaGraph } from '../../utils/schema';
 
 const chartMarkets = getJodiChartMarkets();
 const title = 'Jodi Chart | Satta Matka Jodi Records for All Markets';
@@ -18,13 +18,25 @@ const breadcrumbs = [
   { label: 'Jodi Charts' },
 ];
 
-const schemas = [
-  generateWebPageSchema({ title, description, canonical }),
-  generateBreadcrumbSchema(breadcrumbs, canonical),
-];
+const schemaGraph = buildPageSchemaGraph({
+  title,
+  description,
+  canonical,
+  pageType: 'CollectionPage',
+  breadcrumbs,
+  itemList: {
+    name: 'All Satta Matka Jodi Charts',
+    items: chartMarkets.slice(0, 50).map((m, idx) => ({
+      name: `${m.name} Jodi Chart`,
+      url: `${CHART_BASE_URLS.jodi}/${m.chartSlug}/`,
+      position: idx + 1,
+    })),
+    maxItems: 50,
+  },
+});
 ---
 
-<BaseLayout title={title} description={description} canonical={canonical} schemas={schemas}>
+<BaseLayout title={title} description={description} canonical={canonical} schemas={[schemaGraph]}>
   <Header />
 
   <main class="container">
@@ -33,7 +45,7 @@ const schemas = [
     <section class="portal-header">
       <h1 class="page-h1">Satta Matka Jodi Charts ({chartMarkets.length} Markets)</h1>
       <p class="portal-subtitle">
-        Historical two-digit Jodi pair records organized across weekly tables for every supported market. Select any market below to open its integrated Jodi chart and IST schedule.
+        Historical two-digit Jodi pair records organized across weekly Monday–Sunday tables for every supported market. Select any market below to open its integrated Jodi chart and IST schedule.
       </p>
     </section>
 
@@ -45,7 +57,10 @@ const schemas = [
         placeholder="Filter 181 Jodi charts by market name..."
         aria-label="Filter Jodi charts"
       />
-      <a class="btn" href="/panel-chart/">Switch to Panel Charts &rarr;</a>
+      <div class="btn-row" style="margin-top:0;">
+        <a class="btn" href="/panel-chart/">Panel Charts (181)</a>
+        <a class="btn btn--primary" href={PILLAR_URLS.pannaGuide}>220 Panna List</a>
+      </div>
     </div>
 
     <div class="link-grid" id="jodi-list">
@@ -55,7 +70,7 @@ const schemas = [
           href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}
           data-chart-search={market.name.toLowerCase()}
         >
-          <span><strong style="color:var(--color-text);">{market.name}</strong></span>
+          <span><strong style="color:var(--color-text);">{market.name} Jodi</strong></span>
           <span>{market.openTimeDisplay} – {market.closeTimeDisplay}</span>
         </a>
       ))}
@@ -67,7 +82,7 @@ const schemas = [
         A Jodi chart compiles the two-digit final outcome (<code>00</code> to <code>99</code>) for each active trading day across Monday through Sunday. The first digit derives from the Opening Panna sum, while the second digit comes from the Closing Panna sum.
       </p>
       <p>
-        Looking for full three-digit Open and Close Panna breakdowns? Visit our <a href="/panel-chart/">Panel Charts Directory</a> or return to <a href={getMarketUrl('kalyan')}>Kalyan Result Today</a>.
+        Looking for full three-digit Open and Close Panna breakdowns? Visit our <a href="/panel-chart/">Panel Charts Directory</a>, explore <a href={PILLAR_URLS.howToRead}>How to Read Matka Result Math</a>, or check <a href={getMarketUrl('kalyan')}>Kalyan Result Today</a> and session hubs (<a href={SESSION_URLS.morning}>Morning</a>, <a href={SESSION_URLS.day}>Day</a>, <a href={SESSION_URLS.night}>Night</a>).
       </p>
     </section>
   </main>

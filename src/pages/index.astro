@@ -4,32 +4,71 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import MarketGrid from '../components/MarketGrid.astro';
 import ResultCard from '../components/ResultCard.astro';
-import SEOContent from '../components/SEOContent.astro';
 import LiveHydrator from '../components/LiveHydrator.astro';
-import { SITE, CHART_BASE_URLS } from '../config';
-import { getFeaturedMarkets, markets } from '../data/markets';
-import { generateOrganizationSchema, generateWebSiteSchema } from '../utils/schema';
+import { CHART_BASE_URLS, PILLAR_URLS, SESSION_URLS, SITE } from '../config';
+import {
+  getFeaturedMarkets,
+  getMarketUrl,
+  getSessionStats,
+  markets,
+} from '../data/markets';
+import { buildPageSchemaGraph } from '../utils/schema';
 
 const title = 'Satta Matka Result Today | Live Matka Results & Charts';
 const description = SITE.description;
 const canonical = `${SITE.url}/`;
 const featured = getFeaturedMarkets();
+const morningStats = getSessionStats('morning');
+const dayStats = getSessionStats('day');
+const nightStats = getSessionStats('night');
 
-const schemas = [generateWebSiteSchema(), generateOrganizationSchema()];
+const homeFaqs = [
+  {
+    question: 'How fast do Satta Matka results update on SattaMatkaResult.online?',
+    answer:
+      'Every page is rendered fresh at the Cloudflare edge with zero stale HTML caching and automatically polls verified public Matka sources every 60 seconds across all 188 markets.',
+  },
+  {
+    question: 'What markets are included in Kalyan, Main Bazar, Milan & Rajdhani updates?',
+    answer: `You can track live results, exact IST open and close timings, and weekly Jodi & Panel chart archives for Kalyan, Kalyan Morning, Kalyan Night, Main Bazar, Milan Morning/Day/Night, Rajdhani Day/Night, Sridevi, Time Bazar, Madhur, Supreme, and ${markets.length - 14} more markets.`,
+  },
+  {
+    question: 'How are Open Panna, Jodi, and Close Panna numbers calculated?',
+    answer:
+      'Each draw announces a 3-digit Open Panna whose sum mod 10 sets the Open Ank (first digit of the Jodi). Later at close time, the Closing Panna sum mod 10 sets the Close Ank (second digit), completing formats like 459-80-460.',
+  },
+];
+
+const schemaGraph = buildPageSchemaGraph({
+  title,
+  description,
+  canonical,
+  pageType: 'CollectionPage',
+  includeSiteEntities: true,
+  faqs: homeFaqs,
+  itemList: {
+    name: 'Featured Satta Matka Markets Live Results',
+    items: featured.map((m, idx) => ({
+      name: `${m.name} Result (${m.openTimeDisplay} – ${m.closeTimeDisplay})`,
+      url: getMarketUrl(m.slug),
+      position: idx + 1,
+    })),
+  },
+});
 ---
 
-<BaseLayout title={title} description={description} canonical={canonical} schemas={schemas}>
+<BaseLayout title={title} description={description} canonical={canonical} schemas={[schemaGraph]}>
   <Header />
 
   <main class="container">
     <section class="portal-header">
-      <h1 class="page-h1">Satta Matka Result Today</h1>
+      <h1 class="page-h1">Satta Matka Result Today — Live Open Close &amp; Charts</h1>
       <p class="portal-subtitle">
-        Verified live Matka market results, IST open and close schedules, and historical Jodi &amp; Panel charts across {markets.length} markets.
+        Ultra-fast, edge-verified Satta Matka live results, IST draw schedules, Jodi charts, and Panel charts across {markets.length} markets—updated every 60 seconds with zero stale caching.
       </p>
     </section>
 
-    <div class="sync-bar" role="status" aria-live="polite">
+    <div class="sync-bar" id="sync-bar" role="status" aria-live="polite">
       <div class="sync-meta">
         <span>Date: <strong id="result-date-global">Today (IST)</strong></span>
         <span>Last Sync: <strong id="last-sync">Checking...</strong></span>
@@ -39,27 +78,40 @@ const schemas = [generateWebSiteSchema(), generateOrganizationSchema()];
       <button type="button" class="btn-refresh" id="btn-refresh-results">Refresh Results</button>
     </div>
 
+    <nav class="quick-silos" aria-label="Primary topic hubs">
+      <a class="silo-chip" href={SESSION_URLS.morning}>Morning Markets ({morningStats.total})</a>
+      <a class="silo-chip" href={SESSION_URLS.day}>Day Markets ({dayStats.total})</a>
+      <a class="silo-chip" href={SESSION_URLS.night}>Night Markets ({nightStats.total})</a>
+      <a class="silo-chip" href={PILLAR_URLS.timetable}>IST Time Table</a>
+      <a class="silo-chip" href={PILLAR_URLS.jodiHub}>Jodi Charts (181)</a>
+      <a class="silo-chip" href={PILLAR_URLS.panelHub}>Panel Charts (181)</a>
+      <a class="silo-chip" href={PILLAR_URLS.pannaGuide}>220 Panna Patti Chart</a>
+      <a class="silo-chip" href={PILLAR_URLS.howToRead}>How Result Math Works</a>
+    </nav>
+
     <div class="controls-bar">
       <input
         type="search"
         id="market-search"
         class="search-input"
-        placeholder="Filter 188 markets (e.g., Kalyan, Main Bazar, Milan)..."
+        placeholder="Search 188 Matka markets (e.g., Kalyan, Main Bazar, Milan Day, Rajdhani)..."
         aria-label="Filter markets by name"
       />
       <div class="filter-tabs" role="group" aria-label="Filter markets by session">
         <button type="button" class="filter-tab" data-filter="all" aria-pressed="true">All ({markets.length})</button>
         <button type="button" class="filter-tab" data-filter="featured" aria-pressed="false">Featured ({featured.length})</button>
-        <button type="button" class="filter-tab" data-filter="morning" aria-pressed="false">Morning</button>
-        <button type="button" class="filter-tab" data-filter="day" aria-pressed="false">Day</button>
-        <button type="button" class="filter-tab" data-filter="night" aria-pressed="false">Night</button>
+        <button type="button" class="filter-tab" data-filter="morning" aria-pressed="false">Morning ({morningStats.total})</button>
+        <button type="button" class="filter-tab" data-filter="day" aria-pressed="false">Day ({dayStats.total})</button>
+        <button type="button" class="filter-tab" data-filter="night" aria-pressed="false">Night ({nightStats.total})</button>
       </div>
     </div>
 
     <section class="market-category" id="featured-section">
       <div class="section-header">
-        <h2 class="section-heading">Featured Markets</h2>
-        <span class="section-count">{featured.length} popular markets</span>
+        <h2 class="section-heading">Featured Live Satta Matka Markets</h2>
+        <a href={PILLAR_URLS.timetable} class="section-count" style="color:var(--color-primary);font-weight:600;">
+          Full {markets.length}-Market Time Table &rarr;
+        </a>
       </div>
       <div class="market-grid">
         {featured.map((market) => (
@@ -72,40 +124,55 @@ const schemas = [generateWebSiteSchema(), generateOrganizationSchema()];
       <MarketGrid groupByCategory={true} />
     </div>
 
-    <p id="no-filter-matches" class="is-hidden" style="padding:1rem;background:var(--color-bg-subtle);border:1px solid var(--color-border);border-radius:var(--radius-sm);color:var(--color-text-secondary);">
+    <p
+      id="no-filter-matches"
+      class="is-hidden"
+      style="padding:1rem;background:var(--color-bg-subtle);border:1px solid var(--color-border);border-radius:var(--radius-sm);color:var(--color-text-secondary);"
+    >
       No markets match your current search filter. Clear the search box or select "All" to view all {markets.length} markets.
     </p>
 
     <section class="prose-section" aria-labelledby="charts-hub-heading">
-      <h2 id="charts-hub-heading">Jodi &amp; Panel Historical Charts</h2>
+      <h2 id="charts-hub-heading">Jodi Charts, Panel Charts &amp; Market Hubs</h2>
       <p>
-        Explore historical record archives for verified markets. Jodi charts track two-digit pairs across calendar weeks, while Panel charts preserve full three-digit Open and Close Panna records.
+        Access organized weekly Jodi charts (2-digit pairs <code>00–99</code>), Panel/Patti charts (3-digit Open and Close Panna records), session-wise market directories, and our complete 220-Panna formula guide:
       </p>
       <div class="link-grid" style="margin-top:0.85rem;">
-        <a class="link-pill" href="/jodi-chart/">All Jodi Charts <span>181 markets</span></a>
-        <a class="link-pill" href="/panel-chart/">All Panel Charts <span>181 markets</span></a>
-        <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/kalyan/`}>Kalyan Jodi Chart <span>View archive</span></a>
-        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart <span>View archive</span></a>
-        <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/main-bazar/`}>Main Bazar Jodi Chart <span>View archive</span></a>
-        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/main-bazar/`}>Main Bazar Panel Chart <span>View archive</span></a>
+        <a class="link-pill" href={PILLAR_URLS.jodiHub}>All Jodi Charts <span>181 markets</span></a>
+        <a class="link-pill" href={PILLAR_URLS.panelHub}>All Panel Charts <span>181 markets</span></a>
+        <a class="link-pill" href={getMarketUrl('kalyan')}>Kalyan Result Today <span>03:45 PM IST</span></a>
+        <a class="link-pill" href={getMarketUrl('main-bazar')}>Main Bazar Result Today <span>09:55 PM IST</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart <span>Patti table &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/kalyan/`}>Kalyan Jodi Chart <span>Weekly record &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/milan-day/`}>Milan Day Panel Chart <span>Archive &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Night Panel Chart <span>Archive &rarr;</span></a>
+        <a class="link-pill" href={PILLAR_URLS.pannaGuide}>220 Matka Panna &amp; Patti List <span>Single/Double/Triple</span></a>
       </div>
     </section>
 
-    <SEOContent title="How Satta Matka Results, Panna, Jodi & Schedules Work" open={false}>
-      <h2>Understanding Result Notation</h2>
+    <section class="prose-section" aria-labelledby="guide-heading">
+      <h2 id="guide-heading">How Satta Matka Results, Open Close Timings &amp; Panna Work</h2>
       <p>
-        Standard Satta Matka market declarations follow the <strong>Open Panna – Jodi – Close Panna</strong> notation (for example, <code>459-80-460</code>). Each draw happens in two stages according to its official IST schedule:
+        Standard Satta Matka declarations follow the <strong>Open Panna – Jodi – Close Panna</strong> structure (such as <code>459-80-460</code>). Every verified market operates along two timed IST announcements:
       </p>
       <ul>
-        <li><strong>Open Result:</strong> Declared at the market's opening time. It consists of a 3-digit Panna and its single-digit Ank sum (displayed temporarily as <code>479-0*-***</code> while the close draw is still pending).</li>
-        <li><strong>Close Result &amp; Final Jodi:</strong> Declared at the closing time. The closing 3-digit Panna completes the second digit of the 2-digit Jodi pair.</li>
-        <li><strong>Waiting / Pending State:</strong> Before the open announcement, markets display <code>***-**-***</code> and are marked as Waiting rather than displaying outdated numbers as live.</li>
+        <li><strong>Open Result:</strong> Declared at the market's scheduled Open time (e.g., <code>03:45 PM IST</code> for Kalyan), showing a 3-digit Panna and single-digit Ank (displayed live as <code>479-0*-***</code> until close).</li>
+        <li><strong>Close Result &amp; Final Jodi:</strong> Finalized at Close time (e.g., <code>05:45 PM IST</code> for Kalyan), completing the two-digit Jodi pair.</li>
+        <li><strong>Honest Waiting States:</strong> Unannounced markets remain cleanly labeled <code>***-**-***</code> (`Waiting`) rather than presenting outdated numbers as today's live draw.</li>
       </ul>
-      <h3>Synchronization &amp; Data Integrity</h3>
+
+      <h3>Quick Session Breakdown (IST)</h3>
       <p>
-        Results are synchronized via an edge cache against verified public source records, displaying both the last successful check time and upstream modification timestamp. Historical archives are available per market inside our <a href="/jodi-chart/">Jodi Chart</a> and <a href="/panel-chart/">Panel Chart</a> directories.
+        Browse dedicated session silos to scan draws fastest by time of day: <a href={SESSION_URLS.morning}>{morningStats.label} ({morningStats.earliestOpen} – {morningStats.latestClose})</a>, <a href={SESSION_URLS.day}>{dayStats.label} ({dayStats.earliestOpen} – {dayStats.latestClose})</a>, and <a href={SESSION_URLS.night}>{nightStats.label} ({nightStats.earliestOpen} – {nightStats.latestClose})</a>. Read full modulo-10 Ank math in <a href={PILLAR_URLS.howToRead}>How to Read Matka Result</a>.
       </p>
-    </SEOContent>
+
+      {homeFaqs.map((faq) => (
+        <div style="margin-top:0.85rem;">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
   </main>
 
   <Footer />

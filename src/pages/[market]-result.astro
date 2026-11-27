@@ -4,14 +4,14 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import LiveHydrator from '../components/LiveHydrator.astro';
-import { CHART_BASE_URLS } from '../config';
+import { CHART_BASE_URLS, PILLAR_URLS } from '../config';
 import {
   markets,
   categoryLabels,
   formatDuration,
-  getAdjacentMarkets,
   getMarketUrl,
   getRelatedMarkets,
+  getSessionPath,
   getTimeRange,
   type Market,
 } from '../data/markets';
@@ -20,11 +20,8 @@ import {
   getMarketDescription,
   getMarketTitle,
 } from '../utils/seo';
-import {
-  generateBreadcrumbSchema,
-  generateFAQSchema,
-  generateWebPageSchema,
-} from '../utils/schema';
+import { buildPageSchemaGraph } from '../utils/schema';
+import { buildMarketUniqueAnalysis } from '../utils/market-content';
 
 export function getStaticPaths() {
   return markets.map((market) => ({
@@ -43,46 +40,27 @@ const description = getMarketDescription(market);
 const canonical = generateCanonical(getMarketUrl(market.slug));
 const timeRange = getTimeRange(market);
 const durationText = formatDuration(market.durationMinutes);
-const related = getRelatedMarkets(market, 6);
-const { prev, next } = getAdjacentMarkets(market.slug);
+const sessionUrl = getSessionPath(market.category);
+const related = getRelatedMarkets(market, 8);
+const analysis = buildMarketUniqueAnalysis(market);
 
 const breadcrumbs = [
   { label: 'Home', href: '/' },
-  { label: 'Markets', href: '/markets/' },
+  { label: categoryLabels[market.category], href: sessionUrl },
   { label: `${market.name} Result` },
 ];
 
-// Build genuinely market-specific FAQ facts
-const faqs = [
-  {
-    question: `What time is ${market.name} result declared in IST?`,
-    answer: `${market.name} operates in the ${categoryLabels[market.category].toLowerCase()} slot. Its open draw is scheduled at ${market.openTimeDisplay} IST and its close draw is scheduled at ${market.closeTimeDisplay} IST (${durationText} total window)${market.overnight ? ', closing past midnight into the next calendar day' : ''}.`,
-  },
-  {
-    question: `Where can I check previous ${market.name} results and records?`,
-    answer:
-      market.hasJodiChart && market.hasPanelChart
-        ? `Historical daily and weekly records for ${market.name} are accessible via its dedicated ${market.name} Jodi Chart (2-digit pairs) and Panel Chart (3-digit open/close panna tables) linked directly from this page.`
-        : `Today's live verified outcome for ${market.name} is updated automatically on this page as soon as the public source announces the ${market.openTimeDisplay} open and ${market.closeTimeDisplay} close results.`,
-  },
-];
-
-const schemas = [
-  generateWebPageSchema({ title, description, canonical }),
-  generateBreadcrumbSchema(breadcrumbs, canonical),
-  generateFAQSchema(faqs),
-];
-
-// Session-specific guidance without generic boilerplate
-const sessionNote =
-  market.category === 'morning'
-    ? `${market.name} belongs to the morning schedule, opening at ${market.openTimeDisplay} IST before midday markets begin.`
-    : market.category === 'day'
-    ? `${market.name} runs during the afternoon window starting at ${market.openTimeDisplay} IST with close declaration at ${market.closeTimeDisplay} IST.`
-    : `${market.name} is part of the evening and late-night rotation, opening at ${market.openTimeDisplay} IST and wrapping up at ${market.closeTimeDisplay} IST.`;
+const schemaGraph = buildPageSchemaGraph({
+  title,
+  description,
+  canonical,
+  pageType: 'WebPage',
+  breadcrumbs,
+  faqs: analysis.faqs,
+});
 ---
 
-<BaseLayout title={title} description={description} canonical={canonical} schemas={schemas}>
+<BaseLayout title={title} description={description} canonical={canonical} schemas={[schemaGraph]}>
   <Header />
 
   <main class="container">
@@ -91,20 +69,20 @@ const sessionNote =
     <section class="detail-hero" data-detail-market={market.slug}>
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
         <h1 class="page-h1">{market.name} Result Today</h1>
-        <span class="status-indicator" data-status="waiting">
+        <span class="status-indicator" data-sm={market.slug} data-status="waiting">
           <span class="status-dot" aria-hidden="true"></span>
           <span class="status-text">Syncing</span>
         </span>
       </div>
       <p class="portal-subtitle" style="margin-top:0.4rem;">
-        {categoryLabels[market.category]} &middot; Scheduled {timeRange} IST ({durationText}{market.overnight ? ', overnight close' : ''})
+        <a href={sessionUrl} style="font-weight:600;">{categoryLabels[market.category]}</a> &middot; Slot #{analysis.rankCategory} of {analysis.categoryTotal} (#{analysis.rankAll}/{markets.length} daily) &middot; {timeRange} IST ({durationText}{market.overnight ? ', next-day close' : ''})
       </p>
 
       <div class="detail-result-box">
         <div style="font-size:0.82rem;font-weight:600;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.05em;">
-          Latest Verified Result &middot; <span id="detail-date">Today (IST)</span>
+          Latest Verified {market.name} Result &middot; <span id="detail-date">Today (IST)</span>
         </div>
-        <div class="detail-result-number" aria-live="polite">
+        <div class="detail-result-number" data-rv={market.slug} aria-live="polite">
           <span class="res-open">***</span><span>-</span><span class="res-jodi">**</span><span>-</span><span class="res-close">***</span>
         </div>
         <div style="font-size:0.85rem;color:var(--color-text-secondary);">
@@ -129,12 +107,13 @@ const sessionNote =
             {market.name} Panel Chart
           </a>
         )}
+        <a class="btn" href={sessionUrl}>{categoryLabels[market.category]} Hub</a>
       </div>
     </section>
 
     <div class="info-grid">
       <section class="info-card">
-        <h2>{market.name} Market Schedule</h2>
+        <h2>{analysis.scheduleHeading}</h2>
         <table class="data-table">
           <tbody>
             <tr>
@@ -142,73 +121,91 @@ const sessionNote =
               <td>{market.name}</td>
             </tr>
             <tr>
-              <th>Session Category</th>
-              <td>{categoryLabels[market.category]}</td>
+              <th>Session Silo</th>
+              <td><a href={sessionUrl}>{categoryLabels[market.category]}</a> (#{analysis.rankCategory} of {analysis.categoryTotal})</td>
+            </tr>
+            <tr>
+              <th>Daily IST Rank</th>
+              <td>#{analysis.rankAll} of {markets.length} chronological draws</td>
             </tr>
             <tr>
               <th>Open Result Time</th>
-              <td>{market.openTimeDisplay} IST</td>
+              <td>{market.openTimeDisplay} IST ({market.openTime} hrs)</td>
             </tr>
             <tr>
               <th>Close Result Time</th>
-              <td>{market.closeTimeDisplay} IST{market.overnight ? ' (Next Day)' : ''}</td>
+              <td>{market.closeTimeDisplay} IST{market.overnight ? ' (Next Day)' : ''} ({market.closeTime} hrs)</td>
             </tr>
             <tr>
               <th>Draw Duration</th>
               <td>{durationText} ({market.durationMinutes} minutes)</td>
             </tr>
             <tr>
-              <th>Result Format</th>
-              <td>Open Panna (3) – Jodi (2) – Close Panna (3)</td>
+              <th>Reference Ank &amp; Cut</th>
+              <td>Sample Ank {analysis.referenceAnk} (Cut {analysis.referenceCutAnk}) &middot; {analysis.referenceSinglePannas.slice(0, 4).join(', ')}</td>
             </tr>
           </tbody>
         </table>
       </section>
 
       <section class="info-card">
-        <h2>Historical Records &amp; Charts</h2>
+        <h2>Adjacent Schedule Offsets &amp; Charts</h2>
+        <div class="table-wrap" style="margin-bottom:0.85rem;">
+          <table class="data-table" style="font-size:0.84rem;">
+            <thead>
+              <tr>
+                <th>Position</th>
+                <th>Peer Market</th>
+                <th>Offset</th>
+                <th>Window</th>
+              </tr>
+            </thead>
+            <tbody>
+              {analysis.neighborDeltas.map((nd) => (
+                <tr>
+                  <td>{nd.relation}</td>
+                  <td><a href={getMarketUrl(nd.market.slug)}>{nd.market.name}</a></td>
+                  <td>{nd.gapMinutes}m</td>
+                  <td>{nd.durationDiff}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
         {market.hasJodiChart && market.hasPanelChart && market.chartSlug ? (
-          <>
-            <p style="font-size:0.92rem;color:var(--color-text-secondary);margin-bottom:0.85rem;">
-              Previous daily results for {market.name} are archived in weekly tabular formats. Choose either chart format below to inspect past open, jodi, and close outcomes:
-            </p>
-            <div style="display:flex;flex-direction:column;gap:0.6rem;">
-              <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}>
-                {market.name} Jodi Chart <span>Weekly 2-digit history &rarr;</span>
-              </a>
-              <a class="link-pill" href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}>
-                {market.name} Panel Chart <span>3-digit Panna &amp; Jodi &rarr;</span>
-              </a>
-            </div>
-          </>
+          <div style="display:flex;flex-direction:column;gap:0.5rem;">
+            <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}>
+              {market.name} Jodi Chart <span>00–99 archive &rarr;</span>
+            </a>
+            <a class="link-pill" href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}>
+              {market.name} Panel Chart <span>Patti history &rarr;</span>
+            </a>
+          </div>
         ) : (
-          <p style="font-size:0.92rem;color:var(--color-text-secondary);">
-            Dedicated Jodi and Panel archive charts are not currently published by the upstream source for {market.name}. Today's open and close declaration is tracked live above during the {timeRange} IST window.
+          <p style="font-size:0.88rem;color:var(--color-text-secondary);">
+            {analysis.chartAnalysis}
           </p>
         )}
-
-        <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--color-border);">
-          <div style="font-size:0.82rem;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:0.5rem;">
-            Chronological Schedule Neighbors
-          </div>
-          <div style="display:flex;flex-direction:column;gap:0.45rem;">
-            <a class="link-pill" href={getMarketUrl(prev.slug)}>
-              Prev: {prev.name} <span>{prev.openTimeDisplay} IST</span>
-            </a>
-            <a class="link-pill" href={getMarketUrl(next.slug)}>
-              Next: {next.name} <span>{next.openTimeDisplay} IST</span>
-            </a>
-          </div>
-        </div>
       </section>
     </div>
 
     <section class="prose-section">
-      <h2>About {market.name} Draw Cycle</h2>
+      <h2>{analysis.overviewHeading}</h2>
+      <p>{analysis.sessionNote}</p>
+      <p>{analysis.timingAnalysis}</p>
+
+      <h3>{market.name} Series &amp; Chart Coverage</h3>
+      <p>{analysis.familyAnalysis}</p>
+      <p>{analysis.chartAnalysis}</p>
+
+      <h3>{analysis.notationHeading}</h3>
+      <p>{analysis.notationWalkthrough}</p>
       <p>
-        {sessionNote} During active draw hours, the opening 3-digit Panna and single open digit are published first around {market.openTimeDisplay} IST. Until the closing declaration at {market.closeTimeDisplay} IST, the result displays in partial open-declared format (e.g., <code>XXX-X*-***</code>) and switches to the complete three-part figure once finalized.
+        Sample Single Pannas for Ank {analysis.referenceAnk} include <code>{analysis.referenceSinglePannas.join(', ')}</code>; inspect all 220 combinations inside our <a href={PILLAR_URLS.pannaGuide}>Matka Panna &amp; Patti Reference</a> or read <a href={PILLAR_URLS.howToRead}>How Result Calculation Works</a>.
       </p>
-      {faqs.map((faq) => (
+
+      {analysis.faqs.map((faq) => (
         <div style="margin-top:0.85rem;">
           <h3>{faq.question}</h3>
           <p>{faq.answer}</p>
@@ -216,15 +213,31 @@ const sessionNote =
       ))}
     </section>
 
+    {analysis.familyMarkets.length > 0 && (
+      <section style="margin-bottom:var(--space-lg);">
+        <div class="section-header">
+          <h2 class="section-heading">Same-Series &amp; Family Markets</h2>
+          <a href={PILLAR_URLS.timetable} style="font-size:0.85rem;font-weight:600;">Full IST Time Table &rarr;</a>
+        </div>
+        <div class="link-grid">
+          {analysis.familyMarkets.map((fam) => (
+            <a class="link-pill" href={getMarketUrl(fam.slug)}>
+              {fam.name} Live Result <span>{fam.openTimeDisplay} – {fam.closeTimeDisplay}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
     <section style="margin-bottom:var(--space-xl);">
       <div class="section-header">
-        <h2 class="section-heading">Related {categoryLabels[market.category]}</h2>
-        <a href="/markets/" style="font-size:0.85rem;font-weight:600;">View all {markets.length} &rarr;</a>
+        <h2 class="section-heading">Concurrent &amp; Related {categoryLabels[market.category]}</h2>
+        <a href={sessionUrl} style="font-size:0.85rem;font-weight:600;">All {categoryLabels[market.category]} &rarr;</a>
       </div>
       <div class="link-grid">
         {related.map((rel) => (
           <a class="link-pill" href={getMarketUrl(rel.slug)}>
-            {rel.name} <span>{rel.openTimeDisplay} – {rel.closeTimeDisplay}</span>
+            {rel.name} Today <span>{rel.openTimeDisplay} – {rel.closeTimeDisplay}</span>
           </a>
         ))}
       </div>

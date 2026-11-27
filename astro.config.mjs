@@ -41,12 +41,32 @@ export default defineConfig({
       changefreq: 'daily',
       priority: 0.7,
       serialize(item) {
-        if (item.url === 'https://sattamatkaresult.online/') {
+        const u = item.url;
+        if (u === 'https://sattamatkaresult.online/') {
           item.changefreq = 'always';
           item.priority = 1.0;
-        } else if (item.url.endsWith('-result/')) {
+        } else if (
+          u.endsWith('/markets/') ||
+          u.endsWith('/morning-markets/') ||
+          u.endsWith('/day-markets/') ||
+          u.endsWith('/night-markets/') ||
+          u.endsWith('/satta-matka-time-table/') ||
+          u.endsWith('/jodi-chart/') ||
+          u.endsWith('/panel-chart/') ||
+          u.endsWith('/matka-panna-patti-chart/') ||
+          u.endsWith('/how-to-read-matka-result/')
+        ) {
           item.changefreq = 'daily';
-          item.priority = 0.8;
+          item.priority = 0.9;
+        } else if (u.endsWith('-result/')) {
+          item.changefreq = 'daily';
+          item.priority = 0.85;
+        } else if (u.includes('/jodi-chart/') || u.includes('/panel-chart/')) {
+          item.changefreq = 'daily';
+          item.priority = 0.75;
+        } else {
+          item.changefreq = 'monthly';
+          item.priority = 0.4;
         }
         return item;
       },

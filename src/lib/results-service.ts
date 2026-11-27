@@ -36,6 +36,13 @@ const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Max-Age': '86400',
 };
 
+const NO_CACHE_HEADERS: Record<string, string> = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+  'CDN-Cache-Control': 'no-store',
+  Pragma: 'no-cache',
+  Expires: '0',
+};
+
 const DEFAULT_SOURCES = [
   'https://dpbossss.com/',
   'https://dpbossss.net/',
@@ -58,6 +65,7 @@ function jsonResponse(
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       ...CORS_HEADERS,
+      ...NO_CACHE_HEADERS,
       ...extraHeaders,
     },
   });
@@ -82,7 +90,7 @@ async function fetchUpstreamHtml(
   const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
 
   try {
-    // Bypass Worker intermediate fetch cache (cf.cacheTtl=0) so 60s refreshes read genuine source freshness
+    // Bypass Worker intermediate fetch cache (cf.cacheTtl=0) so refreshes read live source freshness
     const fetchOpts: Record<string, unknown> = {
       method: 'GET',
       headers,
@@ -131,8 +139,16 @@ async function fetchSourceWithRetry(
     if (msg.includes('429') || msg.includes('403')) {
       throw err;
     }
-    await new Promise((r) => setTimeout(r, 300));
+    await new Promise((r) => setTimeout(r, 250));
     return await fetchUpstreamHtml(url, conditional);
+  }
+}
+
+function getCacheApi(): Cache | undefined {
+  try {
+    return (caches as unknown as { default?: Cache }).default;
+  } catch {
+    return undefined;
   }
 }
 
@@ -262,6 +278,99 @@ async function refreshFromSources(
   };
 }
 
+function resolveSources(env: LiveResultsEnv): string[] {
+  return [
+    env.SOURCE_URL || DEFAULT_SOURCES[0],
+    env.SECONDARY_SOURCE_URL || DEFAULT_SOURCES[1],
+    env.TERTIARY_SOURCE_URL || DEFAULT_SOURCES[2],
+  ].filter(Boolean);
+}
+
+/**
+ * Shared edge retrieval used both by /api/results.json and HTMLRewriter SSR hydration.
+ * Maintains a short internal PoP upstream sync lock (45-60s) while keeping HTTP responses uncached.
+ */
+export async function getLiveResultsPayload(
+  origin: string,
+  env: LiveResultsEnv,
+  waitUntil?: (p: Promise<unknown>) => void,
+  options?: { maxWaitMs?: number }
+): Promise<{ payload: ApiPayload | null; cacheHit: boolean }> {
+  const cacheTtl = Math.max(30, parseInt(env.CACHE_TTL || '45', 10) || 45);
+  const cache = getCacheApi();
+  const internalKey = new Request(`${origin}/__internal/live-results-v2.json`, { method: 'GET' });
+  const fallbackKey = new Request(`${origin}/__internal/live-results-fallback-v2.json`, {
+    method: 'GET',
+  });
+
+  if (cache) {
+    try {
+      const cached = await cache.match(internalKey);
+      if (cached) {
+        const data = (await cached.json()) as ApiPayload;
+        return { payload: data, cacheHit: true };
+      }
+    } catch {
+      // Proceed to refresh
+    }
+  }
+
+  const fallbackData = await readFallbackCache(cache, fallbackKey);
+
+  if (!inflightRefresh) {
+    const sources = resolveSources(env);
+    inflightRefresh = refreshFromSources(sources, fallbackData, cache, fallbackKey, waitUntil)
+      .then((payload) => {
+        if (cache && payload.source !== 'unavailable') {
+          const edgeTtl = payload.stale ? 15 : cacheTtl;
+          const cacheWrite = cache.put(
+            internalKey,
+            new Response(JSON.stringify(payload), {
+              headers: {
+                'Content-Type': 'application/json; charset=utf-8',
+                'Cache-Control': `public, max-age=${edgeTtl}`,
+              },
+            })
+          );
+          if (waitUntil) waitUntil(cacheWrite);
+        }
+        return payload;
+      })
+      .finally(() => {
+        inflightRefresh = null;
+      });
+  }
+
+  if (options?.maxWaitMs && options.maxWaitMs > 0) {
+    if (waitUntil) waitUntil(inflightRefresh);
+    const raceWinner = await Promise.race<ApiPayload | 'timeout'>([
+      inflightRefresh,
+      new Promise<'timeout'>((resolve) => setTimeout(() => resolve('timeout'), options.maxWaitMs)),
+    ]);
+
+    if (raceWinner === 'timeout') {
+      // Never delay HTML TTFB beyond maxWaitMs; return last-verified fallback marked stale if available
+      if (fallbackData) {
+        return {
+          payload: {
+            ...fallbackData.payload,
+            checkedAt: new Date().toISOString(),
+            source: 'cached-fallback',
+            stale: true,
+          },
+          cacheHit: false,
+        };
+      }
+      return { payload: null, cacheHit: false };
+    }
+
+    return { payload: raceWinner, cacheHit: false };
+  }
+
+  const payload = await inflightRefresh;
+  return { payload, cacheHit: false };
+}
+
 export async function handleResultsRequest(
   request: Request,
   env: LiveResultsEnv,
@@ -276,84 +385,42 @@ export async function handleResultsRequest(
   }
 
   const url = new URL(request.url);
-  const cacheTtl = Math.max(30, parseInt(env.CACHE_TTL || '60', 10) || 60);
+  const { payload, cacheHit } = await getLiveResultsPayload(url.origin, env, waitUntil);
 
-  let cache: Cache | undefined;
-  try {
-    cache = (caches as unknown as { default?: Cache }).default;
-  } catch {
-    cache = undefined;
-  }
+  const safePayload: ApiPayload = payload ?? {
+    results: getWaitingResults(),
+    lastSync: '',
+    checkedAt: new Date().toISOString(),
+    sourceLastModified: '',
+    source: 'unavailable',
+    stale: true,
+    count: 0,
+    matchedCount: 0,
+  };
 
-  const canonicalCacheUrl = `${url.origin}/api/results.json`;
-  const cacheKey = new Request(canonicalCacheUrl, { method: 'GET' });
-  const fallbackKey = new Request(`${canonicalCacheUrl}?__fallback=1`, { method: 'GET' });
+  const weakEtag = `W/"${safePayload.lastSync || 'none'}-${safePayload.matchedCount}-${safePayload.stale ? 's' : 'f'}"`;
 
-  // 1. Check short-lived 60s edge cache
-  if (cache) {
-    const cached = await cache.match(cacheKey);
-    if (cached) {
-      const etag = cached.headers.get('ETag');
-      if (etag && request.headers.get('If-None-Match') === etag) {
-        return new Response(null, {
-          status: 304,
-          headers: { ...CORS_HEADERS, ETag: etag, 'X-Cache': 'HIT' },
-        });
-      }
-      if (request.method === 'HEAD') {
-        return new Response(null, { status: 200, headers: cached.headers });
-      }
-      const hit = new Response(cached.body, cached);
-      hit.headers.set('X-Cache', 'HIT');
-      return hit;
-    }
-  }
-
-  const sources = [
-    env.SOURCE_URL || DEFAULT_SOURCES[0],
-    env.SECONDARY_SOURCE_URL || DEFAULT_SOURCES[1],
-    env.TERTIARY_SOURCE_URL || DEFAULT_SOURCES[2],
-  ].filter(Boolean);
-
-  const fallbackData = await readFallbackCache(cache, fallbackKey);
-
-  // 2. Request deduplication across concurrent cache misses inside this isolate
-  if (!inflightRefresh) {
-    inflightRefresh = refreshFromSources(sources, fallbackData, cache, fallbackKey, waitUntil).finally(
-      () => {
-        inflightRefresh = null;
-      }
-    );
-  }
-
-  const payload = await inflightRefresh;
-  const weakEtag = `W/"${payload.lastSync || 'none'}-${payload.matchedCount}-${payload.stale ? 's' : 'f'}"`;
-
-  // Browser cache 15s (always fresh by the next 60s poll); edge cache exact 60s (15s on stale fallback)
-  const edgeTtl = payload.stale ? 15 : cacheTtl;
-  const browserMaxAge = payload.stale ? 0 : 15;
   const headers: Record<string, string> = {
-    'Cache-Control': `public, max-age=${browserMaxAge}, s-maxage=${edgeTtl}, must-revalidate`,
+    ...NO_CACHE_HEADERS,
     ETag: weakEtag,
-    'X-Cache': 'MISS',
-    'X-Result-Source': payload.source,
+    'X-Cache': cacheHit ? 'EDGE-SYNC' : 'ORIGIN-SYNC',
+    'X-Result-Source': safePayload.source,
   };
 
   if (request.headers.get('If-None-Match') === weakEtag) {
     return new Response(null, { status: 304, headers: { ...CORS_HEADERS, ...headers } });
   }
 
-  const res =
-    request.method === 'HEAD'
-      ? new Response(null, {
-          status: 200,
-          headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS, ...headers },
-        })
-      : jsonResponse(payload, 200, headers);
-
-  if (cache && request.method === 'GET' && waitUntil) {
-    waitUntil(cache.put(cacheKey, res.clone()));
+  if (request.method === 'HEAD') {
+    return new Response(null, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        ...CORS_HEADERS,
+        ...headers,
+      },
+    });
   }
 
-  return res;
+  return jsonResponse(safePayload, 200, headers);
 }

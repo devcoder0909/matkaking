@@ -7,6 +7,7 @@ interface Props {
   canonical?: string;
   ogImage?: string;
   noindex?: boolean;
+  preconnectChart?: boolean;
   schemas?: Record<string, unknown>[];
 }
 
@@ -16,10 +17,14 @@ const {
   canonical = `${SITE.url}/`,
   ogImage = SITE.ogImage,
   noindex = false,
+  preconnectChart = false,
   schemas = [],
 } = Astro.props;
 
 const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${SITE.url}${ogImage}`;
+const robotsContent = noindex
+  ? 'noindex, nofollow'
+  : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
 ---
 
 <!doctype html>
@@ -28,11 +33,13 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${SITE.url}${ogImage}
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#1d4ed8" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content={robotsContent} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {preconnectChart && <link rel="preconnect" href="https://dpbossss.com" crossorigin />}
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -209,12 +216,12 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${SITE.url}${ogImage}
       .nav-links {
         display: flex;
         align-items: center;
-        gap: var(--space-lg);
+        gap: 1.05rem;
         list-style: none;
       }
 
       .nav-links a {
-        font-size: 0.92rem;
+        font-size: 0.88rem;
         font-weight: 500;
         color: var(--color-text-secondary);
         padding: 0.35rem 0;
@@ -940,6 +947,173 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${SITE.url}${ogImage}
         display: none !important;
       }
 
+      /* Stats Strip & Silo Badges */
+      .stats-strip {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.65rem;
+        margin-bottom: var(--space-lg);
+      }
+
+      .stat-box {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        padding: 0.75rem 0.9rem;
+        background: var(--color-bg-subtle);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        color: var(--color-text);
+      }
+
+      a.stat-box:hover {
+        border-color: var(--color-primary);
+        background: var(--color-primary-soft);
+        text-decoration: none;
+      }
+
+      .stat-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--color-text-secondary);
+      }
+
+      .stat-val {
+        font-size: 0.98rem;
+        font-weight: 800;
+        color: var(--color-text);
+      }
+
+      /* Responsive Data Tables & Badges */
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        background: #ffffff;
+        margin-bottom: var(--space-lg);
+      }
+
+      .data-table--wide th {
+        width: auto;
+        white-space: nowrap;
+        background: var(--color-bg-subtle);
+      }
+
+      .data-table--wide td {
+        white-space: nowrap;
+      }
+
+      .session-badge {
+        display: inline-block;
+        padding: 0.15rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        background: var(--color-neutral-bg);
+        color: var(--color-text);
+      }
+
+      .session-badge[data-cat='morning'] {
+        background: var(--color-warning-bg);
+        color: var(--color-warning);
+      }
+
+      .session-badge[data-cat='day'] {
+        background: var(--color-primary-soft);
+        color: var(--color-primary);
+      }
+
+      .session-badge[data-cat='night'] {
+        background: #ede9fe;
+        color: #5b21b6;
+      }
+
+      .chart-cell-links {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      /* Panna 220 Grid */
+      .panna-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--space-md);
+        margin-bottom: var(--space-lg);
+      }
+
+      .panna-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+
+      .panna-chip {
+        display: inline-block;
+        padding: 0.22rem 0.48rem;
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        font-weight: 700;
+        background: var(--color-bg-subtle);
+        border: 1px solid var(--color-border);
+        border-radius: 4px;
+        color: var(--color-text);
+      }
+
+      .panna-chip--dp {
+        background: var(--color-primary-soft);
+        border-color: #bfdbfe;
+      }
+
+      .panna-chip--tp {
+        background: var(--color-success-bg);
+        border-color: #a7f3d0;
+        color: var(--color-success);
+      }
+
+      .panna-chip--match {
+        background: var(--color-primary);
+        border-color: var(--color-primary);
+        color: #ffffff;
+      }
+
+      .quick-silos {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-bottom: var(--space-lg);
+      }
+
+      .silo-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.42rem 0.78rem;
+        border-radius: 999px;
+        background: var(--color-bg-subtle);
+        border: 1px solid var(--color-border);
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--color-text);
+      }
+
+      .silo-chip:hover {
+        border-color: var(--color-primary);
+        background: var(--color-primary-soft);
+        color: var(--color-primary);
+        text-decoration: none;
+      }
+
+      /* Paint/Layout Acceleration on Long Grids */
+      .market-grid .result-card {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 156px;
+      }
+
       /* Responsive Breakpoints: 360px, 375px, 390px, 430px, 768px, 1024px */
       @media (min-width: 360px) {
         .result-card__result {
@@ -969,6 +1143,12 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${SITE.url}${ogImage}
       }
 
       @media (min-width: 768px) {
+        .stats-strip {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .panna-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
         .page-h1 {
           font-size: 1.9rem;
         }
