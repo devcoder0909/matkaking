@@ -17,7 +17,7 @@ const DEFAULT_CHART_ORIGINS = [
   'https://dpbosssattamatka.com',
 ];
 
-const CHART_TTL_SECONDS = 1800; // 30m internal PoP cache
+const CHART_TTL_SECONDS = 60; // 60s internal PoP cache matching live result cadence
 const CHART_FALLBACK_SECONDS = 86400; // 24h fallback
 const CHART_TIMEOUT_MS = 3800;
 const LONG_CHART_RECENT_ROWS = 208; // ~4 latest years of weekly rows for fast default view
@@ -58,43 +58,67 @@ function cleanRowMarkup(rawRow: string): string {
   let row = rawRow.replace(/<(script|style|iframe|object|embed|noscript|form|button|input)[^>]*>[\s\S]*?<\/\1>/gi, '');
   row = row.replace(/<!--[\s\S]*?-->/g, '');
 
-  // If <span class="...r..."> wraps cell value, ensure parent <td> preserves .r highlight
-  row = row.replace(/<td([^>]*)>([\s\S]*?)<\/td>/gi, (_m, tdAttrs: string, innerRaw: string) => {
-    const hasRedAttr =
-      /\bclass\s*=\s*["'][^"']*\br\b[^"']*["']/i.test(tdAttrs) ||
-      /\bclass\s*=\s*["'][^"']*\br\b[^"']*["']/i.test(innerRaw) ||
-      /color\s*:\s*(red|#ff00|#cb20|#d904)/i.test(tdAttrs + innerRaw);
+  // Ensure any unclosed <td> / <th> in malformed upstream trailing weeks is cleanly terminated
+  const hasTh = /<th\b/i.test(row) && !/<td\b/i.test(row);
+  if (hasTh) {
+    row = row.replace(/<th([^>]*)>([\s\S]*?)(?:<\/th>|(?=<th\b|<\/tr>|$))/gi, (_m, thAttrs: string, innerRaw: string) => {
+      const colspanMatch = thAttrs.match(/\bcolspan\s*=\s*["']?(\d+)["']?/i);
+      const rowspanMatch = thAttrs.match(/\browspan\s*=\s*["']?(\d+)["']?/i);
+      const cleanInner = innerRaw.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+      const attrs: string[] = [];
+      if (colspanMatch) attrs.push(`colspan="${colspanMatch[1]}"`);
+      if (rowspanMatch) attrs.push(`rowspan="${rowspanMatch[1]}"`);
+      return `<th${attrs.length ? ' ' + attrs.join(' ') : ''}>${cleanInner}</th>`;
+    });
+  } else {
+    row = row.replace(/<td([^>]*)>([\s\S]*?)(?:<\/td>|(?=<td\b|<\/tr>|$))/gi, (_m, tdAttrs: string, innerRaw: string) => {
+      const hasRedAttr =
+        /\bclass\s*=\s*["'][^"']*\br\b[^"']*["']/i.test(tdAttrs) ||
+        /\bclass\s*=\s*["'][^"']*\br\b[^"']*["']/i.test(innerRaw) ||
+        /color\s*:\s*(red|#ff00|#cb20|#d904|#e21b)/i.test(tdAttrs + innerRaw);
 
-    const colspanMatch = tdAttrs.match(/\bcolspan\s*=\s*["']?(\d+)["']?/i);
-    const rowspanMatch = tdAttrs.match(/\browspan\s*=\s*["']?(\d+)["']?/i);
+      const colspanMatch = tdAttrs.match(/\bcolspan\s*=\s*["']?(\d+)["']?/i);
+      const rowspanMatch = tdAttrs.match(/\browspan\s*=\s*["']?(\d+)["']?/i);
 
-    const cleanInner = innerRaw
-      .replace(/<br\s*\/?>/gi, '[[BR]]')
-      .replace(/<[^>]+>/g, '')
-      .replace(/\[\[BR\]\]/g, '<br>')
-      .replace(/\s+/g, ' ')
-      .trim();
+      const cleanInner = innerRaw
+        .replace(/<br\s*\/?>/gi, '[[BR]]')
+        .replace(/<[^>]+>/g, '')
+        .replace(/\[\[BR\]\]/g, '<br>')
+        .replace(/\s+/g, ' ')
+        .trim();
 
-    const attrs: string[] = [];
-    if (colspanMatch) attrs.push(`colspan="${colspanMatch[1]}"`);
-    if (rowspanMatch) attrs.push(`rowspan="${rowspanMatch[1]}"`);
-    if (hasRedAttr) attrs.push('class="r"');
+      const attrs: string[] = [];
+      if (colspanMatch) attrs.push(`colspan="${colspanMatch[1]}"`);
+      if (rowspanMatch) attrs.push(`rowspan="${rowspanMatch[1]}"`);
+      if (hasRedAttr) attrs.push('class="r"');
 
-    return `<td${attrs.length ? ' ' + attrs.join(' ') : ''}>${cleanInner}</td>`;
-  });
+      return `<td${attrs.length ? ' ' + attrs.join(' ') : ''}>${cleanInner}</td>`;
+    });
+  }
 
-  row = row.replace(/<th([^>]*)>([\s\S]*?)<\/th>/gi, (_m, thAttrs: string, innerRaw: string) => {
-    const colspanMatch = thAttrs.match(/\bcolspan\s*=\s*["']?(\d+)["']?/i);
-    const rowspanMatch = thAttrs.match(/\browspan\s*=\s*["']?(\d+)["']?/i);
-    const cleanInner = innerRaw.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-    const attrs: string[] = [];
-    if (colspanMatch) attrs.push(`colspan="${colspanMatch[1]}"`);
-    if (rowspanMatch) attrs.push(`rowspan="${rowspanMatch[1]}"`);
-    return `<th${attrs.length ? ' ' + attrs.join(' ') : ''}>${cleanInner}</th>`;
-  });
+  // Preserve only clean <tr> wrapper containing sanitized cell elements
+  const innerCells = row.replace(/<\/?tr[^>]*>/gi, '').trim();
+  return `<tr>${innerCells}</tr>`;
+}
 
-  // Preserve only clean <tr> wrapper
-  return row.replace(/<tr[^>]*>/gi, '<tr>').replace(/<\/tr>/gi, '</tr>');
+/**
+ * Splits a <tbody> or <table> chunk by opening <tr...> tags rather than requiring closing </tr>,
+ * so live current-week rows on upstream chart pages that omit the final </tr> before </tbody>
+ * are preserved intact.
+ */
+function extractRawTableRows(fragmentHtml: string): string[] {
+  const cleaned = fragmentHtml
+    .replace(/<\/?tbody[^>]*>/gi, '')
+    .replace(/<\/?table[^>]*>/gi, '');
+  const parts = cleaned.split(/<tr\b[^>]*>/i);
+  const rows: string[] = [];
+  for (let i = 1; i < parts.length; i++) {
+    const body = parts[i].replace(/<\/tr>[\s\S]*$/i, '').trim();
+    if (body && /<(td|th)\b/i.test(body)) {
+      rows.push(`<tr>${body}</tr>`);
+    }
+  }
+  return rows;
 }
 
 export interface SanitizedChartResult {
@@ -127,9 +151,9 @@ export function sanitizeChartTableHtml(
   const hasUpstreamFullBtn = /full_chart/i.test(rawHtml);
 
   const theadRaw = rawTable.match(/<thead[\s\S]*?<\/thead>/i)?.[0] || '';
-  const tbodyRaw = rawTable.match(/<tbody[\s\S]*?<\/tbody>/i)?.[0] || rawTable;
+  const tbodyRaw = rawTable.match(/<tbody[\s\S]*?(?:<\/tbody>|<\/table>|$)/i)?.[0] || rawTable;
 
-  const rawRows = tbodyRaw.match(/<tr[\s\S]*?<\/tr>/gi) || [];
+  const rawRows = extractRawTableRows(tbodyRaw);
   // Filter out any duplicate header-only row accidentally placed inside tbody when no <thead> existed
   const dataRowsRaw = theadRaw
     ? rawRows
@@ -137,23 +161,34 @@ export function sanitizeChartTableHtml(
 
   if (dataRowsRaw.length === 0) return null;
 
-  const cleanedRows = dataRowsRaw.map(cleanRowMarkup).filter((r) => /<td\b/i.test(r));
-  const totalRows = cleanedRows.length;
+  const cleanedRowsRaw = dataRowsRaw.map(cleanRowMarkup).filter((r) => /<td\b/i.test(r));
+  const totalRows = cleanedRowsRaw.length;
   if (totalRows === 0) return null;
 
   // Detect exact weekday column count (5, 6, or 7 days) directly from data rows
   let maxTds = 0;
-  for (let i = 0; i < Math.min(cleanedRows.length, 12); i++) {
-    const tdMatches = cleanedRows[i].match(/<td\b/gi);
+  for (let i = 0; i < Math.min(cleanedRowsRaw.length, 20); i++) {
+    const tdMatches = cleanedRowsRaw[i].match(/<td\b/gi);
     if (tdMatches && tdMatches.length > maxTds) maxTds = tdMatches.length;
   }
 
   let daysCount = type === 'panel' ? Math.round((maxTds - 1) / 3) : maxTds;
   if (daysCount < 5 || daysCount > 7) {
-    // Inspect thead colspans fallback
     const thCount = (theadRaw.match(/<th\b/gi) || []).length;
     daysCount = type === 'panel' ? Math.max(5, Math.min(7, thCount - 1)) : Math.max(5, Math.min(7, thCount));
   }
+
+  // Pad trailing partial week rows (e.g. current week Mon–Fri out of Mon–Sun) so grid stays rectangular
+  const expectedColCount = type === 'panel' ? 1 + daysCount * 3 : daysCount;
+  const cleanedRows = cleanedRowsRaw.map((rowHtml) => {
+    const tdCount = (rowHtml.match(/<td\b/gi) || []).length;
+    const hasColspan = /\bcolspan\s*=/i.test(rowHtml);
+    if (!hasColspan && tdCount > 0 && tdCount < expectedColCount) {
+      const missing = expectedColCount - tdCount;
+      return rowHtml.replace(/<\/tr>$/i, `${'<td></td>'.repeat(missing)}</tr>`);
+    }
+    return rowHtml;
+  });
 
   // Check if source thead day count matches detected tbody day count
   const headerThCount = (theadRaw.match(/<th\b/gi) || []).length;
@@ -249,10 +284,10 @@ export async function getNativeChartHtml(
 
   const modeKey = full ? 'full' : 'recent';
   const cache = getCacheApi();
-  const primaryKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-v2.json`, {
+  const primaryKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-v3.json`, {
     method: 'GET',
   });
-  const fallbackKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-fb-v2.json`, {
+  const fallbackKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-fb-v3.json`, {
     method: 'GET',
   });
 

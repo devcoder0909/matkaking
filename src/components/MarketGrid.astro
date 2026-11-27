@@ -25,7 +25,7 @@ const categories: MarketCategory[] = ['morning', 'day', 'night'];
         <h2 class="section-heading">
           <a href={getSessionPath(cat)} style="color:inherit;">{categoryLabels[cat]}</a>
         </h2>
-        <a href={getSessionPath(cat)} class="section-count" style="color:var(--color-primary);font-weight:600;">
+        <a href={getSessionPath(cat)} class="section-count">
           View all {grouped[cat].length} {cat} markets &rarr;
         </a>
       </div>

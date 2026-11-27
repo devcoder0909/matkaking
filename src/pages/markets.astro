@@ -2,10 +2,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import Breadcrumb from '../components/Breadcrumb.astro';
+import PageHeader from '../components/PageHeader.astro';
+import QuickNav from '../components/QuickNav.astro';
 import MarketGrid from '../components/MarketGrid.astro';
 import LiveHydrator from '../components/LiveHydrator.astro';
-import { PILLAR_URLS, SESSION_URLS, SITE } from '../config';
+import { SITE } from '../config';
 import { getMarketUrl, getSessionStats, markets, marketsChronological } from '../data/markets';
 import { buildPageSchemaGraph } from '../utils/schema';
 
@@ -45,14 +46,12 @@ const schemaGraph = buildPageSchemaGraph({
   <Header />
 
   <main class="container">
-    <Breadcrumb items={breadcrumbs} />
-
-    <section class="portal-header">
-      <h1 class="page-h1">All Satta Matka Markets ({markets.length})</h1>
-      <p class="portal-subtitle">
-        Complete chronological directory of Morning ({morningStats.total}), Day ({dayStats.total}), and Night ({nightStats.total}) markets with IST open/close schedules and chart links.
-      </p>
-    </section>
+    <PageHeader
+      title={`All Satta Matka Markets (${markets.length})`}
+      description={`Complete chronological directory of Morning (${morningStats.total}), Day (${dayStats.total}), and Night (${nightStats.total}) markets with IST open/close schedules and chart links.`}
+      breadcrumbs={breadcrumbs}
+      compact={true}
+    />
 
     <section class="live-section" id="live-results-section" aria-labelledby="dir-live-heading">
       <div class="live-section__head">
@@ -67,13 +66,7 @@ const schemaGraph = buildPageSchemaGraph({
       </div>
     </section>
 
-    <nav class="quick-silos" aria-label="Session hubs">
-      <a class="silo-chip" href={SESSION_URLS.morning}>Morning ({morningStats.total})</a>
-      <a class="silo-chip" href={SESSION_URLS.day}>Day ({dayStats.total})</a>
-      <a class="silo-chip" href={SESSION_URLS.night}>Night ({nightStats.total})</a>
-      <a class="silo-chip" href={PILLAR_URLS.timetable}>IST Time Table</a>
-      <a class="silo-chip" href={PILLAR_URLS.pannaGuide}>220 Panna Chart</a>
-    </nav>
+    <QuickNav />
 
     <div class="controls-bar">
       <div class="controls-row">

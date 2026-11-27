@@ -1,0 +1,32 @@
+---
+import { PILLAR_URLS, SESSION_URLS } from '../config';
+
+const currentPath = Astro.url.pathname;
+
+const quickItems = [
+  { label: 'Morning', href: SESSION_URLS.morning },
+  { label: 'Day', href: SESSION_URLS.day },
+  { label: 'Night', href: SESSION_URLS.night },
+  { label: 'IST Time Table', href: PILLAR_URLS.timetable },
+  { label: 'Jodi Charts', href: PILLAR_URLS.jodiHub },
+  { label: 'Panel Charts', href: PILLAR_URLS.panelHub },
+  { label: '220 Panna List', href: PILLAR_URLS.pannaGuide },
+  { label: 'Result Guide', href: PILLAR_URLS.howToRead },
+];
+
+function isQuickActive(href: string): boolean {
+  return currentPath.startsWith(href);
+}
+---
+
+<nav class="quick-nav" aria-label="Quick navigation">
+  {quickItems.map(({ label, href }) => (
+    <a
+      class:list={['quick-nav__item', isQuickActive(href) && 'is-active']}
+      href={href}
+      aria-current={isQuickActive(href) ? 'page' : undefined}
+    >
+      {label}
+    </a>
+  ))}
+</nav>

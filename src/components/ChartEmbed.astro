@@ -51,7 +51,9 @@ const label = type === 'jodi' ? 'Jodi Record Table' : 'Panel & Patti Record Tabl
   <div class="chart-bottom-result">
     <div style="display:flex;align-items:center;gap:8px;">
       <strong style="font-size:15px;">{market.name} Latest Result</strong>
-      <span class="status-indicator" data-sm={market.slug} data-status="waiting"></span>
+      <span class="status-indicator" data-sm={market.slug} data-status="waiting">
+        <span class="status-text">WAITING</span>
+      </span>
     </div>
     <a
       href={getMarketUrl(market.slug)}

@@ -2,7 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import Breadcrumb from '../components/Breadcrumb.astro';
+import PageHeader from '../components/PageHeader.astro';
+import QuickNav from '../components/QuickNav.astro';
 import { PILLAR_URLS, SESSION_URLS, SITE } from '../config';
 import { getMarketUrl } from '../data/markets';
 import { buildPageSchemaGraph } from '../utils/schema';
@@ -51,20 +52,20 @@ const schemaGraph = buildPageSchemaGraph({
   <Header />
 
   <main class="container">
-    <Breadcrumb items={breadcrumbs} />
+    <PageHeader
+      title="How to Read Satta Matka Result"
+      description="Complete informational guide to Satta Matka result anatomy—covering Open Panna, Close Panna, modulo-10 Ank arithmetic, 2-digit Jodi formation, and live status labels."
+      breadcrumbs={breadcrumbs}
+      compact={true}
+    />
 
-    <section class="portal-header">
-      <h1 class="page-h1">How to Read Satta Matka Result Format</h1>
-      <p class="portal-subtitle">
-        Complete informational guide to Satta Matka result anatomy—covering Open Panna, Close Panna, modulo-10 Ank arithmetic, 2-digit Jodi formation, and live status labels.
-      </p>
-    </section>
+    <QuickNav />
 
     <div class="info-grid">
       <section class="info-card">
         <h2>Step-by-Step Notation Breakdown</h2>
         <div class="detail-result-box" style="margin-block:0.75rem;">
-          <div style="font-size:0.8rem;color:var(--color-text-secondary);font-weight:700;text-transform:uppercase;">Sample Full Result</div>
+          <div style="font-size:0.8rem;color:var(--muted);font-weight:700;text-transform:uppercase;">Sample Full Result</div>
           <div class="detail-result-number" style="font-size:2rem;">
             <span class="res-open">459</span><span>-</span><span class="res-jodi">80</span><span>-</span><span class="res-close">460</span>
           </div>

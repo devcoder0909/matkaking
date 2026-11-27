@@ -2,7 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
-import Breadcrumb from './Breadcrumb.astro';
+import PageHeader from './PageHeader.astro';
+import QuickNav from './QuickNav.astro';
 import MarketGrid from './MarketGrid.astro';
 import LiveHydrator from './LiveHydrator.astro';
 import { PILLAR_URLS } from '../config';
@@ -39,7 +40,7 @@ const sessionMetaCopy: Record<
   }
 > = {
   morning: {
-    h1: 'Morning Satta Matka Result Today',
+    h1: 'Morning Matka Results',
     subtitle: `Live Morning Matka results, IST timings (${stats.earliestOpen} to ${stats.latestClose}), and Jodi & Panel chart links across ${stats.total} morning markets.`,
     guideTitle: 'Morning Matka Session Schedule & Coverage',
     intro: `The Morning Satta Matka session launches the daily IST draw cycle starting from ${stats.earliestOpen} IST. Popular early draws including Kalyan Morning, Milan Morning, Sridevi, Madhuri, and Time Bazar Morning announce Open and Close outcomes before afternoon markets begin.`,
@@ -56,7 +57,7 @@ const sessionMetaCopy: Record<
     ],
   },
   day: {
-    h1: 'Day Satta Matka Result Today',
+    h1: 'Day Matka Results',
     subtitle: `Live afternoon Matka results featuring Kalyan, Milan Day, Time Bazar, and Rajdhani Day across ${stats.total} scheduled markets.`,
     guideTitle: 'Afternoon & Day Session Timing Overview',
     intro: `Day markets represent the main afternoon block in Indian Satta Matka schedules, spanning ${stats.total} active markets from ${stats.earliestOpen} IST onward. Classic afternoon hubs such as Kalyan, Time Bazar, Milan Day, Rajdhani Day, and Supreme Day run in this window.`,
@@ -73,7 +74,7 @@ const sessionMetaCopy: Record<
     ],
   },
   night: {
-    h1: 'Night Satta Matka Result Today',
+    h1: 'Night Matka Results',
     subtitle: `Fast Night Matka updates including Main Bazar, Kalyan Night, Milan Night, and Rajdhani Night across ${stats.total} evening and late-night markets.`,
     guideTitle: 'Night & Midnight Crossover Matka Draws',
     intro: `Night Satta Matka markets close out the daily calendar across ${stats.total} evening and late-night sessions starting around ${stats.earliestOpen} IST. Flagship draws like Main Bazar, Kalyan Night, Milan Night, Rajdhani Night, Sridevi Night, and Madhur Night report open figures in the evening before finalizing up to ${stats.latestClose} IST.`,
@@ -96,10 +97,6 @@ const breadcrumbs = [
   { label: 'Home', href: '/' },
   { label: stats.label },
 ];
-
-const otherCategories: MarketCategory[] = (['morning', 'day', 'night'] as MarketCategory[]).filter(
-  (c) => c !== category
-);
 
 const schemaGraph = buildPageSchemaGraph({
   title,
@@ -124,12 +121,12 @@ const schemaGraph = buildPageSchemaGraph({
   <Header />
 
   <main class="container">
-    <Breadcrumb items={breadcrumbs} />
-
-    <section class="portal-header">
-      <h1 class="page-h1">{copy.h1}</h1>
-      <p class="portal-subtitle">{copy.subtitle}</p>
-    </section>
+    <PageHeader
+      title={copy.h1}
+      description={copy.subtitle}
+      breadcrumbs={breadcrumbs}
+      compact={true}
+    />
 
     <section class="live-section" id="live-results-section" aria-labelledby="session-live-heading">
       <div class="live-section__head">
@@ -143,6 +140,8 @@ const schemaGraph = buildPageSchemaGraph({
         <p class="live-empty">Checking live {category} market draws...</p>
       </div>
     </section>
+
+    <QuickNav />
 
     <div class="stats-strip">
       <div class="stat-box">
@@ -173,14 +172,6 @@ const schemaGraph = buildPageSchemaGraph({
           aria-label={`Search ${category} markets`}
         />
       </div>
-      <div class="btn-row" style="margin-top:0;">
-        {otherCategories.map((other) => (
-          <a class="btn" href={getSessionPath(other)}>
-            {getSessionStats(other).label} ({getSessionStats(other).total})
-          </a>
-        ))}
-        <a class="btn btn--primary" href={PILLAR_URLS.timetable}>IST Time Table</a>
-      </div>
     </div>
 
     <section class="market-category" data-category-section={category} aria-label={stats.label}>
@@ -194,7 +185,7 @@ const schemaGraph = buildPageSchemaGraph({
     <p
       id="no-session-matches"
       class="is-hidden"
-      style="padding:1rem;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-sm);color:var(--color-text-secondary);"
+      style="padding:14px;background:var(--subtle);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--muted);"
     >
       No {category} markets match your filter. Clear search to see all {sessionMarkets.length} markets.
     </p>

@@ -131,6 +131,15 @@ function hydrateHtmlResponse(
     headers.set('X-Edge-Hydrated', '1');
 
     rewriter = rewriter
+      .on('[data-market]', {
+        element(el) {
+          const slug = el.getAttribute('data-market');
+          if (!slug) return;
+          const item = bySlug.get(slug);
+          if (!item) return;
+          el.setAttribute('class', item.status === 'live' ? 'rc rc--live' : 'rc');
+        },
+      })
       .on('[data-rv]', {
         element(el) {
           const slug = el.getAttribute('data-rv');

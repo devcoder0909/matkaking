@@ -2,7 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import Breadcrumb from '../../components/Breadcrumb.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import QuickNav from '../../components/QuickNav.astro';
 import { CHART_BASE_URLS, PILLAR_URLS, SESSION_URLS, SITE } from '../../config';
 import { getJodiChartMarkets, getMarketUrl } from '../../data/markets';
 import { buildPageSchemaGraph } from '../../utils/schema';
@@ -40,14 +41,14 @@ const schemaGraph = buildPageSchemaGraph({
   <Header />
 
   <main class="container">
-    <Breadcrumb items={breadcrumbs} />
+    <PageHeader
+      title="Weekly Jodi Charts"
+      description={`Historical two-digit Jodi pair records across ${chartMarkets.length} markets organized by weekly schedules. Select any market below to view its integrated Jodi chart and IST timings.`}
+      breadcrumbs={breadcrumbs}
+      compact={true}
+    />
 
-    <section class="portal-header">
-      <h1 class="page-h1">Satta Matka Jodi Charts ({chartMarkets.length} Markets)</h1>
-      <p class="portal-subtitle">
-        Historical two-digit Jodi pair records organized across weekly Monday–Sunday tables for every supported market. Select any market below to open its integrated Jodi chart and IST schedule.
-      </p>
-    </section>
+    <QuickNav />
 
     <div class="controls-bar">
       <input
@@ -70,7 +71,7 @@ const schemaGraph = buildPageSchemaGraph({
           href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}
           data-chart-search={market.name.toLowerCase()}
         >
-          <span><strong style="color:var(--color-text);">{market.name} Jodi</strong></span>
+          <span><strong style="color:var(--fg);">{market.name} Jodi</strong></span>
           <span>{market.openTimeDisplay} – {market.closeTimeDisplay}</span>
         </a>
       ))}

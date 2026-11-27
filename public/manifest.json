@@ -1,9 +1,13 @@
 {
-  "name": "Satta Matka Result",
-  "short_name": "Matka Result",
+  "name": "SattaMatkaResult",
+  "short_name": "MatkaResult",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#cb202d",
+  "theme_color": "#E21B2D",
+  "icons": [
+    { "src": "/brand-logo.png", "sizes": "96x96", "type": "image/png" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ],
   "description": "Live Satta Matka results, IST market timings, Jodi charts, and Panel charts"
 }

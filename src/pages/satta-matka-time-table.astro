@@ -2,7 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import Breadcrumb from '../components/Breadcrumb.astro';
+import PageHeader from '../components/PageHeader.astro';
+import QuickNav from '../components/QuickNav.astro';
 import { CHART_BASE_URLS, PILLAR_URLS, SESSION_URLS, SITE } from '../config';
 import {
   categoryLabels,
@@ -70,14 +71,14 @@ const schemaGraph = buildPageSchemaGraph({
   <Header />
 
   <main class="container">
-    <Breadcrumb items={breadcrumbs} />
+    <PageHeader
+      title="Matka Time Table"
+      description={`Master chronological IST open and close timetable spanning ${marketsChronological.length} Morning (${morningStats.total}), Day (${dayStats.total}), and Night (${nightStats.total}) Matka bazars with direct live result and chart links.`}
+      breadcrumbs={breadcrumbs}
+      compact={true}
+    />
 
-    <section class="portal-header">
-      <h1 class="page-h1">Satta Matka Time Table ({marketsChronological.length} Markets)</h1>
-      <p class="portal-subtitle">
-        Master chronological open and close announcement timetable (IST) spanning Morning ({morningStats.total}), Day ({dayStats.total}), and Night ({nightStats.total}) Matka bazars with direct live result and chart links.
-      </p>
-    </section>
+    <QuickNav />
 
     <div class="stats-strip">
       <a class="stat-box" href={SESSION_URLS.morning}>
@@ -155,7 +156,7 @@ const schemaGraph = buildPageSchemaGraph({
                     <a href={`${CHART_BASE_URLS.panel}/${m.chartSlug}/`}>Panel</a>
                   </>
                 ) : (
-                  <span style="color:var(--color-text-secondary);">Live only</span>
+                  <span style="color:var(--muted);">Live only</span>
                 )}
               </td>
             </tr>

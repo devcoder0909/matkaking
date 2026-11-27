@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseResultValue, parseSourceHtml, validateResultsPayload } from '../src/lib/results-parser.ts';
+import { sanitizeChartTableHtml } from '../src/lib/chart-service.ts';
 
 // 1. Unit tests for parseResultValue across all formats
 assert.deepEqual(parseResultValue('459-80-460'), {
@@ -121,5 +122,38 @@ if (fs.existsSync(scratchPath)) {
   assert.ok(realParsed.matchedCount >= 180, `Expected >=180 matched markets, got ${realParsed.matchedCount}`);
   assert.equal(validateResultsPayload(realParsed.results), true);
 }
+
+// 4. Chart sanitizer test: preserve trailing unclosed <tr> current-week row (e.g. Kalyan Morning 23/11/2026)
+const unclosedPanelSample = `
+<table class="panel-chart">
+  <thead><tr><th>Date</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>16/11/2026<br/>to<br/>22/11/2026</td>
+      <td>2<br>2<br>8</td><td>22</td><td>6<br>7<br>9</td>
+      <td>2<br>8<br>8</td><td>80</td><td>1<br>2<br>7</td>
+      <td>3<br>4<br>7</td><td class="r">49</td><td>4<br>6<br>9</td>
+      <td>3<br>6<br>6</td><td>58</td><td>1<br>3<br>4</td>
+      <td>3<br>9<br>0</td><td>25</td><td>2<br>6<br>7</td>
+      <td>2<br>7<br>0</td><td>95</td><td>6<br>9<br>0</td>
+      <td>1<br>4<br>7</td><td>28</td><td>3<br>6<br>9</td>
+    </tr>
+    <tr>
+      <td>23/11/2026<br/>to<br/>29/11/2026</td>
+      <td>1<br>3<br>5</td><td>95</td><td>4<br>5<br>6</td>
+      <td class="r">6<br>6<br>0</td><td class="r">27</td><td class="r">1<br>2<br>4</td>
+      <td>1<br>3<br>0</td><td>43</td><td>3<br>3<br>7</td>
+      <td>2<br>3<br>7</td><td>28</td><td>5<br>6<br>7</td>
+      <td>4<br>5<br>9</td><td>80</td><td>4<br>6<br>0</td>
+  </tbody>
+</table>`;
+const chartOut = sanitizeChartTableHtml(unclosedPanelSample, 'panel', false);
+assert.ok(chartOut, 'Chart output must not be null');
+assert.equal(chartOut.totalRows, 2, 'Expected both completed week and unclosed current week');
+assert.equal(chartOut.daysCount, 7, 'Expected 7-day panel layout');
+assert.ok(chartOut.html.includes('23/11/2026'), 'Latest unclosed week date must be present');
+assert.ok(chartOut.html.includes('4<br>5<br>9'), 'Latest Open Panna 459 must be present');
+assert.ok(chartOut.html.includes('80'), 'Latest Jodi 80 must be present');
+assert.ok(chartOut.html.includes('4<br>6<br>0'), 'Latest Close Panna 460 must be present');
 
 console.log('All parser tests passed!');

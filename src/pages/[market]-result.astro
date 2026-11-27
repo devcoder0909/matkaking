@@ -79,14 +79,14 @@ const schemaGraph = buildPageSchemaGraph({
       </p>
 
       <div class="detail-result-box">
-        <div style="font-size:0.78rem;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.05em;">
+        <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">
           Latest {market.name} Result
         </div>
         <div class="detail-result-number" data-rv={market.slug} aria-live="polite">
           <span class="res-open">***</span><span>-</span><span class="res-jodi">**</span><span>-</span><span class="res-close">***</span>
         </div>
         <noscript>
-          <p style="margin-top:0.5rem;font-size:0.85rem;color:var(--color-warning);">
+          <p style="margin-top:8px;font-size:13px;color:var(--warning);">
             JavaScript is disabled. Open <a href="/api/results.json">live JSON</a>.
           </p>
         </noscript>
@@ -184,7 +184,7 @@ const schemaGraph = buildPageSchemaGraph({
             </a>
           </div>
         ) : (
-          <p style="font-size:0.88rem;color:var(--color-text-secondary);">
+          <p style="font-size:13.5px;color:var(--muted);">
             {analysis.chartAnalysis}
           </p>
         )}
@@ -215,7 +215,7 @@ const schemaGraph = buildPageSchemaGraph({
     </section>
 
     {analysis.familyMarkets.length > 0 && (
-      <section style="margin-bottom:var(--space-lg);">
+      <section style="margin-bottom:20px;">
         <div class="section-header">
           <h2 class="section-heading">Same-Series &amp; Family Markets</h2>
           <a href={PILLAR_URLS.timetable} style="font-size:0.85rem;font-weight:600;">Full IST Time Table &rarr;</a>
@@ -230,7 +230,7 @@ const schemaGraph = buildPageSchemaGraph({
       </section>
     )}
 
-    <section style="margin-bottom:var(--space-xl);">
+    <section style="margin-bottom:28px;">
       <div class="section-header">
         <h2 class="section-heading">Concurrent &amp; Related {categoryLabels[market.category]}</h2>
         <a href={sessionUrl} style="font-size:0.85rem;font-weight:600;">All {categoryLabels[market.category]} &rarr;</a>

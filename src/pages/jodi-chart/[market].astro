@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import Breadcrumb from '../../components/Breadcrumb.astro';
+import PageHeader from '../../components/PageHeader.astro';
 import ChartEmbed from '../../components/ChartEmbed.astro';
 import LiveHydrator from '../../components/LiveHydrator.astro';
 import { CHART_BASE_URLS, PILLAR_URLS } from '../../config';
@@ -82,14 +82,13 @@ const schemaGraph = buildPageSchemaGraph({
   <Header />
 
   <main class="container">
-    <Breadcrumb items={breadcrumbs} />
-
-    <section class="portal-header">
-      <h1 class="page-h1">{market.name} Jodi Chart Record</h1>
-      <p class="portal-subtitle">
-        {analysis.summaryIntro}
-      </p>
-      <div class="btn-row">
+    <PageHeader
+      title={`${market.name} Jodi Chart Record`}
+      description={analysis.summaryIntro}
+      breadcrumbs={breadcrumbs}
+      compact={true}
+    >
+      <div class="btn-row" slot="actions" style="margin-top:0;">
         <a class="btn btn--primary" href={getMarketUrl(market.slug)}>Today's {market.name} Result</a>
         {market.hasPanelChart && market.chartSlug && (
           <a class="btn" href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}>
@@ -98,7 +97,7 @@ const schemaGraph = buildPageSchemaGraph({
         )}
         <a class="btn" href={getSessionPath(market.category)}>{categoryLabels[market.category]}</a>
       </div>
-    </section>
+    </PageHeader>
 
     <div class="stats-strip">
       <div class="stat-box">
@@ -138,7 +137,7 @@ const schemaGraph = buildPageSchemaGraph({
     </section>
 
     {family.length > 0 && (
-      <section style="margin-bottom:var(--space-lg);">
+      <section style="margin-bottom:20px;">
         <div class="section-header">
           <h2 class="section-heading">Same-Series Jodi Charts</h2>
           <a href="/jodi-chart/" style="font-size:0.85rem;font-weight:600;">All {allJodiCharts.length} Jodi Charts &rarr;</a>
@@ -154,7 +153,7 @@ const schemaGraph = buildPageSchemaGraph({
     )}
 
     {related.length > 0 && (
-      <section style="margin-bottom:var(--space-xl);">
+      <section style="margin-bottom:28px;">
         <div class="section-header">
           <h2 class="section-heading">Related {categoryLabels[market.category]} Jodi Charts</h2>
           <a href={PILLAR_URLS.panelHub} style="font-size:0.85rem;font-weight:600;">All Panel Charts &rarr;</a>

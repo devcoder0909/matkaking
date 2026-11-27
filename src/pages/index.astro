@@ -2,6 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import PageHeader from '../components/PageHeader.astro';
+import QuickNav from '../components/QuickNav.astro';
 import MarketGrid from '../components/MarketGrid.astro';
 import LiveHydrator from '../components/LiveHydrator.astro';
 import { CHART_BASE_URLS, PILLAR_URLS, SESSION_URLS, SITE } from '../config';
@@ -64,12 +66,10 @@ const schemaGraph = buildPageSchemaGraph({
   <Header />
 
   <main class="container">
-    <section class="portal-header">
-      <h1 class="page-h1">Satta Matka Result Today — Live Open Close &amp; Charts</h1>
-      <p class="portal-subtitle">
-        Fast mobile-first Satta Matka live results, IST draw schedules, weekly Jodi charts, and Panel charts across {markets.length} markets.
-      </p>
-    </section>
+    <PageHeader
+      title="Satta Matka Results Today"
+      description={`Fast live Satta Matka results, IST draw schedules, weekly Jodi charts, and Panel charts across ${markets.length} markets.`}
+    />
 
     <section class="live-section" id="live-results-section" aria-labelledby="live-results-heading">
       <div class="live-section__head">
@@ -84,16 +84,7 @@ const schemaGraph = buildPageSchemaGraph({
       </div>
     </section>
 
-    <nav class="quick-silos" aria-label="Primary hubs">
-      <a class="silo-chip" href={SESSION_URLS.morning}>Morning ({morningStats.total})</a>
-      <a class="silo-chip" href={SESSION_URLS.day}>Day ({dayStats.total})</a>
-      <a class="silo-chip" href={SESSION_URLS.night}>Night ({nightStats.total})</a>
-      <a class="silo-chip" href={PILLAR_URLS.timetable}>IST Time Table</a>
-      <a class="silo-chip" href={PILLAR_URLS.jodiHub}>Jodi Charts ({jodiChartCount})</a>
-      <a class="silo-chip" href={PILLAR_URLS.panelHub}>Panel Charts ({panelChartCount})</a>
-      <a class="silo-chip" href={PILLAR_URLS.pannaGuide}>220 Panna List</a>
-      <a class="silo-chip" href={PILLAR_URLS.howToRead}>Result Guide</a>
-    </nav>
+    <QuickNav />
 
     <div class="controls-bar">
       <div class="controls-row">
@@ -120,7 +111,7 @@ const schemaGraph = buildPageSchemaGraph({
     <p
       id="no-filter-matches"
       class="is-hidden"
-      style="padding:1rem;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-sm);color:var(--color-text-secondary);"
+      style="padding:14px;background:var(--subtle);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--muted);"
     >
       No markets match your current search filter. Clear search or tap All to view all {markets.length} markets.
     </p>

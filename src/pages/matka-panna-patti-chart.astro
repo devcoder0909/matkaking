@@ -2,7 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import Breadcrumb from '../components/Breadcrumb.astro';
+import PageHeader from '../components/PageHeader.astro';
+import QuickNav from '../components/QuickNav.astro';
 import { CHART_BASE_URLS, PILLAR_URLS, SITE } from '../config';
 import { getAllPannaGroups, getPannaStats } from '../utils/panna-math';
 import { buildPageSchemaGraph } from '../utils/schema';
@@ -54,14 +55,14 @@ const schemaGraph = buildPageSchemaGraph({
   <Header />
 
   <main class="container">
-    <Breadcrumb items={breadcrumbs} />
+    <PageHeader
+      title="220 Panna Results"
+      description={`Complete mathematical Matka Panna & Patti reference list of all ${stats.total} three-digit combinations—covering ${stats.singleCount} Single Panna, ${stats.doubleCount} Double Panna, and ${stats.tripleCount} Triple Panna entries indexed by Ank (0–9).`}
+      breadcrumbs={breadcrumbs}
+      compact={true}
+    />
 
-    <section class="portal-header">
-      <h1 class="page-h1">Matka Panna &amp; Patti Chart ({stats.total} Patti List)</h1>
-      <p class="portal-subtitle">
-        Complete mathematical reference table of all {stats.total} valid Satta Matka three-digit Panna combinations—covering {stats.singleCount} Single Panna, {stats.doubleCount} Double Panna, and {stats.tripleCount} Triple Panna entries indexed by Ank (0–9).
-      </p>
-    </section>
+    <QuickNav />
 
     <div class="stats-strip">
       <div class="stat-box">
@@ -107,13 +108,13 @@ const schemaGraph = buildPageSchemaGraph({
           data-ank-card={String(group.ank)}
           data-panna-list={[...group.single, ...group.double, ...group.triple].join(' ')}
         >
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.75rem;border-bottom:1px solid var(--color-border);padding-bottom:0.5rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:8px;">
             <h2 style="margin:0;border:0;padding:0;">Ank {group.ank} Panna List</h2>
-            <span class="sync-pill" data-state="fresh">Cut / Opposite: {group.cutAnk}</span>
+            <span class="status-indicator" data-status="closed">Cut / Opposite: {group.cutAnk}</span>
           </div>
 
           <div class="panna-group-block">
-            <h3 style="font-size:0.84rem;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:0.35rem;">
+            <h3 style="font-size:13px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;">
               Single Panna ({group.single.length})
             </h3>
             <div class="panna-chips">
@@ -123,8 +124,8 @@ const schemaGraph = buildPageSchemaGraph({
             </div>
           </div>
 
-          <div class="panna-group-block" style="margin-top:0.75rem;">
-            <h3 style="font-size:0.84rem;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:0.35rem;">
+          <div class="panna-group-block" style="margin-top:12px;">
+            <h3 style="font-size:13px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;">
               Double Panna ({group.double.length})
             </h3>
             <div class="panna-chips">
@@ -134,8 +135,8 @@ const schemaGraph = buildPageSchemaGraph({
             </div>
           </div>
 
-          <div class="panna-group-block" style="margin-top:0.75rem;">
-            <h3 style="font-size:0.84rem;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:0.35rem;">
+          <div class="panna-group-block" style="margin-top:12px;">
+            <h3 style="font-size:13px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;">
               Triple Panna (1)
             </h3>
             <div class="panna-chips">

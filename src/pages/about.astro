@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import Breadcrumb from '../components/Breadcrumb.astro';
+import PageHeader from '../components/PageHeader.astro';
 import { SITE } from '../config';
 import { markets } from '../data/markets';
 import { generateBreadcrumbSchema, generateWebPageSchema } from '../utils/schema';
@@ -27,14 +27,12 @@ const schemas = [
   <Header />
 
   <main class="container">
-    <Breadcrumb items={breadcrumbs} />
-
-    <section class="portal-header">
-      <h1 class="page-h1">About Satta Matka Result</h1>
-      <p class="portal-subtitle">
-        A fast, clean, mobile-first informational portal dedicated to Matka draw schedules, live result updates, and historical chart records.
-      </p>
-    </section>
+    <PageHeader
+      title="About Satta Matka Result"
+      description="A fast, clean, mobile-first informational portal dedicated to Matka draw schedules, live result updates, and historical chart records."
+      breadcrumbs={breadcrumbs}
+      compact={true}
+    />
 
     <section class="prose-section">
       <h2>How Our Results &amp; Charts Are Organized</h2>

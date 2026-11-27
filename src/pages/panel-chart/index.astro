@@ -2,7 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import Breadcrumb from '../../components/Breadcrumb.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import QuickNav from '../../components/QuickNav.astro';
 import { CHART_BASE_URLS, PILLAR_URLS, SESSION_URLS, SITE } from '../../config';
 import { getMarketUrl, getPanelChartMarkets } from '../../data/markets';
 import { buildPageSchemaGraph } from '../../utils/schema';
@@ -40,14 +41,14 @@ const schemaGraph = buildPageSchemaGraph({
   <Header />
 
   <main class="container">
-    <Breadcrumb items={breadcrumbs} />
+    <PageHeader
+      title="Panel Charts"
+      description={`Complete weekly Panel (Panna / Patti) historical tables showing 3-digit open panna, central jodi, and close panna records across ${chartMarkets.length} verified markets.`}
+      breadcrumbs={breadcrumbs}
+      compact={true}
+    />
 
-    <section class="portal-header">
-      <h1 class="page-h1">Satta Matka Panel Charts ({chartMarkets.length} Markets)</h1>
-      <p class="portal-subtitle">
-        Complete weekly Panel (Panna / Patti) historical tables showing 3-digit open panna, central jodi, and 3-digit close panna records for all verified markets.
-      </p>
-    </section>
+    <QuickNav />
 
     <div class="controls-bar">
       <input
@@ -70,7 +71,7 @@ const schemaGraph = buildPageSchemaGraph({
           href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}
           data-chart-search={market.name.toLowerCase()}
         >
-          <span><strong style="color:var(--color-text);">{market.name} Panel</strong></span>
+          <span><strong style="color:var(--fg);">{market.name} Panel</strong></span>
           <span>{market.openTimeDisplay} – {market.closeTimeDisplay}</span>
         </a>
       ))}
