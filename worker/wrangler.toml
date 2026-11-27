@@ -1,0 +1,13 @@
+name = "sattamatka-results"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[vars]
+SOURCE_URL = "https://dpbossss.com/"
+SECONDARY_SOURCE_URL = "https://dpbossss.net/"
+TERTIARY_SOURCE_URL = "https://dpbosssattamatka.com/"
+CACHE_TTL = "60"
+
+[[routes]]
+pattern = "sattamatkaresult.online/api/*"
+zone_name = "sattamatkaresult.online"

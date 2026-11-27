@@ -1,25 +1,5 @@
-# Track A Educational Archive Robots Policy (Placeholder Canonical Origin)
-# Replace https://archive.example.org only after written legal clearance on target domain.
-
-User-agent: GPTBot
-Disallow: /
-
-User-agent: Google-Extended
-Disallow: /
-
-User-agent: ClaudeBot
-Disallow: /
-
-User-agent: CCBot
-Disallow: /
-
-User-agent: Bytespider
-Disallow: /
-
-User-agent: Applebot-Extended
-Disallow: /
-
 User-agent: *
 Allow: /
+Disallow: /api/
 
-Sitemap: https://archive.example.org/sitemap.xml
+Sitemap: https://sattamatkaresult.online/sitemap-index.xml

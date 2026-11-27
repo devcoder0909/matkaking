@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import MarketGrid from '../components/MarketGrid.astro';
+import LiveHydrator from '../components/LiveHydrator.astro';
+import { SITE } from '../config';
+import { markets } from '../data/markets';
+import { generateBreadcrumbSchema, generateWebPageSchema } from '../utils/schema';
+
+const title = 'All 188 Satta Matka Markets | Timings & Live Results';
+const description =
+  'Browse all 188 verified Satta Matka markets organized chronologically across morning, day, and night sessions with IST timings and chart links.';
+const canonical = `${SITE.url}/markets/`;
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'All Markets' },
+];
+
+const schemas = [
+  generateWebPageSchema({ title, description, canonical }),
+  generateBreadcrumbSchema(breadcrumbs, canonical),
+];
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} schemas={schemas}>
+  <Header />
+
+  <main class="container">
+    <Breadcrumb items={breadcrumbs} />
+
+    <section class="portal-header">
+      <h1 class="page-h1">All Satta Matka Markets ({markets.length})</h1>
+      <p class="portal-subtitle">
+        Complete chronological directory of verified Morning, Day, and Night markets with IST open/close times, live result sync, and historical chart links.
+      </p>
+    </section>
+
+    <div class="sync-bar" role="status" aria-live="polite">
+      <div class="sync-meta">
+        <span>Date: <strong id="result-date-global">Today (IST)</strong></span>
+        <span>Last Sync: <strong id="last-sync">Checking...</strong></span>
+        <span class="sync-pill" id="sync-state">Connecting...</span>
+      </div>
+      <button type="button" class="btn-refresh" id="btn-refresh-results">Refresh Results</button>
+    </div>
+
+    <div class="controls-bar">
+      <input
+        type="search"
+        id="dir-search"
+        class="search-input"
+        placeholder="Search any market name..."
+        aria-label="Search markets"
+      />
+      <div class="filter-tabs" role="group" aria-label="Session filter">
+        <button type="button" class="filter-tab" data-dir-cat="all" aria-pressed="true">All ({markets.length})</button>
+        <button type="button" class="filter-tab" data-dir-cat="morning" aria-pressed="false">Morning</button>
+        <button type="button" class="filter-tab" data-dir-cat="day" aria-pressed="false">Day</button>
+        <button type="button" class="filter-tab" data-dir-cat="night" aria-pressed="false">Night</button>
+      </div>
+    </div>
+
+    <MarketGrid groupByCategory={true} />
+  </main>
+
+  <Footer />
+  <LiveHydrator />
+
+  <script is:inline>
+    (function () {
+      var input = document.getElementById('dir-search');
+      var buttons = document.querySelectorAll('[data-dir-cat]');
+      var sections = document.querySelectorAll('[data-category-section]');
+      var currentCat = 'all';
+
+      function filterDir() {
+        var q = (input && input.value ? input.value : '').trim().toLowerCase();
+        for (var i = 0; i < sections.length; i++) {
+          var sec = sections[i];
+          var cat = sec.getAttribute('data-category-section');
+          if (currentCat !== 'all' && cat !== currentCat) {
+            sec.classList.add('is-hidden');
+            continue;
+          }
+          var cards = sec.querySelectorAll('[data-market]');
+          var count = 0;
+          for (var j = 0; j < cards.length; j++) {
+            var name = cards[j].getAttribute('data-search') || '';
+            var ok = !q || name.indexOf(q) !== -1;
+            cards[j].classList.toggle('is-hidden', !ok);
+            if (ok) count++;
+          }
+          sec.classList.toggle('is-hidden', count === 0);
+        }
+      }
+
+      if (input) input.addEventListener('input', filterDir);
+      for (var b = 0; b < buttons.length; b++) {
+        buttons[b].addEventListener('click', function () {
+          currentCat = this.getAttribute('data-dir-cat') || 'all';
+          for (var k = 0; k < buttons.length; k++) {
+            buttons[k].setAttribute('aria-pressed', buttons[k] === this ? 'true' : 'false');
+          }
+          filterDir();
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

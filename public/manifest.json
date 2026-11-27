@@ -1,0 +1,9 @@
+{
+  "name": "Satta Matka Result",
+  "short_name": "Matka Result",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "description": "Live Satta Matka results for all markets"
+}

@@ -1,0 +1,59 @@
+---
+import { SOURCE_CHART_URLS } from '../config';
+import type { Market } from '../data/markets';
+
+interface Props {
+  market: Market;
+  type: 'jodi' | 'panel';
+}
+
+const { market, type } = Astro.props;
+const sourceUrl = `${SOURCE_CHART_URLS[type]}/${market.chartSlug}.php`;
+const label = type === 'jodi' ? 'Jodi Chart' : 'Panel Chart';
+---
+
+<div class="chart-wrapper">
+  <div class="chart-toolbar">
+    <span>
+      Embedded external archive for <strong>{market.name}</strong> ({label}) via <code>dpbossss.com</code>
+    </span>
+    <a href={sourceUrl} target="_blank" rel="noopener nofollow noreferrer" style="font-weight:600;">
+      Open Source Chart &rarr;
+    </a>
+  </div>
+
+  <iframe
+    id="source-chart-frame"
+    class="chart-frame"
+    src={sourceUrl}
+    title={`${market.name} ${label}`}
+    loading="eager"
+    sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+    referrerpolicy="no-referrer-when-downgrade"
+  ></iframe>
+
+  <noscript>
+    <div class="chart-fallback">
+      JavaScript is disabled or your browser restricts embedded frames. View the original chart directly at{' '}
+      <a href={sourceUrl} target="_blank" rel="noopener nofollow noreferrer">{sourceUrl}</a>.
+    </div>
+  </noscript>
+
+  <div class="chart-fallback" id="chart-fallback-note">
+    <strong>Note:</strong> The table above is hosted directly on the external source (<code>dpbossss.com</code>) inside a cross-origin frame and preserves the source chart layout. If your network or browser blocks embedded third-party frames,{' '}
+    <a href={sourceUrl} target="_blank" rel="noopener nofollow noreferrer">open the source chart in a new tab &rarr;</a>.
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var frame = document.getElementById('source-chart-frame');
+    var note = document.getElementById('chart-fallback-note');
+    if (!frame || !note) return;
+
+    frame.addEventListener('error', function () {
+      note.style.background = 'var(--color-warning-bg)';
+      note.style.color = 'var(--color-warning)';
+    });
+  })();
+</script>

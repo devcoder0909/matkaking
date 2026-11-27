@@ -1,18 +1,20 @@
-# Cloudflare & Wrangler
-.wrangler/
-.dev.vars
+# build output
+dist/
+
+# dependencies
+node_modules/
+
+# environment
 .env
 .env.*
 
-# Python verification cache
-__pycache__/
-*.py[cod]
-
-# Node (optional local tooling)
-node_modules/
-
-# OS & Editor
-.DS_Store
-Thumbs.db
+# editors
 .vscode/
 .idea/
+
+# system
+.DS_Store
+Thumbs.db
+
+# astro
+.astro/

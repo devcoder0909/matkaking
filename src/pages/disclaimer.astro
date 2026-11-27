@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { SITE } from '../config';
+import { generateBreadcrumbSchema, generateWebPageSchema } from '../utils/schema';
+
+const title = 'Disclaimer | Satta Matka Result Information Portal';
+const description =
+  'Read the informational disclaimer for SattaMatkaResult.online. This website is strictly a public data reference and does not promote gambling or betting.';
+const canonical = `${SITE.url}/disclaimer/`;
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Disclaimer' },
+];
+
+const schemas = [
+  generateWebPageSchema({ title, description, canonical }),
+  generateBreadcrumbSchema(breadcrumbs, canonical),
+];
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} schemas={schemas}>
+  <Header />
+
+  <main class="container">
+    <Breadcrumb items={breadcrumbs} />
+
+    <section class="portal-header">
+      <h1 class="page-h1">Disclaimer</h1>
+      <p class="portal-subtitle">
+        Important notice regarding the purely informational nature of SattaMatkaResult.online.
+      </p>
+    </section>
+
+    <section class="prose-section">
+      <h2>Informational &amp; Historical Reference Only</h2>
+      <p>
+        All market schedules, result figures, and external chart links displayed on SattaMatkaResult.online are provided strictly for informational and historical reference purposes. We are not affiliated with any lottery, gaming operator, or betting organization.
+      </p>
+      <h2>No Gambling or Financial Services</h2>
+      <p>
+        This website does not offer real-money gaming, wagering, deposits, withdrawals, user wallets, or paid tip memberships. Nothing published here constitutes financial, legal, or betting advice.
+      </p>
+      <h2>Jurisdictional Responsibility</h2>
+      <p>
+        Participation in Satta Matka or related wagering activities may be restricted or prohibited under local laws, including the Public Gambling Act in India. Visitors are solely responsible for understanding and complying with laws applicable in their jurisdiction.
+      </p>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>

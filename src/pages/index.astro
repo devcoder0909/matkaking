@@ -1,0 +1,186 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MarketGrid from '../components/MarketGrid.astro';
+import ResultCard from '../components/ResultCard.astro';
+import SEOContent from '../components/SEOContent.astro';
+import LiveHydrator from '../components/LiveHydrator.astro';
+import { SITE, CHART_BASE_URLS } from '../config';
+import { getFeaturedMarkets, markets } from '../data/markets';
+import { generateOrganizationSchema, generateWebSiteSchema } from '../utils/schema';
+
+const title = 'Satta Matka Result Today | Live Matka Results & Charts';
+const description = SITE.description;
+const canonical = `${SITE.url}/`;
+const featured = getFeaturedMarkets();
+
+const schemas = [generateWebSiteSchema(), generateOrganizationSchema()];
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} schemas={schemas}>
+  <Header />
+
+  <main class="container">
+    <section class="portal-header">
+      <h1 class="page-h1">Satta Matka Result Today</h1>
+      <p class="portal-subtitle">
+        Verified live Matka market results, IST open and close schedules, and historical Jodi &amp; Panel charts across {markets.length} markets.
+      </p>
+    </section>
+
+    <div class="sync-bar" role="status" aria-live="polite">
+      <div class="sync-meta">
+        <span>Date: <strong id="result-date-global">Today (IST)</strong></span>
+        <span>Last Sync: <strong id="last-sync">Checking...</strong></span>
+        <span>Source Updated: <strong id="source-modified">Checking...</strong></span>
+        <span class="sync-pill" id="sync-state">Connecting...</span>
+      </div>
+      <button type="button" class="btn-refresh" id="btn-refresh-results">Refresh Results</button>
+    </div>
+
+    <div class="controls-bar">
+      <input
+        type="search"
+        id="market-search"
+        class="search-input"
+        placeholder="Filter 188 markets (e.g., Kalyan, Main Bazar, Milan)..."
+        aria-label="Filter markets by name"
+      />
+      <div class="filter-tabs" role="group" aria-label="Filter markets by session">
+        <button type="button" class="filter-tab" data-filter="all" aria-pressed="true">All ({markets.length})</button>
+        <button type="button" class="filter-tab" data-filter="featured" aria-pressed="false">Featured ({featured.length})</button>
+        <button type="button" class="filter-tab" data-filter="morning" aria-pressed="false">Morning</button>
+        <button type="button" class="filter-tab" data-filter="day" aria-pressed="false">Day</button>
+        <button type="button" class="filter-tab" data-filter="night" aria-pressed="false">Night</button>
+      </div>
+    </div>
+
+    <section class="market-category" id="featured-section">
+      <div class="section-header">
+        <h2 class="section-heading">Featured Markets</h2>
+        <span class="section-count">{featured.length} popular markets</span>
+      </div>
+      <div class="market-grid">
+        {featured.map((market) => (
+          <ResultCard market={market} />
+        ))}
+      </div>
+    </section>
+
+    <div id="all-categories-wrapper">
+      <MarketGrid groupByCategory={true} />
+    </div>
+
+    <p id="no-filter-matches" class="is-hidden" style="padding:1rem;background:var(--color-bg-subtle);border:1px solid var(--color-border);border-radius:var(--radius-sm);color:var(--color-text-secondary);">
+      No markets match your current search filter. Clear the search box or select "All" to view all {markets.length} markets.
+    </p>
+
+    <section class="prose-section" aria-labelledby="charts-hub-heading">
+      <h2 id="charts-hub-heading">Jodi &amp; Panel Historical Charts</h2>
+      <p>
+        Explore historical record archives for verified markets. Jodi charts track two-digit pairs across calendar weeks, while Panel charts preserve full three-digit Open and Close Panna records.
+      </p>
+      <div class="link-grid" style="margin-top:0.85rem;">
+        <a class="link-pill" href="/jodi-chart/">All Jodi Charts <span>181 markets</span></a>
+        <a class="link-pill" href="/panel-chart/">All Panel Charts <span>181 markets</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/kalyan/`}>Kalyan Jodi Chart <span>View archive</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart <span>View archive</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/main-bazar/`}>Main Bazar Jodi Chart <span>View archive</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/main-bazar/`}>Main Bazar Panel Chart <span>View archive</span></a>
+      </div>
+    </section>
+
+    <SEOContent title="How Satta Matka Results, Panna, Jodi & Schedules Work" open={false}>
+      <h2>Understanding Result Notation</h2>
+      <p>
+        Standard Satta Matka market declarations follow the <strong>Open Panna – Jodi – Close Panna</strong> notation (for example, <code>459-80-460</code>). Each draw happens in two stages according to its official IST schedule:
+      </p>
+      <ul>
+        <li><strong>Open Result:</strong> Declared at the market's opening time. It consists of a 3-digit Panna and its single-digit Ank sum (displayed temporarily as <code>479-0*-***</code> while the close draw is still pending).</li>
+        <li><strong>Close Result &amp; Final Jodi:</strong> Declared at the closing time. The closing 3-digit Panna completes the second digit of the 2-digit Jodi pair.</li>
+        <li><strong>Waiting / Pending State:</strong> Before the open announcement, markets display <code>***-**-***</code> and are marked as Waiting rather than displaying outdated numbers as live.</li>
+      </ul>
+      <h3>Synchronization &amp; Data Integrity</h3>
+      <p>
+        Results are synchronized via an edge cache against verified public source records, displaying both the last successful check time and upstream modification timestamp. Historical archives are available per market inside our <a href="/jodi-chart/">Jodi Chart</a> and <a href="/panel-chart/">Panel Chart</a> directories.
+      </p>
+    </SEOContent>
+  </main>
+
+  <Footer />
+  <LiveHydrator />
+
+  <script is:inline>
+    (function () {
+      var searchEl = document.getElementById('market-search');
+      var tabs = document.querySelectorAll('.filter-tab');
+      var featuredSec = document.getElementById('featured-section');
+      var categorySecs = document.querySelectorAll('[data-category-section]');
+      var emptyMsg = document.getElementById('no-filter-matches');
+      var activeFilter = 'all';
+
+      function applyFilters() {
+        var q = (searchEl && searchEl.value ? searchEl.value : '').trim().toLowerCase();
+        var visibleCount = 0;
+
+        if (featuredSec) {
+          var showFeatured = (activeFilter === 'all' && !q) || activeFilter === 'featured';
+          featuredSec.classList.toggle('is-hidden', !showFeatured);
+          if (showFeatured) {
+            var fCards = featuredSec.querySelectorAll('[data-market]');
+            for (var i = 0; i < fCards.length; i++) {
+              var fname = fCards[i].getAttribute('data-search') || '';
+              var fMatch = !q || fname.indexOf(q) !== -1;
+              fCards[i].classList.toggle('is-hidden', !fMatch);
+              if (fMatch) visibleCount++;
+            }
+          }
+        }
+
+        for (var s = 0; s < categorySecs.length; s++) {
+          var sec = categorySecs[s];
+          var cat = sec.getAttribute('data-category-section');
+          if (activeFilter === 'featured') {
+            sec.classList.add('is-hidden');
+            continue;
+          }
+          if (activeFilter !== 'all' && activeFilter !== cat) {
+            sec.classList.add('is-hidden');
+            continue;
+          }
+          var cards = sec.querySelectorAll('[data-market]');
+          var secVisible = 0;
+          for (var k = 0; k < cards.length; k++) {
+            var name = cards[k].getAttribute('data-search') || '';
+            var match = !q || name.indexOf(q) !== -1;
+            cards[k].classList.toggle('is-hidden', !match);
+            if (match) {
+              secVisible++;
+              visibleCount++;
+            }
+          }
+          sec.classList.toggle('is-hidden', secVisible === 0);
+        }
+
+        if (emptyMsg) {
+          emptyMsg.classList.toggle('is-hidden', visibleCount > 0);
+        }
+      }
+
+      if (searchEl) {
+        searchEl.addEventListener('input', applyFilters);
+      }
+
+      for (var t = 0; t < tabs.length; t++) {
+        tabs[t].addEventListener('click', function () {
+          activeFilter = this.getAttribute('data-filter') || 'all';
+          for (var j = 0; j < tabs.length; j++) {
+            tabs[j].setAttribute('aria-pressed', tabs[j] === this ? 'true' : 'false');
+          }
+          applyFilters();
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

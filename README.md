@@ -1,35 +1,176 @@
-# Civic Historical & Legal Archive (Track A Static Scaffold)
+# Satta Matka Result (`sattamatkaresult.online`)
 
-> **Compliance Gate Status:** Track B (live results, third-party Matka charts, edge Worker scraping/proxy, and `dpbossss.com` embeds/links) is **halted and unimplemented** pending written Indian legal clearance under the *Promotion and Regulation of Online Gaming Act, 2025* / *2026 Rules* and express written source authorization.
+Ultra-fast, mobile-first, SEO-optimized **Satta Matka Results Information Portal** built on **Astro** (Static Site Generation), **Cloudflare Pages** (Free), and **Cloudflare Pages Functions / Workers** (Free) with zero database, zero admin panel, and zero paid dependencies.
 
-## What Is Included (Track A Only)
+---
 
-- **Static-First Frontend (`public/`)**: Semantic HTML5, single lightweight CSS design system (`public/assets/styles.css`), zero client-side JS, zero databases, zero logins, zero trackers.
-- **Neutral Placeholder Origin**: Canonical URLs, JSON-LD structured data, `public/sitemap.xml`, and `public/robots.txt` use the RFC 2606 placeholder `https://archive.example.org` while qualified Indian counsel reviews target-domain suitability (`sattamatkaresult.online`).
-- **Cloudflare Workers Static Assets / Pages Configuration**:
-  - `wrangler.toml`: Uses `[assets]` (`directory = "./public"`, `not_found_handling = "404-page"`, `html_handling = "auto-trailing-slash"`) so `npx wrangler deploy` in Cloudflare Workers Builds serves pure static files for free with zero Worker invocations, KV, or D1 bindings.
-  - `public/_headers`: Security headers (`Strict-Transport-Security`, `Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`), caching rules, and `X-Robots-Tag: noindex, nofollow` on `*.workers.dev` and `*.pages.dev`.
-  - `public/404.html`: Native `404` page with `<meta name="robots" content="noindex, nofollow">`.
-- **Automated Gate Validation (`scripts/validate_site.py` + `.github/workflows/validate.yml`)**: Validates HTML size, CSS size, Title ($\le 60$ chars), Meta Description (`120–158` chars), single `<h1>`, heading hierarchy, JSON-LD syntax, internal links, sitemap parity, and banned/ungated term exclusions.
+## 1. Architecture Overview
 
-## Local Verification
-
-```bash
-python scripts/validate_site.py
+```
+Public Sources (Primary / Secondary / Tertiary)
+  1. https://dpbossss.com/
+  2. https://dpbossss.net/
+  3. https://dpbosssattamatka.com/
+         │
+         │ Conditional HTTP (If-None-Match / If-Modified-Since, 4.5s timeout, 1 safe retry)
+         ▼
+Cloudflare Edge Endpoint (/api/results.json)
+  - Pages Function: functions/api/results.json.ts
+  - Optional Standalone Worker: worker/src/index.ts
+  - Shared Logic: src/lib/results-service.ts + src/lib/results-parser.ts
+  - Cache API: 60s primary edge cache + 6h last-verified fallback + isolate request dedup
+         │
+         │ Clean validated JSON (never fabricates missing digits)
+         ▼
+Astro Static Site (dist/ — 559 static HTML pages)
+  - Immediate First Paint (inlined critical CSS, zero external CSS/JS blocking)
+  - Client Hydration: src/components/LiveHydrator.astro (60s visibility-aware polling)
+  - Chart Archives: 181 Jodi + 181 Panel pages embedding permitted source charts via responsive iframe
 ```
 
-To preview locally with Wrangler (optional):
+### Cloudflare Free-Tier Compliance
+- **Cloudflare Pages Free**: Unlimited static bandwidth; 568 total output files (limit: 20,000 files/site); max file size ~264 KB (limit: 25 MiB); 500 builds/month.
+- **Cloudflare Workers / Pages Functions Free**: 100,000 requests/day, 10ms CPU/invocation. Edge Cache API (`60s` TTL), browser `max-age=30`, isolate request deduplication, conditional `304` checks, and `visibilityState`-gated polling keep origin requests and CPU minimal.
+- **No Database / No KV / No Paid APIs**: Zero storage costs; verified market catalog (`188` markets) is static JSON/TS compiled into the bundle.
 
+---
+
+## 2. Directory Structure
+
+```text
+├── .github/workflows/deploy.yml     # CI tests, typecheck, Astro build & Cloudflare Pages deploy
+├── functions/api/results.json.ts    # Cloudflare Pages Function for /api/results.json
+├── public/
+│   ├── _headers                     # Security & cache headers
+│   ├── _redirects                   # www → non-www (301), /kalyan-day-result/ → /kalyan-result/
+│   ├── api/results.json             # Static fallback JSON payload
+│   ├── favicon.svg                  # Brand SVG icon
+│   ├── manifest.json                # Web app manifest
+│   ├── og-default.png               # 1200x630 Open Graph share image
+│   └── robots.txt                   # Allows crawling, disallows /api/, points to sitemap-index.xml
+├── scripts/
+│   └── test-parser.mjs              # Unit & snapshot tests for HTML result parser
+├── src/
+│   ├── components/                  # Header, Footer, Breadcrumb, ResultCard, MarketGrid, ChartEmbed, LiveHydrator
+│   ├── data/
+│   │   ├── markets.json             # 188 verified markets with IST open/close schedules & chart availability
+│   │   ├── markets-catalog.ts       # Pure TS catalog for Worker/esbuild compatibility
+│   │   └── markets.ts               # Helpers, chronological sorting, related/adjacent market lookups
+│   ├── layouts/BaseLayout.astro     # Critical inline CSS, SEO meta, JSON-LD, optional GA4/GSC/CF beacons
+│   ├── lib/
+│   │   ├── results-parser.ts        # Sanitizing parser for full, partial (open-declared), & waiting formats
+│   │   └── results-service.ts       # Conditional HTTP, retries, multi-source failover, Cache API & dedup
+│   ├── pages/
+│   │   ├── index.astro              # Homepage (/)
+│   │   ├── markets.astro            # All 188 markets directory (/markets/)
+│   │   ├── [market]-result.astro    # 188 individual market pages (/{slug}-result/)
+│   │   ├── jodi-chart/              # Index + 181 verified Jodi chart pages (/jodi-chart/{slug}/)
+│   │   ├── panel-chart/             # Index + 181 verified Panel chart pages (/panel-chart/{slug}/)
+│   │   ├── about.astro, disclaimer.astro, privacy.astro, terms.astro, 404.astro
+│   └── utils/                       # schema.ts (JSON-LD), seo.ts (title/description/canonical guards)
+├── worker/                          # Optional standalone Worker configuration (wrangler.toml)
+├── astro.config.mjs                 # Site URL, trailingSlash: 'always', sitemap integration, inline CSS
+└── SEO-PLAN.md                      # Keyword-to-URL mapping & technical SEO architecture
+```
+
+---
+
+## 3. Local Development
+
+### Prerequisites
+- Node.js 20+ (tested on Node 24)
+- npm 10+
+
+### Run Locally
 ```bash
+# Install dependencies
+npm install
+
+# Run parser & validation tests
+node scripts/test-parser.mjs
+
+# Typecheck TypeScript
+npx tsc --noEmit
+
+# Start Astro dev server (serves public/api/results.json locally)
+npm run dev
+
+# Build production static output (dist/)
+npm run build
+
+# Preview production build
+npm run preview
+```
+
+### Test Live Edge API Locally (with Wrangler)
+```bash
+cd worker
+npm install
+npx tsc --noEmit
 npx wrangler dev
 ```
 
-## Cloudflare Workers Static Assets / Pages Deployment (After Legal & Domain Review)
+---
 
-1. Replace the placeholder origin `https://archive.example.org` across `public/` only after written legal clearance confirms your production domain.
-2. Push this directory to `https://github.com/devcoder0909/matkaonline.git` (`main` branch).
-3. In Cloudflare Dashboard → **Workers & Pages**:
-   - **Workers Builds (default `npx wrangler deploy`):** Connects directly to `devcoder0909/matkaonline` (`main`), reads `[assets]` from `wrangler.toml`, and serves `public/` as unlimited free static assets.
-   - **Classic Cloudflare Pages (optional alternative):** Use **Create** → **"Looking to deploy Pages? Get started"** → **Import an existing Git repository**, leave Build command empty, set Build output directory to `public`, and remove `npx wrangler deploy` as the deploy command.
-4. Migrate custom domain DNS off Hostinger LiteSpeed onto Cloudflare custom domains, and add a Cloudflare Redirect Rule (free tier) consolidating `www.<domain>` → `https://<domain>/` (`301`).
-5. Never commit secrets, API keys, or `.env` files to the repository.
+## 4. Deployment & Cloudflare Setup
+
+### Option A: Cloudflare Pages Connected to GitHub (Recommended)
+Because `functions/api/results.json.ts` lives inside the repository, **Cloudflare Pages deploys both the static Astro site AND the live `/api/results.json` edge function automatically**:
+
+1. Push the repository to GitHub (`https://github.com/devcoder0909/matkaking.git`).
+2. In **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git**, select the repository.
+3. Configure build settings:
+   - **Framework preset**: `Astro`
+   - **Build command**: `npm run build`
+   - **Build output directory**: `dist`
+   - **Environment variables (optional)**:
+     - `NODE_VERSION` = `24`
+     - `PUBLIC_GA4_ID` = your GA4 measurement ID (`G-...`)
+     - `PUBLIC_GSC_VERIFICATION` = your Google Search Console HTML meta token
+     - `PUBLIC_CF_BEACON_TOKEN` = your Cloudflare Web Analytics token
+4. **Custom Domain & DNS**:
+   - In the Pages project → **Custom domains**, add `sattamatkaresult.online` and `www.sattamatkaresult.online`.
+   - Cloudflare DNS automatically creates proxied `CNAME` records.
+   - `public/_redirects` redirects `https://www.sattamatkaresult.online/*` → `https://sattamatkaresult.online/:splat` with HTTP `301`.
+   - Under **SSL/TLS**, set mode to **Full (strict)** and enable **Always Use HTTPS**.
+
+### Option B: GitHub Actions Automated Deploy
+`.github/workflows/deploy.yml` runs `node scripts/test-parser.mjs`, `npx tsc --noEmit`, `npm run build`, and deploys via `wrangler pages deploy dist`. Configure repository secrets:
+- `CLOUDFLARE_ACCOUNT_ID`
+- `CLOUDFLARE_API_TOKEN`
+
+### Option C: Optional Standalone Worker (`worker/`)
+If deploying `/api/*` as an independent Worker rather than via Pages Functions:
+```bash
+cd worker
+npm install
+npx wrangler deploy
+```
+
+---
+
+## 5. Analytics & Search Monitoring (Free Tools)
+
+1. **Google Search Console**:
+   - Verify `sattamatkaresult.online` via Cloudflare DNS TXT record (recommended) or `PUBLIC_GSC_VERIFICATION`.
+   - Submit `https://sattamatkaresult.online/sitemap-index.xml`.
+   - Monitor Index Coverage, Core Web Vitals, CTR, and top market queries.
+2. **Bing Webmaster Tools**: Import properties from Google Search Console or verify via DNS, then submit `sitemap-index.xml`.
+3. **Cloudflare Web Analytics**: Enable in Cloudflare Dashboard → Analytics & Logs → Web Analytics, and optionally set `PUBLIC_CF_BEACON_TOKEN` (cookie-free RUM for LCP, INP, CLS).
+4. **Google Analytics 4 (Optional)**: Set `PUBLIC_GA4_ID` at build time if behavioral traffic reports are needed alongside Search Console.
+
+---
+
+## 6. Result Source Integration & Troubleshooting
+
+- **Result Formats Handled**:
+  - Full declaration (`459-80-460`) → marked `Declared` (`status: 'closed'`)
+  - Open-only declaration (`479-0`) → normalized to `479-0*-***` and marked `Live` (`status: 'live'`)
+  - Unannounced (`Loading...` / `***-**-***`) → marked `Waiting` (`status: 'waiting'`)
+- **Source Outage / Blocking**:
+  - `src/lib/results-service.ts` automatically fails over from `dpbossss.com` → `dpbossss.net` → `dpbosssattamatka.com`.
+  - If all three fail or return malformed HTML (`matchedCount < 20`), the endpoint serves the last-verified cached payload tagged `stale: true` and `source: 'cached-fallback'`, preserving original sync timestamps.
+- **If upstream HTML markup changes**:
+  - Fetch a sample of the updated source HTML and update regex matchers in `src/lib/results-parser.ts`, then run `node scripts/test-parser.mjs` before deploying.
+- **If chart iframes show fallback notice**:
+  - `dpbossss.com` currently serves chart pages without `X-Frame-Options` or `frame-ancestors` restrictions. If a visitor's browser/network blocks third-party frames or the source enables framing headers later, `ChartEmbed.astro` provides a direct `"Open Source Chart →"` link and explanatory fallback block.

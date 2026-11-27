@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import ChartEmbed from '../../components/ChartEmbed.astro';
+import { CHART_BASE_URLS } from '../../config';
+import {
+  categoryLabels,
+  formatDuration,
+  getJodiChartMarkets,
+  getMarketUrl,
+  getRelatedMarkets,
+  getTimeRange,
+  type Market,
+} from '../../data/markets';
+import { generateCanonical, getChartDescription, getChartTitle } from '../../utils/seo';
+import { generateBreadcrumbSchema, generateWebPageSchema } from '../../utils/schema';
+
+export function getStaticPaths() {
+  return getJodiChartMarkets().map((market) => ({
+    params: { market: market.chartSlug as string },
+    props: { market },
+  }));
+}
+
+interface Props {
+  market: Market;
+}
+
+const { market } = Astro.props;
+const title = getChartTitle(market, 'jodi');
+const description = getChartDescription(market, 'jodi');
+const canonical = generateCanonical(`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`);
+const related = getRelatedMarkets(market, 6).filter((m) => m.hasJodiChart && m.chartSlug);
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Jodi Charts', href: '/jodi-chart/' },
+  { label: `${market.name} Jodi Chart` },
+];
+
+const schemas = [
+  generateWebPageSchema({ title, description, canonical }),
+  generateBreadcrumbSchema(breadcrumbs, canonical),
+];
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} schemas={schemas}>
+  <Header />
+
+  <main class="container">
+    <Breadcrumb items={breadcrumbs} />
+
+    <section class="portal-header">
+      <h1 class="page-h1">{market.name} Jodi Chart</h1>
+      <p class="portal-subtitle">
+        Historical weekly Jodi pair archive for {market.name} ({categoryLabels[market.category]} &middot; {getTimeRange(market)} IST, {formatDuration(market.durationMinutes)} draw window).
+      </p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href={getMarketUrl(market.slug)}>Today's {market.name} Result</a>
+        {market.hasPanelChart && market.chartSlug && (
+          <a class="btn" href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}>
+            View {market.name} Panel Chart &rarr;
+          </a>
+        )}
+      </div>
+    </section>
+
+    <ChartEmbed market={market} type="jodi" />
+
+    <section class="prose-section">
+      <h2>How to Read the {market.name} Jodi Chart</h2>
+      <p>
+        Each cell in the {market.name} Jodi record displays the 2-digit pair resulting from the daily open draw at {market.openTimeDisplay} IST and close draw at {market.closeTimeDisplay} IST. Rows represent calendar weeks from Monday through Sunday, enabling quick scanning of past daily outcomes.
+      </p>
+      <p>
+        For the complete 3-digit open and close Panna numbers alongside every Jodi pair, switch to the <a href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}>{market.name} Panel Chart</a> or check today's synchronized declaration on the <a href={getMarketUrl(market.slug)}>{market.name} Result Page</a>.
+      </p>
+    </section>
+
+    {related.length > 0 && (
+      <section style="margin-bottom:var(--space-xl);">
+        <div class="section-header">
+          <h2 class="section-heading">Related {categoryLabels[market.category]} Jodi Charts</h2>
+          <a href="/jodi-chart/" style="font-size:0.85rem;font-weight:600;">All Jodi Charts &rarr;</a>
+        </div>
+        <div class="link-grid">
+          {related.map((rel) => (
+            <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/${rel.chartSlug}/`}>
+              {rel.name} Jodi Chart <span>{rel.openTimeDisplay}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </main>
+
+  <Footer />
+</BaseLayout>

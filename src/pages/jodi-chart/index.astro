@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { CHART_BASE_URLS, SITE } from '../../config';
+import { getJodiChartMarkets, getMarketUrl } from '../../data/markets';
+import { generateBreadcrumbSchema, generateWebPageSchema } from '../../utils/schema';
+
+const chartMarkets = getJodiChartMarkets();
+const title = 'Jodi Chart | Satta Matka Jodi Records for All Markets';
+const description =
+  'Browse verified Satta Matka Jodi chart archives across 181 markets including Kalyan, Main Bazar, Milan Day, Rajdhani, Sridevi, and Time Bazar.';
+const canonical = `${SITE.url}/jodi-chart/`;
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Jodi Charts' },
+];
+
+const schemas = [
+  generateWebPageSchema({ title, description, canonical }),
+  generateBreadcrumbSchema(breadcrumbs, canonical),
+];
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} schemas={schemas}>
+  <Header />
+
+  <main class="container">
+    <Breadcrumb items={breadcrumbs} />
+
+    <section class="portal-header">
+      <h1 class="page-h1">Satta Matka Jodi Charts ({chartMarkets.length} Markets)</h1>
+      <p class="portal-subtitle">
+        Historical two-digit Jodi pair records organized across weekly tables for every supported market. Select any market below to open its integrated Jodi chart and IST schedule.
+      </p>
+    </section>
+
+    <div class="controls-bar">
+      <input
+        type="search"
+        id="jodi-search"
+        class="search-input"
+        placeholder="Filter 181 Jodi charts by market name..."
+        aria-label="Filter Jodi charts"
+      />
+      <a class="btn" href="/panel-chart/">Switch to Panel Charts &rarr;</a>
+    </div>
+
+    <div class="link-grid" id="jodi-list">
+      {chartMarkets.map((market) => (
+        <a
+          class="link-pill"
+          href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}
+          data-chart-search={market.name.toLowerCase()}
+        >
+          <span><strong style="color:var(--color-text);">{market.name}</strong></span>
+          <span>{market.openTimeDisplay} – {market.closeTimeDisplay}</span>
+        </a>
+      ))}
+    </div>
+
+    <section class="prose-section">
+      <h2>What Is a Satta Matka Jodi Chart?</h2>
+      <p>
+        A Jodi chart compiles the two-digit final outcome (<code>00</code> to <code>99</code>) for each active trading day across Monday through Sunday. The first digit derives from the Opening Panna sum, while the second digit comes from the Closing Panna sum.
+      </p>
+      <p>
+        Looking for full three-digit Open and Close Panna breakdowns? Visit our <a href="/panel-chart/">Panel Charts Directory</a> or return to <a href={getMarketUrl('kalyan')}>Kalyan Result Today</a>.
+      </p>
+    </section>
+  </main>
+
+  <Footer />
+
+  <script is:inline>
+    (function () {
+      var input = document.getElementById('jodi-search');
+      var items = document.querySelectorAll('#jodi-list [data-chart-search]');
+      if (!input) return;
+      input.addEventListener('input', function () {
+        var q = input.value.trim().toLowerCase();
+        for (var i = 0; i < items.length; i++) {
+          var nm = items[i].getAttribute('data-chart-search') || '';
+          items[i].classList.toggle('is-hidden', Boolean(q) && nm.indexOf(q) === -1);
+        }
+      });
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { SITE } from '../config';
+import { generateBreadcrumbSchema, generateWebPageSchema } from '../utils/schema';
+
+const title = 'Terms of Use | Satta Matka Result';
+const description =
+  'Terms of use governing access to informational Satta Matka schedules, synchronized results, and chart navigation on SattaMatkaResult.online.';
+const canonical = `${SITE.url}/terms/`;
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Terms of Use' },
+];
+
+const schemas = [
+  generateWebPageSchema({ title, description, canonical }),
+  generateBreadcrumbSchema(breadcrumbs, canonical),
+];
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} schemas={schemas}>
+  <Header />
+
+  <main class="container">
+    <Breadcrumb items={breadcrumbs} />
+
+    <section class="portal-header">
+      <h1 class="page-h1">Terms of Use</h1>
+      <p class="portal-subtitle">
+        Conditions for accessing public result summaries and chart links on SattaMatkaResult.online.
+      </p>
+    </section>
+
+    <section class="prose-section">
+      <h2>Acceptance of Terms</h2>
+      <p>
+        By accessing SattaMatkaResult.online, you acknowledge that all published market schedules and result records are presented "as is" for informational reference only, without warranties regarding real-time zero-second upstream availability.
+      </p>
+      <h2>Permitted Usage</h2>
+      <p>
+        Visitors may browse market pages, view schedules, and navigate to linked chart archives for personal informational reference. Automated abusive scraping that degrades edge service availability is prohibited.
+      </p>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>

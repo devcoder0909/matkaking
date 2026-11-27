@@ -1,0 +1,190 @@
+---
+interface Props {
+  singleMarketSlug?: string;
+}
+
+const { singleMarketSlug = '' } = Astro.props;
+---
+
+<script is:inline define:vars={{ singleMarketSlug }}>
+  (function () {
+    var API_URL = '/api/results.json';
+    var POLL_MS = 60000;
+    var pollCount = 0;
+    var MAX_POLLS = 60;
+    var inFlight = false;
+
+    function formatIstTime(iso) {
+      if (!iso) return 'Unavailable';
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return iso;
+      return d.toLocaleTimeString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true,
+      }) + ' IST';
+    }
+
+    function formatIstDate(iso) {
+      var d = iso ? new Date(iso) : new Date();
+      if (isNaN(d.getTime())) d = new Date();
+      return d.toLocaleDateString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      });
+    }
+
+    function statusLabel(status, stale) {
+      if (stale && status !== 'waiting') return 'Cached';
+      if (status === 'live') return 'Live';
+      if (status === 'closed') return 'Declared';
+      return 'Waiting';
+    }
+
+    function applyResultToCard(card, item, stale, lastSync) {
+      var openEl = card.querySelector('.res-open');
+      var jodiEl = card.querySelector('.res-jodi');
+      var closeEl = card.querySelector('.res-close');
+      if (openEl) openEl.textContent = item.open;
+      if (jodiEl) jodiEl.textContent = item.jodi;
+      if (closeEl) closeEl.textContent = item.close;
+
+      var statusEl = card.querySelector('.status-indicator');
+      if (statusEl) {
+        var effectiveStatus = stale && item.status === 'live' ? 'waiting' : item.status;
+        statusEl.setAttribute('data-status', effectiveStatus);
+        var txtEl = statusEl.querySelector('.status-text');
+        if (txtEl) txtEl.textContent = statusLabel(item.status, stale);
+      }
+
+      var dateEl = card.querySelector('.result-date');
+      if (dateEl) dateEl.textContent = formatIstDate(lastSync);
+
+      var updEl = card.querySelector('.result-updated');
+      if (updEl) {
+        updEl.textContent = lastSync
+          ? (stale ? 'Cached ' : 'Synced ') + formatIstTime(lastSync)
+          : 'Awaiting source';
+      }
+    }
+
+    function applyResultToDetail(item, data) {
+      var box = document.querySelector('[data-detail-market="' + singleMarketSlug + '"]');
+      if (!box) return;
+
+      var openEl = box.querySelector('.res-open');
+      var jodiEl = box.querySelector('.res-jodi');
+      var closeEl = box.querySelector('.res-close');
+      if (openEl) openEl.textContent = item.open;
+      if (jodiEl) jodiEl.textContent = item.jodi;
+      if (closeEl) closeEl.textContent = item.close;
+
+      var statusEl = box.querySelector('.status-indicator');
+      if (statusEl) {
+        var effectiveStatus = data.stale && item.status === 'live' ? 'waiting' : item.status;
+        statusEl.setAttribute('data-status', effectiveStatus);
+        var txtEl = statusEl.querySelector('.status-text');
+        if (txtEl) txtEl.textContent = statusLabel(item.status, data.stale);
+      }
+
+      var dateEl = document.getElementById('detail-date');
+      if (dateEl) dateEl.textContent = formatIstDate(data.lastSync);
+
+      var syncEl = document.getElementById('detail-sync');
+      if (syncEl) {
+        syncEl.textContent = data.lastSync
+          ? formatIstTime(data.lastSync) + (data.stale ? ' (Cached Fallback)' : '')
+          : 'Unavailable';
+      }
+    }
+
+    function updateSyncBar(data) {
+      var syncEl = document.getElementById('last-sync');
+      if (syncEl) {
+        syncEl.textContent = data.lastSync ? formatIstTime(data.lastSync) : 'Unavailable';
+      }
+      var dateEl = document.getElementById('result-date-global');
+      if (dateEl) {
+        dateEl.textContent = formatIstDate(data.lastSync || data.checkedAt);
+      }
+      var srcModEl = document.getElementById('source-modified');
+      if (srcModEl) {
+        srcModEl.textContent = data.sourceLastModified
+          ? formatIstTime(data.sourceLastModified)
+          : 'Not provided by source';
+      }
+      var pill = document.getElementById('sync-state');
+      if (pill) {
+        if (data.source === 'unavailable') {
+          pill.setAttribute('data-state', 'stale');
+          pill.textContent = 'Source Unavailable';
+        } else if (data.stale) {
+          pill.setAttribute('data-state', 'stale');
+          pill.textContent = 'Cached Fallback';
+        } else {
+          pill.setAttribute('data-state', 'fresh');
+          pill.textContent = 'Verified Sync';
+        }
+      }
+    }
+
+    async function fetchResults() {
+      if (inFlight) return;
+      inFlight = true;
+      try {
+        var res = await fetch(API_URL, { headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var data = await res.json();
+        if (!data || !Array.isArray(data.results)) return;
+
+        updateSyncBar(data);
+
+        var map = Object.create(null);
+        for (var i = 0; i < data.results.length; i++) {
+          map[data.results[i].slug] = data.results[i];
+        }
+
+        if (singleMarketSlug && map[singleMarketSlug]) {
+          applyResultToDetail(map[singleMarketSlug], data);
+        }
+
+        var cards = document.querySelectorAll('[data-market]');
+        for (var j = 0; j < cards.length; j++) {
+          var card = cards[j];
+          var slug = card.getAttribute('data-market');
+          if (slug && map[slug]) {
+            applyResultToCard(card, map[slug], Boolean(data.stale), data.lastSync);
+          }
+        }
+      } catch (e) {
+        var pill = document.getElementById('sync-state');
+        if (pill && pill.textContent === 'Connecting...') {
+          pill.setAttribute('data-state', 'stale');
+          pill.textContent = 'Sync Pending';
+        }
+      } finally {
+        inFlight = false;
+      }
+    }
+
+    fetchResults();
+
+    var refreshBtn = document.getElementById('btn-refresh-results');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', function () {
+        fetchResults();
+      });
+    }
+
+    setInterval(function () {
+      if (document.visibilityState === 'visible' && pollCount < MAX_POLLS) {
+        pollCount++;
+        fetchResults();
+      }
+    }, POLL_MS);
+  })();
+</script>

@@ -1,0 +1,87 @@
+---
+import { markets, getMarketUrl } from '../data/markets';
+import { CHART_BASE_URLS } from '../config';
+
+const currentYear = new Date().getFullYear();
+
+const popularSlugs = [
+  'kalyan',
+  'kalyan-morning',
+  'kalyan-night',
+  'main-bazar',
+  'milan-day',
+  'milan-night',
+  'rajdhani-day',
+  'rajdhani-night',
+];
+
+const popularMarkets = popularSlugs
+  .map((s) => markets.find((m) => m.slug === s))
+  .filter((m): m is NonNullable<typeof m> => Boolean(m));
+
+const chartLinks = [
+  { label: 'Kalyan Jodi Chart', href: `${CHART_BASE_URLS.jodi}/kalyan/` },
+  { label: 'Main Bazar Jodi Chart', href: `${CHART_BASE_URLS.jodi}/main-bazar/` },
+  { label: 'Milan Day Jodi Chart', href: `${CHART_BASE_URLS.jodi}/milan-day/` },
+  { label: 'Kalyan Panel Chart', href: `${CHART_BASE_URLS.panel}/kalyan/` },
+  { label: 'Main Bazar Panel Chart', href: `${CHART_BASE_URLS.panel}/main-bazar/` },
+  { label: 'Rajdhani Night Panel Chart', href: `${CHART_BASE_URLS.panel}/rajdhani-night/` },
+];
+
+const infoLinks = [
+  { label: 'All 188 Markets', href: '/markets/' },
+  { label: 'All Jodi Charts', href: '/jodi-chart/' },
+  { label: 'All Panel Charts', href: '/panel-chart/' },
+  { label: 'About Platform', href: '/about/' },
+  { label: 'Disclaimer', href: '/disclaimer/' },
+  { label: 'Privacy Policy', href: '/privacy/' },
+];
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul>
+          {infoLinks.map(({ label, href }) => (
+            <li><a href={href}>{label}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Popular Results</h4>
+        <ul>
+          {popularMarkets.map((market) => (
+            <li><a href={getMarketUrl(market.slug)}>{market.name} Result</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Historical Charts</h4>
+        <ul>
+          {chartLinks.map(({ label, href }) => (
+            <li><a href={href}>{label}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Portal Scope</h4>
+        <p style="font-size:0.85rem;color:var(--color-text-secondary);line-height:1.65;">
+          SattaMatkaResult.online is an informational portal publishing verified public Matka market timings, synchronized draw results, and historical Jodi and Panel chart archives.
+        </p>
+      </div>
+    </div>
+
+    <div class="footer-disclaimer">
+      <strong>Informational Disclaimer:</strong> This website publishes publicly available Satta Matka result records strictly for informational and historical reference purposes. We do not conduct gambling, accept wagers, offer betting tips, or facilitate financial transactions. Users are responsible for complying with applicable local laws.
+    </div>
+
+    <div class="footer-bottom">
+      &copy; {currentYear} SattaMatkaResult.online — Informational Results Portal
+    </div>
+  </div>
+</footer>
