@@ -167,4 +167,70 @@ console.log(`720-row Panel SSR (!full) sanitized in ${elapsedMs.toFixed(2)}ms`);
 assert.ok(bigRecent && bigRecent.shownRows === 208 && bigRecent.totalRows === 720);
 assert.ok(elapsedMs < 10, `Expected <10ms SSR parse CPU for 720-row chart, got ${elapsedMs.toFixed(2)}ms`);
 
+// Regression tests: live ticker scoping, off-window partial results, weekend schedules, and broken-tbody charts
+const { parseSourceHtml: parseHtml, isWithinLiveWindow: checkLiveWindow } = await import('../src/lib/results-parser.ts');
+const { MARKETS_CATALOG: catalogList } = await import('../src/data/markets-catalog.ts');
+
+const offWindowHtml = `
+  <div class="lv-mc">Sabse Tezz Live Result Yahi Milega<br></div>
+  <div class="tkt-val">
+    <div><h4>MADHUR NIGHT</h4><span>166-3</span><p>08:30 PM &nbsp;&nbsp; 10:30 PM</p></div>
+    <div><h4>SRIDEVI</h4><span>170-86-268</span><p>11:35 AM &nbsp;&nbsp; 12:35 PM</p></div>
+  </div>
+`;
+// 2026-11-28 02:35 AM IST (UTC 2026-11-27T21:05:00Z): MADHUR NIGHT closed 4h earlier
+const parsedOff = parseHtml(offWindowHtml, '2026-11-27T21:05:00.000Z');
+const madhurOff = parsedOff.results.find((r) => r.slug === 'madhur-night');
+assert.strictEqual(madhurOff?.status, 'closed', 'Off-window partial NNN-N outside lv-mc must be closed');
+assert.strictEqual(parsedOff.results.filter((r) => r.status === 'live').length, 0, 'Must report 0 LIVE off-window');
+
+// 2026-11-27 09:15 PM IST (UTC 2026-11-27T15:45:00Z): MADHUR NIGHT is inside open-close window on Friday
+const parsedActive = parseHtml(offWindowHtml, '2026-11-27T15:45:00.000Z');
+const madhurActive = parsedActive.results.find((r) => r.slug === 'madhur-night');
+assert.strictEqual(madhurActive?.status, 'live', 'In-window partial NNN-N must be live');
+
+// Explicit .lv-mc live ticker must stay scoped to .lv-mc without leaking into lower board
+const scopedTickerHtml = `
+  <div class="lv-mc"><span class="h8">MADHUR NIGHT</span><span class="h9">166-3</span></div>
+  <div class="tkt-val"><h4>RATAN DAY</h4><span>240-6</span><p>04:10 PM &nbsp;&nbsp; 06:10 PM</p></div>
+`;
+const parsedScoped = parseHtml(scopedTickerHtml, '2026-11-27T21:05:00.000Z');
+assert.strictEqual(parsedScoped.results.find((r) => r.slug === 'madhur-night')?.status, 'live');
+assert.strictEqual(parsedScoped.results.find((r) => r.slug === 'ratan-day')?.status, 'closed');
+
+// Verify ratan-day timing and Mon-Sat vs Mon-Sun Sunday window behavior
+const ratanDay = catalogList.find((m) => m.slug === 'ratan-day');
+assert.ok(ratanDay && ratanDay.openTime === '16:10' && ratanDay.closeTime === '18:10');
+assert.strictEqual(ratanDay.openTimeDisplay, '4:10 PM');
+assert.strictEqual(ratanDay.closeTimeDisplay, '6:10 PM');
+
+const timeBazar = catalogList.find((m) => m.slug === 'time-bazar');
+const mainBazarMorning = catalogList.find((m) => m.slug === 'main-bazar-morning');
+assert.strictEqual(checkLiveWindow(timeBazar, '2026-11-29T08:00:00.000Z'), false, 'time-bazar (6d) must not be live on Sunday 1:30 PM IST');
+assert.strictEqual(checkLiveWindow(mainBazarMorning, '2026-11-29T06:45:00.000Z'), true, 'main-bazar-morning (7d) must be live on Sunday 12:15 PM IST');
+
+// Stray mid-table </tbody> must not truncate rows after it (sridevi-jodi regression)
+const strayTbodyHtml = `
+  <table class="panel-chart chart-table">
+    <tbody>
+      <tr><td>11</td><td>22</td><td>33</td><td>44</td><td>55</td><td>66</td><td>77</td></tr>
+      <tr><td>80</td><td>64</td><td>69</td><td>79</td><td>88</td><td>24</td><td>15</td></tr>
+    </tbody>
+    <tr><td>16</td><td>81</td><td>94</td><td>68</td><td>86</td><td></td><td></td></tr>
+  </table>
+`;
+const strayOut = sanitizeChartTableHtml(strayTbodyHtml, 'jodi', true);
+assert.ok(strayOut && strayOut.totalRows === 3 && strayOut.shownRows === 3, 'Must preserve all rows after stray </tbody>');
+assert.ok(strayOut.html.includes('94'), 'Must retain latest row 94 after stray </tbody>');
+
+// 6-day Panel header with first-week 5-day partial body must preserve all 6 days (bangalore-day regression)
+const partial6dHtml = `
+  <table class="panel-chart chart-table">
+    <thead><tr><th>Date</th><th colspan="3">Mon</th><th colspan="3">Tue</th><th colspan="3">Wed</th><th colspan="3">Thu</th><th colspan="3">Fri</th><th colspan="3">Sat</th></tr></thead>
+    <tbody><tr><td>23/11/2026<br/>to<br/>28/11/2026</td><td>1<br>2<br>3</td><td>60</td><td>4<br>5<br>6</td><td>1<br>2<br>3</td><td>60</td><td>4<br>5<br>6</td><td>1<br>2<br>3</td><td>60</td><td>4<br>5<br>6</td><td>1<br>2<br>3</td><td>60</td><td>4<br>5<br>6</td><td>1<br>2<br>3</td><td>60</td><td>4<br>5<br>6</td></tr></tbody>
+  </table>
+`;
+const partial6dOut = sanitizeChartTableHtml(partial6dHtml, 'panel', false);
+assert.ok(partial6dOut && partial6dOut.daysCount === 6 && partial6dOut.html.includes('Sat'), 'Must keep Sat header on 6-day market even with 5d partial body');
+
 console.log('All parser tests passed!');

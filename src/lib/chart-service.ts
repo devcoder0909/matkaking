@@ -182,28 +182,35 @@ function cleanRowMarkup(rawRow: string): CleanedRow {
     const cleanInner = stripCellHtmlFast(innerRaw);
 
     let isRed = false;
-    if (
-      (tdAttrs.length > 0 && (tdAttrs.indexOf('class') !== -1 || tdAttrs.indexOf('CLASS') !== -1 || tdAttrs.indexOf('color') !== -1 || tdAttrs.indexOf('COLOR') !== -1)) ||
-      innerRaw.indexOf('class') !== -1 ||
-      innerRaw.indexOf('color') !== -1
-    ) {
-      isRed =
-        /\bclass\s*=\s*["'][^"']*\br\b[^"']*["']/i.test(tdAttrs) ||
-        (innerRaw.indexOf('class') !== -1 && /\bclass\s*=\s*["'][^"']*\br\b[^"']*["']/i.test(innerRaw)) ||
-        /color\s*:\s*(red|#ff00|#cb20|#d904|#e21b)/i.test(tdAttrs + innerRaw);
-    }
-
     let attrStr = '';
-    if (tdAttrs.indexOf('col') !== -1 || tdAttrs.indexOf('COL') !== -1) {
-      const cm = tdAttrs.match(/\bcolspan\s*=\s*["']?(\d+)["']?/i);
-      if (cm) {
-        attrStr += ` colspan="${cm[1]}"`;
-        hasColspan = true;
+    const trimmedAttr = tdAttrs.trim();
+    if (trimmedAttr.length === 0 || trimmedAttr === 'class=""' || trimmedAttr === "class=''") {
+      if (innerRaw.indexOf('<') !== -1 && (innerRaw.indexOf('class') !== -1 || innerRaw.indexOf('color') !== -1)) {
+        isRed =
+          /\bclass\s*=\s*["'][^"']*\br\b[^"']*["']/i.test(innerRaw) ||
+          /color\s*:\s*(red|#ff00|#cb20|#d904|#e21b)/i.test(innerRaw);
       }
-    }
-    if (tdAttrs.indexOf('row') !== -1 || tdAttrs.indexOf('ROW') !== -1) {
-      const rm = tdAttrs.match(/\browspan\s*=\s*["']?(\d+)["']?/i);
-      if (rm) attrStr += ` rowspan="${rm[1]}"`;
+    } else if (trimmedAttr === 'class="r"' || trimmedAttr === "class='r'") {
+      isRed = true;
+    } else {
+      const lowerAttr = tdAttrs.toLowerCase();
+      if (lowerAttr.indexOf('class') !== -1 || lowerAttr.indexOf('color') !== -1 || innerRaw.indexOf('class') !== -1 || innerRaw.indexOf('color') !== -1) {
+        isRed =
+          /\bclass\s*=\s*["'][^"']*\br\b[^"']*["']/i.test(tdAttrs) ||
+          (innerRaw.indexOf('class') !== -1 && /\bclass\s*=\s*["'][^"']*\br\b[^"']*["']/i.test(innerRaw)) ||
+          /color\s*:\s*(red|#ff00|#cb20|#d904|#e21b)/i.test(tdAttrs + innerRaw);
+      }
+      if (lowerAttr.indexOf('col') !== -1) {
+        const cm = tdAttrs.match(/\bcolspan\s*=\s*["']?(\d+)["']?/i);
+        if (cm) {
+          attrStr += ` colspan="${cm[1]}"`;
+          hasColspan = true;
+        }
+      }
+      if (lowerAttr.indexOf('row') !== -1) {
+        const rm = tdAttrs.match(/\browspan\s*=\s*["']?(\d+)["']?/i);
+        if (rm) attrStr += ` rowspan="${rm[1]}"`;
+      }
     }
     if (isRed) attrStr += ' class="r"';
 
@@ -294,11 +301,9 @@ export function sanitizeChartTableHtml(
   const theadEnd = theadStart !== -1 ? lowerTable.indexOf('</thead>', theadStart) : -1;
   const theadRaw = theadStart !== -1 && theadEnd !== -1 ? rawTable.slice(theadStart, theadEnd + 8) : '';
 
-  const tbodyStart = lowerTable.indexOf('<tbody');
-  const tbodyEnd = tbodyStart !== -1 ? lowerTable.indexOf('</tbody>', tbodyStart) : -1;
-  const tbodySliceEnd = tbodyEnd !== -1 ? tbodyEnd + 8 : rawTable.length;
-  const tbodyRaw = tbodyStart !== -1 ? rawTable.slice(tbodyStart, tbodySliceEnd) : rawTable;
-  const lowerTbody = tbodyStart !== -1 ? lowerTable.slice(tbodyStart, tbodySliceEnd) : lowerTable;
+  const bodySliceStart = theadEnd !== -1 ? theadEnd + 8 : 0;
+  const tbodyRaw = rawTable.slice(bodySliceStart);
+  const lowerTbody = lowerTable.slice(bodySliceStart);
 
   const { totalRows, slicedRows: targetSlices } = extractRawTableRows(
     tbodyRaw,
@@ -313,15 +318,27 @@ export function sanitizeChartTableHtml(
   if (cleanedRows.length === 0) return null;
 
   let maxTds = 0;
-  for (let i = 0; i < Math.min(cleanedRows.length, 20); i++) {
-    if (cleanedRows[i].tdCount > maxTds) maxTds = cleanedRows[i].tdCount;
+  const sampleStart = Math.max(0, cleanedRows.length - 25);
+  for (let i = sampleStart; i < cleanedRows.length; i++) {
+    if (!cleanedRows[i].hasColspan && cleanedRows[i].tdCount > maxTds) {
+      maxTds = cleanedRows[i].tdCount;
+    }
+  }
+  if (maxTds === 0) {
+    for (let i = 0; i < Math.min(cleanedRows.length, 25); i++) {
+      if (cleanedRows[i].tdCount > maxTds) maxTds = cleanedRows[i].tdCount;
+    }
   }
 
-  let daysCount = type === 'panel' ? Math.round((maxTds - 1) / 3) : maxTds;
-  if (daysCount < 5 || daysCount > 7) {
-    const thCount = (theadRaw.match(/<th\b/gi) || []).length;
-    daysCount = type === 'panel' ? Math.max(5, Math.min(7, thCount - 1)) : Math.max(5, Math.min(7, thCount));
+  const headerThCount = (theadRaw.match(/<th\b/gi) || []).length;
+  const headerDaysCount = type === 'panel' ? headerThCount - 1 : headerThCount;
+  const validHeaderDays = headerDaysCount >= 5 && headerDaysCount <= 7 ? headerDaysCount : 0;
+
+  let bodyDaysCount = type === 'panel' ? Math.round((maxTds - 1) / 3) : maxTds;
+  if (bodyDaysCount < 5 || bodyDaysCount > 7) {
+    bodyDaysCount = validHeaderDays || 6;
   }
+  const daysCount = Math.max(5, Math.min(7, Math.max(bodyDaysCount, validHeaderDays)));
 
   const expectedColCount = type === 'panel' ? 1 + daysCount * 3 : daysCount;
   const rowsToRender = cleanedRows.map((cr) => {
@@ -332,7 +349,6 @@ export function sanitizeChartTableHtml(
     return cr.html;
   });
 
-  const headerThCount = (theadRaw.match(/<th\b/gi) || []).length;
   const expectedThCount = type === 'panel' ? daysCount + 1 : daysCount;
   const cleanThead =
     theadRaw && headerThCount === expectedThCount
@@ -417,10 +433,10 @@ export async function getNativeChartHtml(
 
   const modeKey = full ? 'full' : 'recent';
   const cache = getCacheApi();
-  const primaryKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-v4.json`, {
+  const primaryKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-v5.json`, {
     method: 'GET',
   });
-  const fallbackKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-fb-v4.json`, {
+  const fallbackKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-fb-v5.json`, {
     method: 'GET',
   });
 

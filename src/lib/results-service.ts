@@ -298,8 +298,8 @@ export async function getLiveResultsPayload(
 ): Promise<{ payload: ApiPayload | null; cacheHit: boolean }> {
   const cacheTtl = Math.max(30, parseInt(env.CACHE_TTL || '45', 10) || 45);
   const cache = getCacheApi();
-  const internalKey = new Request(`${origin}/__internal/live-results-v2.json`, { method: 'GET' });
-  const fallbackKey = new Request(`${origin}/__internal/live-results-fallback-v2.json`, {
+  const internalKey = new Request(`${origin}/__internal/live-results-v3.json`, { method: 'GET' });
+  const fallbackKey = new Request(`${origin}/__internal/live-results-fallback-v3.json`, {
     method: 'GET',
   });
 

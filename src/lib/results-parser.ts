@@ -9,6 +9,7 @@ export interface MarketMeta {
   openTimeDisplay: string;
   closeTimeDisplay: string;
   category: 'morning' | 'day' | 'night';
+  tradingDays?: 5 | 6 | 7;
 }
 
 export interface MarketResult {
@@ -137,6 +138,56 @@ export function parseResultValue(rawValue: string): ParsedNumbers | null {
   return null;
 }
 
+function toMinutesHHMM(hhmm: string): number {
+  const [h, m] = hhmm.split(':').map(Number);
+  return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
+}
+
+function isTradingWeekday(tradingDays: 5 | 6 | 7 = 7, istDayOfWeek: number): boolean {
+  // istDayOfWeek: 0=Sun, 1=Mon, ..., 5=Fri, 6=Sat
+  if (tradingDays === 5) return istDayOfWeek >= 1 && istDayOfWeek <= 5;
+  if (tradingDays === 6) return istDayOfWeek >= 1 && istDayOfWeek <= 6;
+  return true;
+}
+
+/**
+ * Checks if timestamp (converted to IST UTC+05:30) falls within a market's active draw window
+ * (-20m before Open to +35m after Close) on a valid trading day.
+ */
+export function isWithinLiveWindow(meta: MarketMeta, timestampIso: string): boolean {
+  const parsedMs = Date.parse(timestampIso);
+  if (!Number.isFinite(parsedMs)) return true;
+  const ist = new Date(parsedMs + 330 * 60 * 1000);
+  const istMins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  const istDay = ist.getUTCDay();
+  const prevDay = (istDay + 6) % 7;
+  const days = meta.tradingDays || 7;
+
+  const openMin = toMinutesHHMM(meta.openTime);
+  const closeMin = toMinutesHHMM(meta.closeTime);
+  const openEdge = openMin - 20;
+
+  if (closeMin <= openMin) {
+    // Overnight schedule (e.g. 21:55 -> 00:05)
+    const endOvernight = closeMin + 1440 + 35;
+    if (istMins >= openEdge) {
+      return isTradingWeekday(days, istDay);
+    }
+    if (istMins < 360) {
+      const adj = istMins + 1440;
+      return adj >= openEdge && adj <= endOvernight && isTradingWeekday(days, prevDay);
+    }
+    return false;
+  }
+
+  const closeEdge = closeMin + 35;
+  if (closeEdge > 1440 && istMins < 120) {
+    // Late evening closing spillover slightly past midnight IST (e.g. 23:45 + 35m = 00:20)
+    return istMins + 1440 <= closeEdge && isTradingWeekday(days, prevDay);
+  }
+  return istMins >= openEdge && istMins <= closeEdge && isTradingWeekday(days, istDay);
+}
+
 /**
  * Parse source HTML from dpbossss.com / dpbossss.net / dpbosssattamatka.com.
  * Extracts both live ticker (<div class="lv-mc">) and full market cards (<h4>+<span>+<p>).
@@ -147,35 +198,39 @@ export function parseSourceHtml(html: string, timestamp: string): {
 } {
   const bySlug = new Map<string, MarketResult>();
 
-  // 1. Parse live ticker section (<span class="h8">NAME</span><span class="h9">VAL</span>)
-  const tickerRegex =
-    /<span[^>]*class=["'][^"']*\bh8\b[^"']*["'][^>]*>([\s\S]{1,120}?)<\/span>\s*<span[^>]*class=["'][^"']*\bh9\b[^"']*["'][^>]*>([\s\S]{1,120}?)<\/span>/gi;
-  let tm: RegExpExecArray | null;
-  while ((tm = tickerRegex.exec(html)) !== null) {
-    const meta = resolveMarket(tm[1]);
-    if (!meta) continue;
-    const nums = parseResultValue(tm[2]);
-    if (!nums) continue;
+  // 1. Parse live ticker section strictly scoped inside <div class="lv-mc">...</div>
+  const lvSectionMatch = html.match(/<div[^>]*class=["'][^"']*\blv-mc\b[^"']*["'][^>]*>([\s\S]{0,8000}?)<\/div>/i);
+  const lvHtml = lvSectionMatch ? lvSectionMatch[1] : '';
+  if (lvHtml) {
+    const tickerRegex =
+      /<span[^>]*class=["'][^"']*\bh8\b[^"']*["'][^>]*>([\s\S]{1,120}?)<\/span>\s*<span[^>]*class=["'][^"']*\bh9\b[^"']*["'][^>]*>([\s\S]{1,120}?)<\/span>/gi;
+    let tm: RegExpExecArray | null;
+    while ((tm = tickerRegex.exec(lvHtml)) !== null) {
+      const meta = resolveMarket(tm[1]);
+      if (!meta) continue;
+      const nums = parseResultValue(tm[2]);
+      if (!nums) continue;
 
-    const existing = bySlug.get(meta.slug);
-    if (existing && STATUS_RANK[existing.status] >= STATUS_RANK[nums.status]) {
-      continue;
+      const existing = bySlug.get(meta.slug);
+      if (existing && STATUS_RANK[existing.status] >= STATUS_RANK[nums.status]) {
+        continue;
+      }
+
+      bySlug.set(meta.slug, {
+        market: meta.sourceName,
+        name: meta.name,
+        slug: meta.slug,
+        open: nums.open,
+        jodi: nums.jodi,
+        close: nums.close,
+        raw: nums.raw,
+        openTime: meta.openTimeDisplay,
+        closeTime: meta.closeTimeDisplay,
+        timestamp,
+        status: nums.status,
+        isLiveTicker: true,
+      });
     }
-
-    bySlug.set(meta.slug, {
-      market: meta.sourceName,
-      name: meta.name,
-      slug: meta.slug,
-      open: nums.open,
-      jodi: nums.jodi,
-      close: nums.close,
-      raw: nums.raw,
-      openTime: meta.openTimeDisplay,
-      closeTime: meta.closeTimeDisplay,
-      timestamp,
-      status: nums.status,
-      isLiveTicker: true,
-    });
   }
 
   // 2. Parse main market cards (<div><h4>MARKET</h4><span>RESULT</span><p>OPEN CLOSE</p>...</div>)
@@ -188,17 +243,22 @@ export function parseSourceHtml(html: string, timestamp: string): {
     const nums = parseResultValue(cm[2]);
     if (!nums) continue;
 
+    // A partial open value outside <div class="lv-mc"> AND outside its active IST draw window
+    // (e.g. held open-only past midnight or on an off day) must NOT trigger LIVE state.
+    const effectiveStatus =
+      nums.status === 'live' && !isWithinLiveWindow(meta, timestamp) ? 'closed' : nums.status;
+
     const existing = bySlug.get(meta.slug);
     if (existing) {
       // Upgrade if main board has more complete status (e.g. closed > live > waiting)
-      if (STATUS_RANK[nums.status] > STATUS_RANK[existing.status]) {
+      if (STATUS_RANK[effectiveStatus] > STATUS_RANK[existing.status]) {
         bySlug.set(meta.slug, {
           ...existing,
           open: nums.open,
           jodi: nums.jodi,
           close: nums.close,
           raw: nums.raw,
-          status: nums.status,
+          status: effectiveStatus,
         });
       }
       continue;
@@ -215,7 +275,7 @@ export function parseSourceHtml(html: string, timestamp: string): {
       openTime: meta.openTimeDisplay,
       closeTime: meta.closeTimeDisplay,
       timestamp,
-      status: nums.status,
+      status: effectiveStatus,
       isLiveTicker: false,
     });
   }

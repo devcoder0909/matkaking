@@ -15,6 +15,8 @@ const { singleMarketSlug = '' } = Astro.props;
     var inFlight = false;
     var lastCheckAt = 0;
 
+    var isFinalSingleMarket = false;
+
     function applyResultToNode(root, item) {
       var openEl = root.querySelector('.res-open');
       var jodiEl = root.querySelector('.res-jodi');
@@ -162,6 +164,7 @@ const { singleMarketSlug = '' } = Astro.props;
         }
 
         if (singleMarketSlug && map[singleMarketSlug]) {
+          isFinalSingleMarket = map[singleMarketSlug].status === 'closed';
           var singleNodes = document.querySelectorAll(
             '[data-detail-market="' +
               singleMarketSlug +
@@ -221,15 +224,16 @@ const { singleMarketSlug = '' } = Astro.props;
     }
 
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible' && Date.now() - lastCheckAt >= 30000) {
+      var minAge = isFinalSingleMarket ? 300000 : 30000;
+      if (document.visibilityState === 'visible' && Date.now() - lastCheckAt >= minAge) {
         fetchResults(false);
       }
     });
 
     setInterval(function () {
-      if (document.visibilityState === 'visible') {
-        fetchResults(false);
-      }
+      if (document.visibilityState !== 'visible') return;
+      if (isFinalSingleMarket && Date.now() - lastCheckAt < 300000) return;
+      fetchResults(false);
     }, POLL_MS);
   })();
 </script>

@@ -72,7 +72,7 @@ export const MARKETS_CATALOG = [
     "hasPanelChart": true,
     "chartSlug": "main-bazar-morning",
     "sourceOrder": 4,
-    "tradingDays": 5
+    "tradingDays": 7
   },
   {
     "name": "Madhuri",
@@ -218,7 +218,7 @@ export const MARKETS_CATALOG = [
     "hasPanelChart": true,
     "chartSlug": "time-bazar",
     "sourceOrder": 12,
-    "tradingDays": 7,
+    "tradingDays": 6,
     "chartSince": 2017
   },
   {
@@ -310,7 +310,7 @@ export const MARKETS_CATALOG = [
     "hasPanelChart": true,
     "chartSlug": "milan-day",
     "sourceOrder": 17,
-    "tradingDays": 7,
+    "tradingDays": 6,
     "chartSince": 2018
   },
   {
@@ -365,7 +365,7 @@ export const MARKETS_CATALOG = [
     "hasPanelChart": true,
     "chartSlug": "puna-bazar",
     "sourceOrder": 20,
-    "tradingDays": 6
+    "tradingDays": 7
   },
   {
     "name": "Mumbai Morning",
@@ -475,7 +475,7 @@ export const MARKETS_CATALOG = [
     "hasPanelChart": true,
     "chartSlug": "madhuri-night",
     "sourceOrder": 26,
-    "tradingDays": 7,
+    "tradingDays": 6,
     "chartSince": 2018
   },
   {
@@ -753,7 +753,7 @@ export const MARKETS_CATALOG = [
     "hasPanelChart": true,
     "chartSlug": "prabhat-night",
     "sourceOrder": 41,
-    "tradingDays": 5
+    "tradingDays": 6
   },
   {
     "name": "Super Day",
@@ -880,7 +880,7 @@ export const MARKETS_CATALOG = [
     "hasPanelChart": true,
     "chartSlug": "old-main-mumbai",
     "sourceOrder": 48,
-    "tradingDays": 5
+    "tradingDays": 7
   },
   {
     "name": "Shri Day",
@@ -916,7 +916,7 @@ export const MARKETS_CATALOG = [
     "hasPanelChart": true,
     "chartSlug": "shri-night",
     "sourceOrder": 50,
-    "tradingDays": 6
+    "tradingDays": 7
   },
   {
     "name": "Ratan Khatri",
@@ -2078,10 +2078,10 @@ export const MARKETS_CATALOG = [
     "name": "Ratan Day",
     "sourceName": "RATAN DAY",
     "slug": "ratan-day",
-    "openTime": "15:55",
-    "closeTime": "17:55",
-    "openTimeDisplay": "3:55 PM",
-    "closeTimeDisplay": "5:55 PM",
+    "openTime": "16:10",
+    "closeTime": "18:10",
+    "openTimeDisplay": "4:10 PM",
+    "closeTimeDisplay": "6:10 PM",
     "durationMinutes": 120,
     "overnight": false,
     "category": "day",
