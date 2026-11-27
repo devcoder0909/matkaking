@@ -30,7 +30,7 @@ const robotsContent = noindex
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#E21B2D" />
+    <meta name="theme-color" content="#9a0714" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 
     <title>{title}</title>
@@ -81,9 +81,9 @@ const robotsContent = noindex
       :root {
         --bg: #ffffff;
         --fg: #1c1c1c;
-        --brand: #E21B2D;
-        --brand-hover: #c81424;
-        --brand-soft: #fff2f3;
+        --brand: #9a0714;
+        --brand-hover: #7a0510;
+        --brand-soft: #fdf2f3;
         --lime: #84cc16;
         --lime-dot: #a3e635;
         --muted: #666666;
@@ -101,7 +101,7 @@ const robotsContent = noindex
         --r-md: 12px;
         --r-lg: 16px;
         --container-max: 1200px;
-        --header-height: 58px;
+        --header-height: 68px;
         --shadow-card: 0 1px 4px rgba(28, 28, 28, 0.05);
         --shadow-hover: 0 4px 12px rgba(28, 28, 28, 0.08);
       }
@@ -134,15 +134,17 @@ const robotsContent = noindex
 
       main { flex: 1; padding-block: 16px 36px; }
 
-      /* Zomato Clean Header */
+      /* Zomato-Inspired Clean Executive Header */
       .site-header {
         position: sticky;
         top: 0;
         z-index: 100;
-        background: #ffffff;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
         border-bottom: 1px solid var(--border);
         height: var(--header-height);
-        box-shadow: 0 1px 6px rgba(45, 45, 45, 0.04);
+        box-shadow: 0 2px 10px rgba(28, 28, 28, 0.05);
       }
 
       .header-inner {
@@ -150,15 +152,15 @@ const robotsContent = noindex
         align-items: center;
         justify-content: space-between;
         height: 100%;
-        gap: 8px;
+        gap: 10px;
       }
 
       .site-logo {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        font-size: 1rem;
-        font-weight: 700;
+        gap: 10px;
+        font-size: 1.05rem;
+        font-weight: 800;
         color: var(--fg);
         letter-spacing: -0.025em;
         white-space: nowrap;
@@ -173,16 +175,17 @@ const robotsContent = noindex
 
       .site-logo__img {
         display: block;
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
         object-fit: cover;
         flex-shrink: 0;
+        box-shadow: 0 2px 8px rgba(154, 7, 20, 0.22);
       }
 
       .header-nav {
         margin-left: auto;
-        margin-right: 14px;
+        margin-right: 10px;
       }
 
       .header-actions {
@@ -193,28 +196,30 @@ const robotsContent = noindex
       }
 
       .nav-search-btn {
-        width: 40px;
-        height: 40px;
+        width: 42px;
+        height: 42px;
         padding: 0;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 7px;
-        border: 1px solid var(--border-strong);
-        border-radius: var(--r-sm);
-        background: var(--subtle);
+        gap: 8px;
+        border: 1.5px solid var(--border-strong);
+        border-radius: 999px;
+        background: #ffffff;
         color: var(--fg);
         font-family: inherit;
         font-size: 13px;
         font-weight: 500;
         cursor: pointer;
         text-align: left;
-        transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+        box-shadow: 0 1px 4px rgba(28, 28, 28, 0.05);
+        transition: border-color 140ms ease, background 140ms ease, color 140ms ease, box-shadow 140ms ease;
       }
       .nav-search-btn:hover {
         border-color: var(--brand);
         background: #ffffff;
         color: var(--brand);
+        box-shadow: 0 3px 10px rgba(154, 7, 20, 0.12);
       }
       .nav-search-btn svg {
         width: 18px;
@@ -236,45 +241,55 @@ const robotsContent = noindex
         font-size: 11px;
         font-weight: 600;
         color: var(--muted);
-        background: #ffffff;
+        background: var(--subtle);
         border: 1px solid var(--border-strong);
-        border-radius: 4px;
-        padding: 1px 5px;
-        line-height: 1.2;
+        border-radius: 999px;
+        padding: 2px 7px;
+        line-height: 1.25;
       }
 
-      .nav-links { display: flex; align-items: center; gap: 15px; list-style: none; }
+      .nav-links { display: flex; align-items: center; gap: 4px; list-style: none; }
       .nav-links a {
-        font-size: 13.5px;
+        display: inline-flex;
+        align-items: center;
+        font-size: 13px;
         font-weight: 500;
         color: var(--fg);
-        padding: 6px 2px;
+        padding: 7px 8px;
         white-space: nowrap;
+        border-radius: 8px;
         border-bottom: 2px solid transparent;
-        transition: color 140ms ease, border-color 140ms ease;
+        transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
       }
-      .nav-links a:hover, .nav-links a[aria-current='page'] {
+      .nav-links a:hover {
         color: var(--brand);
+        background: var(--brand-soft);
         text-decoration: none;
       }
       .nav-links a[aria-current='page'] {
-        font-weight: 600;
+        color: var(--brand);
+        font-weight: 700;
+        background: var(--brand-soft);
         border-bottom-color: var(--brand);
+        border-bottom-left-radius: 2px;
+        border-bottom-right-radius: 2px;
       }
 
       .nav-toggle {
         display: none;
-        background: var(--subtle);
-        border: 1px solid var(--border-strong);
+        background: #ffffff;
+        border: 1.5px solid var(--border-strong);
         border-radius: var(--r-sm);
         cursor: pointer;
         padding: 7px;
-        min-width: 40px;
-        min-height: 40px;
+        min-width: 42px;
+        min-height: 42px;
         align-items: center;
         justify-content: center;
         color: var(--fg);
+        transition: border-color 140ms ease, color 140ms ease;
       }
+      .nav-toggle:hover { border-color: var(--brand); color: var(--brand); }
       .nav-toggle svg { width: 20px; height: 20px; }
 
       /* Breadcrumbs, Back Button & Centered SEO Hero Header */
@@ -1469,8 +1484,8 @@ const robotsContent = noindex
       .market-grid .rc { content-visibility: auto; contain-intrinsic-size: auto 96px; }
 
       @media (max-width: 420px) {
-        .site-logo { font-size: 0.92rem; gap: 6px; }
-        .site-logo__img { width: 28px; height: 28px; border-radius: 7px; }
+        .site-logo { font-size: 0.96rem; gap: 8px; }
+        .site-logo__img { width: 36px; height: 36px; border-radius: 9px; }
       }
       @media (min-width: 600px) {
         .market-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -1479,9 +1494,11 @@ const robotsContent = noindex
         .sr-chip { flex: 0 0 auto; min-width: 72px; }
       }
       @media (min-width: 768px) {
+        :root { --header-height: 70px; }
         .container { padding-inline: 18px; }
-        .header-inner { gap: 12px; }
-        .site-logo { font-size: 1.05rem; }
+        .header-inner { gap: 14px; }
+        .site-logo { font-size: 1.12rem; }
+        .site-logo__img { width: 42px; height: 42px; }
         .page-header,
         .detail-hero { padding: 26px 28px 28px; }
         .page-header--compact { padding: 20px 24px 22px; }
@@ -1508,13 +1525,21 @@ const robotsContent = noindex
       @media (min-width: 1024px) {
         .nav-search-btn {
           width: auto;
-          min-width: 175px;
-          padding: 0 12px;
+          min-width: 192px;
+          height: 42px;
+          padding: 0 8px 0 14px;
           justify-content: flex-start;
+          background: #fafaf9;
+          box-shadow: inset 0 1px 2px rgba(28, 28, 28, 0.03);
         }
-        .nav-search-btn svg { width: 15px; height: 15px; }
+        .nav-search-btn svg { width: 16px; height: 16px; }
         .nav-search-btn__text { display: inline; color: var(--muted); }
         .nav-search-btn__kbd { display: inline-block; }
+      }
+      @media (min-width: 1180px) {
+        .nav-links { gap: 8px; }
+        .nav-links a { font-size: 13.5px; padding: 7px 10px; }
+        .nav-search-btn { min-width: 210px; }
       }
       @media (min-width: 960px) {
         .market-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
