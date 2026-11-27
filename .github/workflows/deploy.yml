@@ -1,4 +1,4 @@
-name: Build and Deploy to Cloudflare Pages
+name: Verify and Deploy to Cloudflare
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
 
 jobs:
   verify-and-deploy:
-    name: Verify, Build & Deploy Pages
+    name: Test, Build & Deploy
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -34,10 +34,10 @@ jobs:
       - name: Build Astro static site
         run: npm run build
 
-      - name: Deploy to Cloudflare Pages (with Pages Functions)
+      - name: Deploy Worker with Static Assets
         if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=sattamatkaresult
+          command: deploy

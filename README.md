@@ -114,27 +114,21 @@ npx wrangler dev
 
 ## 4. Deployment & Cloudflare Setup
 
-### Option A: Cloudflare Pages Connected to GitHub (Recommended)
-Because `functions/api/results.json.ts` lives inside the repository, **Cloudflare Pages deploys both the static Astro site AND the live `/api/results.json` edge function automatically**:
+### Option A: Cloudflare Workers Builds Connected to GitHub (Recommended — Auto-Configured via `wrangler.jsonc`)
+When you connect `https://github.com/devcoder0909/matkaking.git` in **Cloudflare Dashboard → Compute (Workers & Pages) → Create → Import a repository**:
+- Cloudflare runs `npm run build` followed by `npx wrangler deploy`.
+- [wrangler.jsonc](wrangler.jsonc) configures **Workers Static Assets** (`directory: "./dist"`) with `run_worker_first: ["/api/*"]`:
+  - All 559 static HTML pages, sitemaps, CSS, and images are served statically with **zero Worker invocations**.
+  - `/api/results.json` routes directly to `src/worker.ts` for live 60-second edge-cached synchronization (`dpbossss.com` → `dpbossss.net` → `dpbosssattamatka.com`).
+- **Custom Domain & `www → non-www` 301 Redirect**:
+  - In the Worker → **Settings → Domains & Routes**, add `sattamatkaresult.online` and `www.sattamatkaresult.online`.
+  - Add a free **Cloudflare Redirect Rule** (`http.host eq "www.sattamatkaresult.online"` → 301 `https://sattamatkaresult.online${http.request.uri.path}`) so `www` redirects at the CDN edge with zero Worker usage.
+  - Under **SSL/TLS**, set **Full (strict)** and enable **Always Use HTTPS**.
 
-1. Push the repository to GitHub (`https://github.com/devcoder0909/matkaking.git`).
-2. In **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git**, select the repository.
-3. Configure build settings:
-   - **Framework preset**: `Astro`
-   - **Build command**: `npm run build`
-   - **Build output directory**: `dist`
-   - **Environment variables (optional)**:
-     - `NODE_VERSION` = `24`
-     - `PUBLIC_GA4_ID` = your GA4 measurement ID (`G-...`)
-     - `PUBLIC_GSC_VERIFICATION` = your Google Search Console HTML meta token
-     - `PUBLIC_CF_BEACON_TOKEN` = your Cloudflare Web Analytics token
-4. **Custom Domain & DNS**:
-   - In the Pages project → **Custom domains**, add `sattamatkaresult.online` and `www.sattamatkaresult.online`.
-   - Cloudflare DNS automatically creates proxied `CNAME` records.
-   - `public/_redirects` redirects `https://www.sattamatkaresult.online/*` → `https://sattamatkaresult.online/:splat` with HTTP `301`.
-   - Under **SSL/TLS**, set mode to **Full (strict)** and enable **Always Use HTTPS**.
+### Option B: Cloudflare Pages (Legacy Pages Mode)
+If deploying explicitly as a Cloudflare Pages project (`pages deploy dist`), `functions/api/results.json.ts` + `public/_routes.json` handle `/api/results.json`.
 
-### Option B: GitHub Actions Automated Deploy
+### Option C: GitHub Actions Automated Deploy
 `.github/workflows/deploy.yml` runs `node scripts/test-parser.mjs`, `npx tsc --noEmit`, `npm run build`, and deploys via `wrangler pages deploy dist`. Configure repository secrets:
 - `CLOUDFLARE_ACCOUNT_ID`
 - `CLOUDFLARE_API_TOKEN`

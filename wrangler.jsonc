@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "matkaking",
+  "main": "src/worker.ts",
+  "compatibility_date": "2025-01-01",
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "SOURCE_URL": "https://dpbossss.com/",
+    "SECONDARY_SOURCE_URL": "https://dpbossss.net/",
+    "TERTIARY_SOURCE_URL": "https://dpbosssattamatka.com/",
+    "CACHE_TTL": "60"
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/*"]
+  }
+}
