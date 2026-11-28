@@ -116,21 +116,21 @@ const schemaGraph = buildPageSchemaGraph({
 
     <QuickNav />
 
-    <section class="pred-section" aria-labelledby="home-pred-heading">
+    <section class="pred-section pred-section--compact" aria-labelledby="home-pred-heading">
       <div class="pred-section__head">
         <div>
           <h2 class="live-section__title" id="home-pred-heading">Today's Top 8 Market Predictions (OTC &amp; Jodi)</h2>
-          <p class="rc-time">Statistical daily forecast strictly for our 8 featured Morning markets.</p>
+          <p class="rc-time">Swipe or scroll for daily OTC &amp; Jodi forecasts on our 8 Morning markets.</p>
         </div>
         <div class="pred-section__actions">
-          <a class="btn btn--primary" href={PILLAR_URLS.guessing}>Full Guessing &amp; Pannas &rarr;</a>
+          <a class="btn btn--primary" href={PILLAR_URLS.guessing}>See Full Predictions &rarr;</a>
           <a class="btn btn--outline" href={TELEGRAM_CHANNEL_URL} target="_blank" rel="noopener noreferrer">Join Telegram</a>
         </div>
       </div>
 
-      <div class="pred-grid" id="home-pred-grid">
+      <div class="pred-strip" id="home-pred-grid" role="region" aria-label="Scrollable top 8 market predictions">
         {homePredictions.predictions.map((p) => (
-          <article class="pred-card" data-home-pred={p.slug}>
+          <article class="pred-card pred-card--mini" data-home-pred={p.slug}>
             <div class="pred-card__head">
               <div>
                 <a class="pred-card__title" href={getMarketUrl(p.slug)}>{p.name}</a>
@@ -141,19 +141,24 @@ const schemaGraph = buildPageSchemaGraph({
               </span>
             </div>
             <div class="pred-row">
-              <span class="pred-label">OTC Digits</span>
+              <span class="pred-label">OTC</span>
               <div class="pred-pills" data-hpred-otc={p.slug}>
-                {p.otc.map((d) => <span class="pred-pill pred-pill--otc">{d}</span>)}
+                {p.otc.map((d) => <span class="pred-pill pred-pill--otc pred-pill--sm">{d}</span>)}
               </div>
             </div>
             <div class="pred-row">
-              <span class="pred-label">Top Jodis</span>
+              <span class="pred-label">Jodi</span>
               <div class="pred-pills" data-hpred-jodis={p.slug}>
-                {p.jodis.slice(0, 4).map((j) => <span class="pred-pill">{j}</span>)}
+                {p.jodis.slice(0, 4).map((j) => <span class="pred-pill pred-pill--sm">{j}</span>)}
               </div>
             </div>
           </article>
         ))}
+      </div>
+
+      <div class="pred-strip-cta">
+        <span class="pred-strip-cta__hint">Includes Single/Double Pannas &amp; Live Close updates</span>
+        <a href={PILLAR_URLS.guessing} style="font-size:12.5px;font-weight:700;">Open Full Guessing Page &rarr;</a>
       </div>
     </section>
 
@@ -294,11 +299,11 @@ const schemaGraph = buildPageSchemaGraph({
               var jodiEl = homePredGrid.querySelector('[data-hpred-jodis="' + p.slug + '"]');
               var stEl = homePredGrid.querySelector('[data-hpred-status="' + p.slug + '"]');
               if (otcEl) {
-                otcEl.innerHTML = p.otc.map(function (d) { return '<span class="pred-pill pred-pill--otc">' + d + '</span>'; }).join('');
+                otcEl.innerHTML = p.otc.map(function (d) { return '<span class="pred-pill pred-pill--otc pred-pill--sm">' + d + '</span>'; }).join('');
               }
               if (jodiEl) {
                 var list = p.status === 'live' && p.closeJodis && p.closeJodis.length ? p.closeJodis : p.jodis.slice(0, 4);
-                jodiEl.innerHTML = list.map(function (j) { return '<span class="pred-pill">' + j + '</span>'; }).join('');
+                jodiEl.innerHTML = list.map(function (j) { return '<span class="pred-pill pred-pill--sm">' + j + '</span>'; }).join('');
               }
               if (stEl) {
                 stEl.setAttribute('data-status', p.status);
