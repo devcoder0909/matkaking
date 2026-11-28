@@ -10,7 +10,11 @@
     "SOURCE_URL": "https://dpbossss.com/",
     "SECONDARY_SOURCE_URL": "https://dpbossss.net/",
     "TERTIARY_SOURCE_URL": "https://dpbosssattamatka.com/",
-    "CACHE_TTL": "45"
+    "CACHE_TTL": "45",
+    "TELEGRAM_CHANNEL_ID": "@dpboss_sattaresult_kalyanresult"
+  },
+  "triggers": {
+    "crons": ["*/2 * * * *"]
   },
   "assets": {
     "directory": "./dist",

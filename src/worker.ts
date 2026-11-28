@@ -3,6 +3,7 @@ import {
   handleResultsRequest,
   type LiveResultsEnv,
 } from './lib/results-service.ts';
+import { isTelegramCronWindow } from './lib/telegram-service.ts';
 import {
   getNativeChartHtml,
   handleChartApiRequest,
@@ -316,5 +317,11 @@ export default {
     );
 
     return hydrateHtmlResponse(assetRes, payload, null);
+  },
+
+  async scheduled(_event: unknown, env: WorkerEnv, ctx: ExecutionCtx): Promise<void> {
+    if (!isTelegramCronWindow()) return;
+    if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHANNEL_ID) return;
+    await getLiveResultsPayload('https://sattamatkaresult.online', env, (p) => ctx.waitUntil(p));
   },
 };

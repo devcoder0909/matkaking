@@ -20,7 +20,10 @@ const resultUrl = getMarketUrl(market.slug);
 >
   <div class="rc-head">
     <div class="rc-title-col">
-      <a class="rc-name" href={resultUrl}>{market.name}</a>
+      <div class="rc-name-row">
+        <a class="rc-name" href={resultUrl}>{market.name}</a>
+        {market.featured && <span class="rc-feat-badge">FEATURED</span>}
+      </div>
       <span class="rc-time">{timeRange}</span>
     </div>
     <span class="status-indicator" data-sm={market.slug} data-status="waiting">

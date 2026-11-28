@@ -233,4 +233,29 @@ const partial6dHtml = `
 const partial6dOut = sanitizeChartTableHtml(partial6dHtml, 'panel', false);
 assert.ok(partial6dOut && partial6dOut.daysCount === 6 && partial6dOut.html.includes('Sat'), 'Must keep Sat header on 6-day market even with 5d partial body');
 
+// Telegram publisher rules: only 8 selected markets, only live/closed in active window, no yesterday carry-over
+const { isTelegramEligibleResult, isTelegramCronWindow, formatTelegramMessage, TELEGRAM_ALLOWED_SLUGS } = await import('../src/lib/telegram-service.ts');
+assert.strictEqual(TELEGRAM_ALLOWED_SLUGS.size, 8, 'Must allow strictly the 8 selected markets');
+
+const kalyanClosed = { market: 'KALYAN', slug: 'kalyan', open: '160', jodi: '74', close: '149', openTime: '3:45 PM', closeTime: '5:45 PM', timestamp: '2026-11-28T12:15:00.000Z', status: 'closed', isLiveTicker: false };
+assert.strictEqual(isTelegramEligibleResult(kalyanClosed, '2026-11-28T12:15:00.000Z').eligible, false, 'Non-selected market must never publish to Telegram');
+
+const kalyanMorningWait = { market: 'KALYAN MORNING', slug: 'kalyan-morning', open: '***', jodi: '**', close: '***', timestamp: '2026-11-28T06:30:00.000Z', status: 'waiting', isLiveTicker: false };
+assert.strictEqual(isTelegramEligibleResult(kalyanMorningWait, '2026-11-28T06:30:00.000Z').eligible, false, 'Waiting result must never publish');
+
+// 12:00 PM IST = 06:30 UTC (Kalyan Morning 11:59 AM - 12:59 PM live open)
+const kalyanMorningLive = { market: 'KALYAN MORNING', slug: 'kalyan-morning', open: '459', jodi: '8*', close: '***', timestamp: '2026-11-28T06:30:00.000Z', status: 'live', isLiveTicker: true };
+assert.strictEqual(isTelegramEligibleResult(kalyanMorningLive, '2026-11-28T06:30:00.000Z').eligible, true, 'Selected market live open must publish');
+
+// 09:45 AM IST = 04:15 UTC (before Kalyan Morning opens: yesterday closed carry-over must be ignored)
+const kalyanMorningClosed = { market: 'KALYAN MORNING', slug: 'kalyan-morning', open: '459', jodi: '80', close: '460', timestamp: '2026-11-28T04:15:00.000Z', status: 'closed', isLiveTicker: false };
+assert.strictEqual(isTelegramEligibleResult(kalyanMorningClosed, '2026-11-28T04:15:00.000Z').eligible, false, 'Yesterday carry-over closed must not publish before close window');
+
+// 01:02 PM IST = 07:32 UTC (just after Kalyan Morning 12:59 PM close)
+assert.strictEqual(isTelegramEligibleResult(kalyanMorningClosed, '2026-11-28T07:32:00.000Z').eligible, true, 'Declared result inside close window must publish');
+assert.ok(formatTelegramMessage(kalyanMorningClosed, catalogList.find(m => m.slug === 'kalyan-morning')).includes('459-80-460'));
+
+assert.strictEqual(isTelegramCronWindow('2026-11-28T04:30:00.000Z'), true, '10:00 AM IST is inside Telegram cron window');
+assert.strictEqual(isTelegramCronWindow('2026-11-28T10:30:00.000Z'), false, '04:00 PM IST is outside morning Telegram cron window');
+
 console.log('All parser tests passed!');
