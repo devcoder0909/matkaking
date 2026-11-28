@@ -80,11 +80,13 @@ export default defineConfig({
       priority: 0.7,
       serialize(item) {
         const u = item.url;
+        item.lastmod = new Date().toISOString();
         if (u === 'https://sattamatkaresult.online/') {
           item.changefreq = 'always';
           item.priority = 1.0;
         } else if (
           u.endsWith('/markets/') ||
+          u.endsWith('/matka-guessing/') ||
           u.endsWith('/morning-markets/') ||
           u.endsWith('/day-markets/') ||
           u.endsWith('/night-markets/') ||

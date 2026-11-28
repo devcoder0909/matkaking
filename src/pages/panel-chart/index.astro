@@ -5,10 +5,23 @@ import Footer from '../../components/Footer.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import QuickNav from '../../components/QuickNav.astro';
 import { CHART_BASE_URLS, PILLAR_URLS, SESSION_URLS, SITE } from '../../config';
-import { getMarketUrl, getPanelChartMarkets } from '../../data/markets';
+import {
+  categoryLabels,
+  getMarketUrl,
+  getPanelChartMarkets,
+  getSessionPath,
+  type Market,
+  type MarketCategory,
+} from '../../data/markets';
 import { buildPageSchemaGraph } from '../../utils/schema';
 
 const chartMarkets = getPanelChartMarkets();
+const categories: MarketCategory[] = ['morning', 'day', 'night'];
+function chunk(list: Market[], size = 36): Market[][] {
+  const res: Market[][] = [];
+  for (let i = 0; i < list.length; i += size) res.push(list.slice(i, i + size));
+  return res;
+}
 const title = 'Panel Chart | Satta Matka Panel Records for All Markets';
 const description =
   `Access Satta Matka Panel chart archives across ${chartMarkets.length} markets with open panna, jodi, and close panna tables for Kalyan, Main Bazar, Milan, and Rajdhani.`;
@@ -65,17 +78,34 @@ const schemaGraph = buildPageSchemaGraph({
       </div>
     </div>
 
-    <div class="link-grid" id="panel-list">
-      {chartMarkets.map((market) => (
-        <a
-          class="link-pill"
-          href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}
-          data-chart-search={market.name.toLowerCase()}
-        >
-          <span><strong style="color:var(--fg);">{market.name} Panel</strong></span>
-          <span>{market.openTimeDisplay} – {market.closeTimeDisplay}</span>
-        </a>
-      ))}
+    <div id="panel-list">
+      {categories.map((cat) => {
+        const list = chartMarkets.filter((m) => m.category === cat);
+        return (
+          <section class="market-category" data-chart-group={cat}>
+            <div class="section-header">
+              <h2 class="section-heading">
+                <a href={getSessionPath(cat)} style="color:inherit;">{categoryLabels[cat]} Panel Charts ({list.length})</a>
+              </h2>
+              <a href={getSessionPath(cat)} class="section-count">Live {cat} &rarr;</a>
+            </div>
+            {chunk(list, 36).map((group) => (
+              <div class="link-grid" style="margin-bottom:8px;">
+                {group.map((market) => (
+                  <a
+                    class="link-pill"
+                    href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}
+                    data-chart-search={market.name.toLowerCase()}
+                  >
+                    <span><strong style="color:var(--fg);">{market.name} Panel</strong></span>
+                    <span>{market.openTimeDisplay} – {market.closeTimeDisplay}</span>
+                  </a>
+                ))}
+              </div>
+            ))}
+          </section>
+        );
+      })}
     </div>
 
     <section class="prose-section">
@@ -98,6 +128,7 @@ const schemaGraph = buildPageSchemaGraph({
   <script is:inline>
     (function () {
       var input = document.getElementById('panel-search');
+      var groups = document.querySelectorAll('#panel-list [data-chart-group]');
       var items = document.querySelectorAll('#panel-list [data-chart-search]');
       if (!input) return;
       input.addEventListener('input', function () {
@@ -105,6 +136,10 @@ const schemaGraph = buildPageSchemaGraph({
         for (var i = 0; i < items.length; i++) {
           var nm = items[i].getAttribute('data-chart-search') || '';
           items[i].classList.toggle('is-hidden', Boolean(q) && nm.indexOf(q) === -1);
+        }
+        for (var g = 0; g < groups.length; g++) {
+          var vis = groups[g].querySelectorAll('[data-chart-search]:not(.is-hidden)').length;
+          groups[g].classList.toggle('is-hidden', vis === 0);
         }
       });
     })();

@@ -130,7 +130,7 @@ const schemaGraph = buildPageSchemaGraph({
           </tr>
         </thead>
         <tbody>
-          {marketsChronological.map((m, idx) => (
+          {marketsChronological.slice(0, 47).map((m, idx) => (
             <tr
               data-tt-row={m.category}
               data-tt-search={`${m.name.toLowerCase()} ${m.openTimeDisplay.toLowerCase()} ${m.closeTimeDisplay.toLowerCase()}`}
@@ -163,6 +163,46 @@ const schemaGraph = buildPageSchemaGraph({
             </tr>
           ))}
         </tbody>
+        {[1, 2, 3].map((chunkIdx) => {
+          const offset = chunkIdx * 47;
+          const slice = marketsChronological.slice(offset, offset + 47);
+          return slice.length > 0 && (
+            <tbody>
+              {slice.map((m, idx) => (
+                <tr
+                  data-tt-row={m.category}
+                  data-tt-search={`${m.name.toLowerCase()} ${m.openTimeDisplay.toLowerCase()} ${m.closeTimeDisplay.toLowerCase()}`}
+                >
+                  <td>{offset + idx + 1}</td>
+                  <td>
+                    <a href={getMarketUrl(m.slug)} style="font-weight:700;">
+                      {m.name} Result
+                    </a>
+                  </td>
+                  <td>
+                    <a href={getSessionPath(m.category)} class="session-badge" data-cat={m.category}>
+                      {categoryLabels[m.category].replace(' Markets', '')}
+                    </a>
+                  </td>
+                  <td>{m.openTimeDisplay}</td>
+                  <td>{m.closeTimeDisplay}{m.overnight ? ' (+1d)' : ''}</td>
+                  <td>{formatDuration(m.durationMinutes)}</td>
+                  <td class="chart-cell-links">
+                    {m.hasJodiChart && m.chartSlug ? (
+                      <>
+                        <a href={`${CHART_BASE_URLS.jodi}/${m.chartSlug}/`}>Jodi</a>
+                        <span aria-hidden="true">&middot;</span>
+                        <a href={`${CHART_BASE_URLS.panel}/${m.chartSlug}/`}>Panel</a>
+                      </>
+                    ) : (
+                      <span style="color:var(--muted);">Live only</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          );
+        })}
       </table>
     </div>
 

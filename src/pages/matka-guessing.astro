@@ -9,7 +9,7 @@ import { getMarketUrl, getScheduleShortLabel } from '../data/markets';
 import { buildStaticBaselinePredictions } from '../lib/prediction-service';
 import { buildPageSchemaGraph } from '../utils/schema';
 
-const title = 'Kalyan Fix Jodi Daily, Open & Pana | DPBoss Matka Guessing';
+const title = 'Kalyan Fix Jodi Daily, Open Pana | DPBoss Guessing';
 const description =
   'Free Kalyan Fix Jodi daily, Kalyan Fix Open & Fix Pana pattern analysis plus DPBoss Matka Guessing OTC, Final Ank & Golden Ank for top Morning draws.';
 const canonical = `${SITE.url}${PILLAR_URLS.guessing}`;
@@ -54,6 +54,7 @@ const schemaGraph = buildPageSchemaGraph({
   description,
   canonical,
   pageType: 'WebPage',
+  dateModified: new Date().toISOString(),
   breadcrumbs: [
     { name: 'Home', url: `${SITE.url}/` },
     { name: 'Matka Guessing Today', url: canonical },
@@ -123,21 +124,21 @@ const schemaGraph = buildPageSchemaGraph({
             </div>
 
             <div class="pred-row">
-              <span class="pred-label">OTC (Open-to-Close)</span>
+              <span class="pred-label">OTC Digits</span>
               <div class="pred-pills" data-pred-otc={p.slug}>
                 {p.otc.map((d) => <span class="pred-pill pred-pill--otc">{d}</span>)}
               </div>
             </div>
 
             <div class="pred-row">
-              <span class="pred-label">Top Jodi Pairs</span>
+              <span class="pred-label">Top Jodis</span>
               <div class="pred-pills" data-pred-jodis={p.slug}>
                 {p.jodis.map((j) => <span class="pred-pill">{j}</span>)}
               </div>
             </div>
 
             <div class="pred-row">
-              <span class="pred-label">Suggested Pannas (Single / Double)</span>
+              <span class="pred-label">Panna Sets</span>
               <div class="pred-pills" data-pred-pannas={p.slug}>
                 {p.pannas.map((pn) => <span class="pred-pill">{pn}</span>)}
               </div>

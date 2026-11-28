@@ -31,7 +31,6 @@ const robotsContent = noindex
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#9a0714" />
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -59,6 +58,18 @@ const robotsContent = noindex
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" as="image" href="/hero-banner.webp" type="image/webp" fetchpriority="high" />
+    <script type="speculationrules" set:html={JSON.stringify({
+      prefetch: [{
+        where: {
+          and: [
+            { href_matches: '/*' },
+            { not: { href_matches: '/api/*' } }
+          ]
+        },
+        eagerness: 'moderate'
+      }]
+    })} />
 
     {schemas.map((schema) => (
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />

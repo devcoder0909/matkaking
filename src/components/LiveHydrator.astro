@@ -262,6 +262,10 @@ const { singleMarketSlug = '' } = Astro.props;
       }
     });
 
+    window.addEventListener('pageshow', function (evt) {
+      if (evt.persisted) fetchResults(false);
+    });
+
     setInterval(function () {
       if (document.visibilityState !== 'visible') return;
       if (isFinalSingleMarket && Date.now() - lastCheckAt < 300000) return;

@@ -77,14 +77,14 @@ function hydrateHtmlResponse(
   nativeChart?: ChartResponse | null
 ): Response {
   const headers = new Headers(assetRes.headers);
-  headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+  headers.set('Cache-Control', 'private, no-cache, must-revalidate');
   headers.set('CDN-Cache-Control', 'no-store');
-  headers.set('Pragma', 'no-cache');
-  headers.set('Expires', '0');
+  headers.delete('Pragma');
+  headers.delete('Expires');
   headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   headers.set(
     'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://www.google-analytics.com https://cloudflareinsights.com; font-src 'self' data:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+    "default-src 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://www.google-analytics.com https://cloudflareinsights.com; font-src 'self' data:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
   );
   headers.set('X-Content-Type-Options', 'nosniff');
   headers.set('X-Frame-Options', 'SAMEORIGIN');

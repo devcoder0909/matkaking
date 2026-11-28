@@ -2,36 +2,43 @@ import { SITE } from '../config';
 import type { Market, MarketCategory } from '../data/markets';
 import { formatDuration, getScheduleShortLabel, getSessionStats } from '../data/markets';
 
+function encodedLen(text: string): number {
+  return text.replace(/&/g, '&amp;').length;
+}
+
 /**
  * Clamp title strictly <= maxLen (60 chars) on word boundaries.
  */
 export function clampTitle(title: string, maxLen = 60): string {
   const clean = title.replace(/\s+/g, ' ').trim();
-  if (clean.length <= maxLen) return clean;
+  if (clean.length <= maxLen && encodedLen(clean) <= 60) return clean;
+  const maxDecoded = Math.min(maxLen, 60 - (encodedLen(clean) - clean.length));
   const truncated = clean
-    .slice(0, maxLen)
+    .slice(0, maxDecoded)
     .replace(/\s+\S*$/, '')
-    .replace(/[|\-–—:,]+$/, '')
+    .replace(/[|\-–—:,&]+$/, '')
     .trim();
-  return truncated.length >= 20 ? truncated : clean.slice(0, maxLen).trim();
+  return truncated.length >= 20 ? truncated : clean.slice(0, maxDecoded).trim();
 }
 
 /**
- * Enforce strict 120–158 character meta description range.
+ * Enforce strict 120–151 character meta description range (safe <= 158 even after HTML escaping).
  */
 export function normalizeDescription(desc: string): string {
   let clean = desc.replace(/\s+/g, ' ').trim();
-  if (clean.length > 158) {
+  const maxTarget = 151;
+  if (clean.length > maxTarget || encodedLen(clean) > 158) {
+    const budget = Math.max(125, maxTarget - (encodedLen(clean) - clean.length));
     clean =
       clean
-        .slice(0, 155)
+        .slice(0, budget - 1)
         .replace(/\s+\S*$/, '')
-        .replace(/[,;:\-.]+$/, '')
+        .replace(/[,;:\-.&]+$/, '')
         .trim() + '.';
   }
   if (clean.length < 120) {
     const pad = ' Check verified IST draw timings, open close results, and records.';
-    clean = (clean.replace(/\.$/, '') + '.' + pad).slice(0, 157);
+    clean = (clean.replace(/\.$/, '') + '.' + pad).slice(0, 150);
     clean = clean.replace(/\s+\S*$/, '').replace(/[,;:\-.]+$/, '').trim() + '.';
   }
   return clean;
@@ -107,7 +114,7 @@ export function getMarketTitle(market: Market): string {
   ];
 
   for (const candidate of poolByVariant[variant]) {
-    if (candidate.length <= 60) return candidate;
+    if (candidate.length <= 56 && encodedLen(candidate) <= 60) return candidate;
   }
   return clampTitle(`${market.name} Result Today`);
 }
@@ -291,7 +298,7 @@ export function getChartTitle(market: Market, type: 'jodi' | 'panel'): string {
         ][variant];
 
   for (const c of candidates) {
-    if (c.length <= 60) return c;
+    if (c.length <= 56 && encodedLen(c) <= 60) return c;
   }
   return clampTitle(`${market.name} ${type === 'jodi' ? 'Jodi' : 'Panel'} Chart`);
 }

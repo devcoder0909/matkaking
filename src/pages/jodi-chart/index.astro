@@ -5,10 +5,23 @@ import Footer from '../../components/Footer.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import QuickNav from '../../components/QuickNav.astro';
 import { CHART_BASE_URLS, PILLAR_URLS, SESSION_URLS, SITE } from '../../config';
-import { getJodiChartMarkets, getMarketUrl } from '../../data/markets';
+import {
+  categoryLabels,
+  getJodiChartMarkets,
+  getMarketUrl,
+  getSessionPath,
+  type Market,
+  type MarketCategory,
+} from '../../data/markets';
 import { buildPageSchemaGraph } from '../../utils/schema';
 
 const chartMarkets = getJodiChartMarkets();
+const categories: MarketCategory[] = ['morning', 'day', 'night'];
+function chunk(list: Market[], size = 36): Market[][] {
+  const res: Market[][] = [];
+  for (let i = 0; i < list.length; i += size) res.push(list.slice(i, i + size));
+  return res;
+}
 const title = 'Jodi Chart | Satta Matka Jodi Records for All Markets';
 const description =
   `Browse verified Satta Matka Jodi chart archives across ${chartMarkets.length} markets including Kalyan, Main Bazar, Milan Day, Rajdhani, Sridevi, and Time Bazar.`;
@@ -65,17 +78,34 @@ const schemaGraph = buildPageSchemaGraph({
       </div>
     </div>
 
-    <div class="link-grid" id="jodi-list">
-      {chartMarkets.map((market) => (
-        <a
-          class="link-pill"
-          href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}
-          data-chart-search={market.name.toLowerCase()}
-        >
-          <span><strong style="color:var(--fg);">{market.name} Jodi</strong></span>
-          <span>{market.openTimeDisplay} – {market.closeTimeDisplay}</span>
-        </a>
-      ))}
+    <div id="jodi-list">
+      {categories.map((cat) => {
+        const list = chartMarkets.filter((m) => m.category === cat);
+        return (
+          <section class="market-category" data-chart-group={cat}>
+            <div class="section-header">
+              <h2 class="section-heading">
+                <a href={getSessionPath(cat)} style="color:inherit;">{categoryLabels[cat]} Jodi Charts ({list.length})</a>
+              </h2>
+              <a href={getSessionPath(cat)} class="section-count">Live {cat} &rarr;</a>
+            </div>
+            {chunk(list, 36).map((group) => (
+              <div class="link-grid" style="margin-bottom:8px;">
+                {group.map((market) => (
+                  <a
+                    class="link-pill"
+                    href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}
+                    data-chart-search={market.name.toLowerCase()}
+                  >
+                    <span><strong style="color:var(--fg);">{market.name} Jodi</strong></span>
+                    <span>{market.openTimeDisplay} – {market.closeTimeDisplay}</span>
+                  </a>
+                ))}
+              </div>
+            ))}
+          </section>
+        );
+      })}
     </div>
 
     <section class="prose-section">
@@ -98,6 +128,7 @@ const schemaGraph = buildPageSchemaGraph({
   <script is:inline>
     (function () {
       var input = document.getElementById('jodi-search');
+      var groups = document.querySelectorAll('#jodi-list [data-chart-group]');
       var items = document.querySelectorAll('#jodi-list [data-chart-search]');
       if (!input) return;
       input.addEventListener('input', function () {
@@ -105,6 +136,10 @@ const schemaGraph = buildPageSchemaGraph({
         for (var i = 0; i < items.length; i++) {
           var nm = items[i].getAttribute('data-chart-search') || '';
           items[i].classList.toggle('is-hidden', Boolean(q) && nm.indexOf(q) === -1);
+        }
+        for (var g = 0; g < groups.length; g++) {
+          var vis = groups[g].querySelectorAll('[data-chart-search]:not(.is-hidden)').length;
+          groups[g].classList.toggle('is-hidden', vis === 0);
         }
       });
     })();
