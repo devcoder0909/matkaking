@@ -303,7 +303,7 @@ export function buildChartUniqueAnalysis(
       cutAnk: refGroup.cutAnk,
       singleSubset: refGroup.single.slice(0, 6),
       example,
-      summaryIntro: `${market.name} Jodi Chart archives weekly two-digit pair results (00–99)${sincePhrase} on a ${daysLabel} schedule across the ${timeRange} IST ${catLabel.toLowerCase()} slot (#${chrono.rankCategory} of ${chrono.categoryTotal} in session; #${chrono.rankAll} overall).`,
+      summaryIntro: `${market.name} Jodi Chart${sincePhrase} (${daysLabel}, ${timeRange} IST): verified 2-digit Open–Close Jodi pairs (00–99) and live draw links.`,
       readingGuide: `Every weekday cell in the ${market.tradingDays}-column ${market.name} Jodi table pairs the Open Ank (${market.openTimeDisplay} IST sum mod 10, e.g. ${example.openAnk} from ${example.openPanna}) on the left with the Close Ank (${market.closeTimeDisplay} IST sum mod 10, e.g. ${example.closeAnk} from ${example.closePanna}) on the right, forming Jodi ${example.jodi}.`,
       structureNotes: `Positioned between ${prev.name} (${prev.openTimeDisplay}) and ${next.name} (${next.openTimeDisplay}), ${market.name} draws ${daysLabel} and completes in ${dur}. Paired digits with Cut Ank ${refGroup.cutAnk} and Single Pannas such as ${refGroup.single.slice(0, 4).join(', ')} appear cleanly inside the companion Panel table.`,
       faqs: [
@@ -337,7 +337,7 @@ export function buildChartUniqueAnalysis(
     cutAnk: refGroup.cutAnk,
     singleSubset: refGroup.single.slice(0, 6),
     example,
-    summaryIntro: `${market.name} Panel Chart (also referenced as ${market.name} Patti or Panna Chart) documents historical weekly Panna & Jodi tables${sincePhrase} across a ${daysLabel} schedule (${timeRange} IST, ${dur}).`,
+    summaryIntro: `${market.name} Panel & Patti Chart${sincePhrase} (${daysLabel}, ${timeRange} IST): weekly 3-digit Open Panna, Jodi & Close Panna archive.`,
     readingGuide: `Inside each ${market.tradingDays}-day ${market.name} Panel row, three parts capture every active weekday: vertical Open Panna announced at ${market.openTimeDisplay} IST (sample ${example.openPanna}), bold central Jodi (${example.jodi}), and vertical Close Panna finalized at ${market.closeTimeDisplay} IST (sample ${example.closePanna}).`,
     structureNotes: `Running ${market.durationMinutes} minutes between ${prev.name} and ${next.name} (${daysLabel}), ${market.name} entries follow standard 220-Patti ordering where digits like ${refGroup.single.slice(0, 5).join(', ')} correspond to Ank ${refGroup.ank} (Cut Ank ${refGroup.cutAnk}).`,
     faqs: [

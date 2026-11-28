@@ -16,6 +16,19 @@ interface Props {
 const { marketsList, groupByCategory = true } = Astro.props;
 const grouped = getMarketsGrouped();
 const categories: MarketCategory[] = ['morning', 'day', 'night'];
+
+/**
+ * Split grid lists into chunks of 36 (divisible by both 2 and 3 columns)
+ * so no DOM container exceeds 60 direct children per Lighthouse guidance.
+ */
+function chunkMarkets(list: Market[], size = 36): Market[][] {
+  if (list.length <= size) return [list];
+  const chunks: Market[][] = [];
+  for (let i = 0; i < list.length; i += size) {
+    chunks.push(list.slice(i, i + size));
+  }
+  return chunks;
+}
 ---
 
 {groupByCategory ? (
@@ -29,17 +42,21 @@ const categories: MarketCategory[] = ['morning', 'day', 'night'];
           View all {grouped[cat].length} {cat} markets &rarr;
         </a>
       </div>
-      <div class="market-grid">
-        {grouped[cat].map((market) => (
-          <ResultCard market={market} />
-        ))}
-      </div>
+      {chunkMarkets(grouped[cat]).map((chunk) => (
+        <div class="market-grid">
+          {chunk.map((market) => (
+            <ResultCard market={market} />
+          ))}
+        </div>
+      ))}
     </section>
   ))
 ) : (
-  <div class="market-grid">
-    {(marketsList ?? []).map((market) => (
-      <ResultCard market={market} />
-    ))}
-  </div>
+  chunkMarkets(marketsList ?? []).map((chunk) => (
+    <div class="market-grid">
+      {chunk.map((market) => (
+        <ResultCard market={market} />
+      ))}
+    </div>
+  ))
 )}

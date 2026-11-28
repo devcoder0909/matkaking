@@ -2,7 +2,7 @@ export const SITE = {
   title: 'Satta Matka Result',
   shortName: 'SattaMatkaResult',
   description:
-    'Check live Satta Matka results today, Kalyan & Main Bazar open close timings, and Jodi and Panel charts across 188 markets.',
+    'Fastest Satta Matka & Satta Matta Matka live result today: Kalyan Matka open close, Final Ank, Matka Guessing, Main Bazar, Jodi & Panel Charts.',
   url: 'https://sattamatkaresult.online',
   ogImage: '/og-default.png',
   lang: 'en',

@@ -254,24 +254,24 @@ export function getSessionSeoMeta(category: MarketCategory): { title: string; de
   const stats = getSessionStats(category);
   if (category === 'morning') {
     return {
-      title: 'Morning Satta Matka Result Today | 47 Markets & Charts',
+      title: 'Morning Satta Matka Result Today | Kalyan & Sridevi Live',
       description: normalizeDescription(
-        `Track all ${stats.total} Morning Satta Matka results from ${stats.earliestOpen} to ${stats.latestClose} IST including Kalyan Morning, Milan Morning, Sridevi & Time Bazar Morning.`
+        `Fastest Morning Satta Matka live result today (${stats.earliestOpen}–${stats.latestClose} IST) for Kalyan Morning, Milan Morning, Sridevi, Guessing OTC & Charts.`
       ),
     };
   }
   if (category === 'day') {
     return {
-      title: 'Day Satta Matka Result Today | Kalyan & Milan Live',
+      title: 'Day Satta Matka Result Today | Kalyan Matka & Milan Live',
       description: normalizeDescription(
-        `Live updates for ${stats.total} Day Satta Matka markets from ${stats.earliestOpen} IST onward, featuring Kalyan, Time Bazar, Milan Day, Rajdhani Day & historical charts.`
+        `Live Day Satta Matka results across ${stats.total} bazars featuring Kalyan Matka Open Close, Time Bazar, Milan Day, Madhur Day, Jodi & Panel Charts.`
       ),
     };
   }
   return {
-    title: 'Night Satta Matka Result Today | Evening Matka Draws',
+    title: 'Night Satta Matka Result Today | Main Bazar & Rajdhani',
     description: normalizeDescription(
-      `Check all ${stats.total} Night Satta Matka results including Main Bazar, Kalyan Night, Milan Night, and Rajdhani Night with IST schedules & chart links.`
+      `Check fastest Night Satta Matka live results today across ${stats.total} markets: Main Bazar, Kalyan Night, Milan Night, Rajdhani Night, Jodi & Panel Charts.`
     ),
   };
 }
