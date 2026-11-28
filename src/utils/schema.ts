@@ -23,7 +23,12 @@ export function generateWebSiteNode() {
     '@type': 'WebSite',
     '@id': `${SITE.url}/#website`,
     name: SITE.title,
-    alternateName: ['SattaMatkaResult', 'Satta Matka Result Today', 'Satta Matta Matka Live'],
+    alternateName: [
+      'SattaMatkaResult',
+      'Satta Matka Result Today',
+      'DPBoss Live Result',
+      'DPBoss Net Satta Matka',
+    ],
     url: `${SITE.url}/`,
     description: SITE.description,
     inLanguage: 'en-IN',

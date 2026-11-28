@@ -134,6 +134,11 @@ const schemaGraph = buildPageSchemaGraph({
       <p>
         Sample Ank single digits shown: <code>{analysis.singleSubset.join(', ')}</code> (Cut Ank <code>{analysis.cutAnk}</code>). Switch to <a href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}>{market.name} Panel Chart</a>, check the <a href={PILLAR_URLS.pannaGuide}>220 Matka Panna List</a>, {PREDICTION_SLUG_SET.has(market.slug) ? <>explore <a href={PILLAR_URLS.guessing}>{market.name} Guessing &amp; OTC</a>, </> : null}or view live numbers on <a href={getMarketUrl(market.slug)}>{market.name} Result</a>.
       </p>
+      {(market.slug === 'kalyan' || market.slug === 'rajdhani-night' || market.slug === 'rajdhani-day') && (
+        <p>
+          <strong>DPBoss Kalyan Chart &amp; Rajdhani Chart Cross-Reference:</strong> Alongside reviewing 2-digit weekly columns here, compare afternoon <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart</a> &amp; <a href={`${CHART_BASE_URLS.jodi}/kalyan/`}>Kalyan Jodi Chart</a> against evening <a href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Night Panel Chart</a>, <a href={`${CHART_BASE_URLS.jodi}/rajdhani-night/`}>Rajdhani Jodi Chart</a>, and <a href={PILLAR_URLS.guessing}>Kalyan Fix Jodi &amp; Open Pana Guessing</a>.
+        </p>
+      )}
 
       <h2>Frequently Asked Questions About {market.name} Jodi Chart</h2>
       {analysis.faqs.map((faq) => (

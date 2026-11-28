@@ -134,6 +134,11 @@ const schemaGraph = buildPageSchemaGraph({
       <p>
         Illustrative Ank Single Pannas (<code>{analysis.singleSubset.join(', ')}</code>, Cut Ank <code>{analysis.cutAnk}</code>). Switch to <a href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}>{market.name} Jodi Chart</a>, browse all 220 combinations in the <a href={PILLAR_URLS.pannaGuide}>Matka Panna Patti Chart</a>, {PREDICTION_SLUG_SET.has(market.slug) ? <>check <a href={PILLAR_URLS.guessing}>{market.name} Guessing &amp; OTC</a>, </> : null}or view <a href={getMarketUrl(market.slug)}>{market.name} Result Today</a>.
       </p>
+      {(market.slug === 'kalyan' || market.slug === 'rajdhani-night' || market.slug === 'rajdhani-day') && (
+        <p>
+          <strong>Kalyan Chart &amp; Rajdhani Chart Weekly Pair:</strong> Players studying DPBoss panel archives frequently pair afternoon <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>DPBoss Kalyan Chart</a> results with night <a href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Chart</a> Panna sequences and daily <a href={PILLAR_URLS.guessing}>Kalyan Fix Pana &amp; Jodi Guessing</a>.
+        </p>
+      )}
 
       <h2>Frequently Asked Questions About {market.name} Panel Chart</h2>
       {analysis.faqs.map((faq) => (

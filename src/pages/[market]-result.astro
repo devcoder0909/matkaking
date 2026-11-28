@@ -225,6 +225,11 @@ const schemaGraph = buildPageSchemaGraph({
       <p>
         Sample Single Pannas for Ank {analysis.referenceAnk} include <code>{analysis.referenceSinglePannas.join(', ')}</code>; inspect all 220 combinations inside our <a href={PILLAR_URLS.pannaGuide}>Matka Panna &amp; Patti Reference</a> or read <a href={PILLAR_URLS.howToRead}>How Result Calculation Works</a>.
       </p>
+      {(market.slug === 'kalyan' || market.slug === 'rajdhani-night' || market.slug === 'rajdhani-day') && (
+        <p>
+          <strong>DPBoss Kalyan &amp; Rajdhani Chart Hub:</strong> Track live Open &amp; Close Pana updates alongside historical <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Chart</a>, <a href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Night Chart</a>, and daily <a href={PILLAR_URLS.guessing}>Kalyan Fix Jodi, Open &amp; Pana Guessing</a>.
+        </p>
+      )}
 
       {analysis.faqs.map((faq) => (
         <div style="margin-top:0.85rem;">

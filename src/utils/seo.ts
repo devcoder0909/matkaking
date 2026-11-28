@@ -50,6 +50,16 @@ export function generateCanonical(path: string): string {
  * Diverse, high-search-volume titles (strictly <= 60 chars) designed to pass metadata_template checks.
  */
 export function getMarketTitle(market: Market): string {
+  if (market.slug === 'kalyan') {
+    return 'DPBoss Kalyan Result Today | Live Open Close & Jodi';
+  }
+  if (market.slug === 'rajdhani-night') {
+    return 'Rajdhani Night Result Today | DPBoss Live & Chart';
+  }
+  if (market.slug === 'main-bazar') {
+    return 'Main Bazar Result Today | DPBoss Night Open Close Live';
+  }
+
   const variant = market.sourceOrder % 4;
   const sessionTag =
     market.category === 'morning' ? 'Morning' : market.category === 'day' ? 'Day' : 'Night';
@@ -94,6 +104,17 @@ export function getMarketTitle(market: Market): string {
  * Rich, diverse market meta descriptions (120–158 chars) with distinct syntax per market slot.
  */
 export function getMarketDescription(market: Market): string {
+  if (market.slug === 'kalyan') {
+    return normalizeDescription(
+      'Fastest DPBoss Kalyan live result today (3:45 PM–5:45 PM IST): Kalyan Open Close Pana, Final Jodi, Kalyan Fix guessing & Kalyan Chart archive.'
+    );
+  }
+  if (market.slug === 'rajdhani-night') {
+    return normalizeDescription(
+      'Check live Rajdhani Night result today (9:35 PM–11:45 PM IST) with DPBoss open close updates, Final Ank & Rajdhani Chart paired with Kalyan Chart.'
+    );
+  }
+
   const dur = formatDuration(market.durationMinutes);
   const daysShort = getScheduleShortLabel(market.tradingDays);
   const sinceNote = market.chartSince ? ` since ${market.chartSince}` : '';
@@ -130,6 +151,17 @@ export function getMarketDescription(market: Market): string {
  * Diverse high-volume chart page titles (strictly <= 60 chars).
  */
 export function getChartTitle(market: Market, type: 'jodi' | 'panel'): string {
+  if (market.slug === 'kalyan') {
+    return type === 'panel'
+      ? 'Kalyan Chart 2012–2026 | DPBoss Kalyan Panel & Patti'
+      : 'Kalyan Jodi Chart 2012–2026 | DPBoss Kalyan Record';
+  }
+  if (market.slug === 'rajdhani-night') {
+    return type === 'panel'
+      ? 'Rajdhani Chart Night | DPBoss Rajdhani & Kalyan Panel'
+      : 'Rajdhani Jodi Chart Night | DPBoss Weekly Record';
+  }
+
   const variant = (market.sourceOrder + (type === 'panel' ? 2 : 0)) % 4;
   const span = market.chartSince ? `${market.chartSince}–2026` : '2026';
 
@@ -206,6 +238,21 @@ export function getChartTitle(market: Market, type: 'jodi' | 'panel'): string {
  * Diverse high-volume chart meta descriptions (120–158 chars).
  */
 export function getChartDescription(market: Market, type: 'jodi' | 'panel'): string {
+  if (market.slug === 'kalyan') {
+    return normalizeDescription(
+      type === 'panel'
+        ? 'Explore the DPBoss Kalyan Chart since 2012 with weekly Open Panna, Jodi & Close Patti columns, Kalyan Fix reference & Rajdhani Chart links.'
+        : 'Complete DPBoss Kalyan Jodi Chart archive since 2012 showing Mon–Sat 2-digit Jodi records, Kalyan Fix patterns & Rajdhani Chart links.'
+    );
+  }
+  if (market.slug === 'rajdhani-night') {
+    return normalizeDescription(
+      type === 'panel'
+        ? 'Browse weekly Rajdhani Night Chart (9:35 PM–11:45 PM IST) with Open Panna, Jodi & Close Patti tables plus Kalyan Chart cross-reference links.'
+        : 'Weekly Rajdhani Night Jodi Chart archive (Mon–Fri) with DPBoss close updates, 2-digit pair history & Kalyan Chart quick links.'
+    );
+  }
+
   const dur = formatDuration(market.durationMinutes);
   const variant = market.sourceOrder % 3;
   const daysPhrase =

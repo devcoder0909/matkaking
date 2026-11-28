@@ -18,9 +18,9 @@ import {
 import { buildStaticBaselinePredictions } from '../lib/prediction-service';
 import { buildPageSchemaGraph } from '../utils/schema';
 
-const title = 'Satta Matka Result Today: Kalyan Matka, Final Ank & Charts';
+const title = 'DPBoss Satta Matka Result: Kalyan Chart & Live Update';
 const description =
-  'Fastest Satta Matka & Satta Matta Matka live result today: Kalyan Matka open close, Final Ank, Matka Guessing, Sridevi, Main Bazar, Jodi & Panel Charts.';
+  'Fastest DPBoss result & DPBoss Kalyan live updates today: Satta Matka chart, Kalyan Fix Jodi, Open Close Pana, Night Result & Rajdhani Chart.';
 const canonical = `${SITE.url}/`;
 const morningStats = getSessionStats('morning');
 const dayStats = getSessionStats('day');
@@ -48,33 +48,33 @@ const spotlightMarkets = spotlightSlugs
 
 const homeFaqs = [
   {
-    question: 'How fast do Satta Matka and Kalyan Matka results update today?',
+    question: 'What is DPBoss Satta Matka live result and DPBoss network daily update?',
     answer:
-      'Live Satta Matka open panna, jodi, and close declarations refresh automatically every 60 seconds across all 188 Morning, Day, and Night markets—covering Kalyan Matka, Main Bazar, Sridevi, Milan Day & Night, Time Bazar, and Rajdhani Night.',
+      'DPBoss net and DPBoss online result portals track real-time Satta Matka announcements across India. On SattaMatkaResult.online, every dpboss result, dpboss latest result, dpboss fast result, and dpboss night result updates every 60 seconds with verified Open result, Close result, Jodi, and Panna records.',
+  },
+  {
+    question: 'Where can I check DPBoss Kalyan result, Kalyan Chart, and Rajdhani Chart?',
+    answer:
+      'Use our flagship Kalyan Chart (Panel & Jodi archive since 2012), DPBoss Kalyan live result board (3:45 PM – 5:45 PM IST), and Rajdhani Night Chart (9:35 PM – 11:45 PM IST). Comparing Kalyan Chart and Rajdhani Chart together helps track weekday Jodi and Panna cycles cleanly.',
+  },
+  {
+    question: 'How does Kalyan Fix Jodi daily, Kalyan Fix Open, and Kalyan Fix Pana work?',
+    answer:
+      'Visit Matka Guessing Today and Today Lucky Number (Golden Ank & Final Ank) for statistical Kalyan Fix Open, Kalyan Fix Jodi, and Kalyan Fix Pana (Single/Double Patti) candidates calculated strictly from same-weekday chart frequency and Cut/Mirror arithmetic—never paid promises.',
   },
   {
     question: 'What is Golden Ank and Final Ank in Today Lucky Number?',
     answer:
-      'Golden Ank displays the 4 core daily Open-to-Close (OTC) digits synced from market schedules, while Final Ank publishes single closing ank digits across 25 major draws including Kalyan, Main Bazar, Milan Day, Sridevi, and Madhuri.',
+      'Golden Ank displays the 4 core daily Open-to-Close (OTC) digits synced from market schedules, while Final Ank publishes single closing ank digits across 25 major draws including DPBoss Kalyan, Main Bazar, Milan Day, Sridevi, and Madhuri.',
   },
   {
     question: 'What is the difference between a Jodi Chart and a Panel Patti Chart?',
     answer:
-      'A Jodi Chart tracks only the 2-digit daily pair (00–99) formed by combining the Open Ank and Close Ank. A Panel Chart (Patti Chart) preserves the complete 3-digit Open Panna, middle 2-digit Jodi, and 3-digit Close Panna for every trading day.',
+      'A Jodi Chart (or DPBoss Jodi record) tracks only the 2-digit daily pair (00–99) combining Open Ank and Close Ank. A Panel Chart (DPBoss Result Chart / Patti Chart) preserves the full 3-digit Open Panna, middle Jodi, and 3-digit Close Panna across 5-day, 6-day, and 7-day markets.',
   },
   {
-    question: 'Which major Satta Matta Matka markets are covered with live timings and charts?',
-    answer: `We track live outcomes, IST open-close schedules, Matka guessing OTC sets, and weekly Jodi & Panel charts for Kalyan, Main Bazar, Sridevi, Time Bazar, Milan Day & Night, Rajdhani Night, Madhur Day & Night, Kalyan Morning, and ${markets.length - 10} more markets.`,
-  },
-  {
-    question: 'How do you read Open Panna, Jodi, and Close Panna numbers?',
-    answer:
-      'Each market announces a 3-digit Open Panna whose digit sum modulo 10 gives the single-digit Open Ank. At close time, the Close Panna modulo-10 sum sets the Close Ank to complete the 2-digit Jodi in formats like 459-80-460.',
-  },
-  {
-    question: 'Why do some Matka charts show 5, 6, or 7 weekday columns?',
-    answer:
-      'Each market follows its own weekly schedule: 5-day markets (like Main Bazar and Rajdhani Night) run Monday to Friday, 6-day markets (like Kalyan and Milan Night) run Monday to Saturday, and 7-day markets (like Sridevi and Kalyan Morning) run daily.',
+    question: 'How fast do DPBoss market timings, Open result & Close result sync?',
+    answer: `Live DPBoss Satta, Matka daily results, and Satta King schedule panels across Kalyan, Main Bazar, Sridevi, Time Bazar, Milan Day & Night, Rajdhani Night, and ${markets.length - 8} more markets sync automatically every minute during IST draw windows.`,
   },
 ];
 
@@ -102,9 +102,9 @@ const schemaGraph = buildPageSchemaGraph({
 
   <main class="container">
     <PageHeader
-      eyebrow={`LIVE SATTA MATKA PORTAL · ${markets.length} MARKETS`}
-      title="Satta Matka Results Today"
-      description="Fastest Satta Matka, Satta Matta Matka & Kalyan Matka live result today — Final Ank, Golden Ank, Matka Guessing, Main Bazar, Sridevi, Milan & Rajdhani Jodi Panel Charts."
+      eyebrow={`LIVE DPBOSS SATTA MATKA · ${markets.length} MARKETS`}
+      title="DPBoss Satta Matka Result"
+      description="Fastest DPBoss result, DPBoss Kalyan live result & Kalyan Chart — Kalyan Fix Jodi, Open Close Pana, Final Ank, Night Result & Rajdhani Chart."
     />
 
     <section class="lucky-box" id="today-lucky-section" aria-labelledby="home-pred-heading">
@@ -205,29 +205,29 @@ const schemaGraph = buildPageSchemaGraph({
     </section>
 
     <section class="prose-section" aria-labelledby="charts-hub-heading">
-      <h2 id="charts-hub-heading">Popular Satta Matka Markets, Kalyan Chart, Jodi &amp; Panel Charts</h2>
+      <h2 id="charts-hub-heading">DPBoss Kalyan Chart, Rajdhani Chart, Jodi &amp; Panel Archives</h2>
       <p>
-        Access fast <strong>Satta Matta Matka</strong> live open-close outcomes, free daily <strong>Matka Guessing (OTC, Final Ank &amp; Golden Ank)</strong>, verified <strong>Kalyan Matka Chart</strong> records, weekly <strong>Jodi Charts</strong> (<code>00–99</code> pairs), and 3-digit <strong>Panel / Patti Charts</strong>:
+        Explore fast <strong>DPBoss live result</strong> boards, daily <strong>Kalyan Fix Jodi, Open &amp; Pana</strong> pattern guessing, historical <strong>Kalyan Chart &amp; Rajdhani Chart</strong> records, weekly <strong>DPBoss Jodi Charts</strong>, and <strong>DPBoss Panel Patti Charts</strong>:
       </p>
       <div class="link-grid" style="margin-top:0.75rem;">
-        <a class="link-pill" href={PILLAR_URLS.guessing}>Matka Guessing Today <span>OTC, Jodi &amp; Panna</span></a>
-        <a class="link-pill" href={PILLAR_URLS.jodiHub}>All Jodi Charts <span>{jodiChartCount} markets</span></a>
-        <a class="link-pill" href={PILLAR_URLS.panelHub}>All Panel Patti Charts <span>{panelChartCount} markets</span></a>
-        <a class="link-pill" href={PILLAR_URLS.timetable}>Satta Matka Time Table <span>{markets.length} IST timings</span></a>
-        <a class="link-pill" href={PILLAR_URLS.pannaGuide}>220 Matka Panna List <span>Single/Double/Triple</span></a>
-        <a class="link-pill" href={getMarketUrl('kalyan')}>Kalyan Matka Result <span>3:45 PM – 5:45 PM</span></a>
-        <a class="link-pill" href={getMarketUrl('main-bazar')}>Main Bazar Result <span>9:55 PM – 12:05 AM</span></a>
+        <a class="link-pill" href={PILLAR_URLS.guessing}>Kalyan Fix Jodi &amp; Open <span>Daily Guessing &amp; OTC</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Chart (Panel) <span>DPBoss 2012–2026 &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/kalyan/`}>Kalyan Jodi Chart <span>Weekly 2-digit record &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Night Chart <span>Kalyan &amp; Rajdhani Panel &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/rajdhani-night/`}>Rajdhani Night Jodi Chart <span>5-day weekly table &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/rajdhani-day/`}>Rajdhani Day Chart <span>Daytime Patti table &rarr;</span></a>
+        <a class="link-pill" href={getMarketUrl('kalyan')}>DPBoss Kalyan Live Result <span>3:45 PM – 5:45 PM</span></a>
+        <a class="link-pill" href={getMarketUrl('rajdhani-night')}>Rajdhani Night Result <span>9:35 PM – 11:45 PM</span></a>
+        <a class="link-pill" href={getMarketUrl('main-bazar')}>Main Bazar Night Result <span>9:55 PM – 12:05 AM</span></a>
         <a class="link-pill" href={getMarketUrl('sridevi')}>Sridevi Matka Result <span>11:35 AM – 12:35 PM</span></a>
         <a class="link-pill" href={getMarketUrl('milan-day')}>Milan Day Result <span>3:05 PM – 5:05 PM</span></a>
-        <a class="link-pill" href={getMarketUrl('rajdhani-night')}>Rajdhani Night Result <span>9:35 PM – 11:45 PM</span></a>
         <a class="link-pill" href={getMarketUrl('time-bazar')}>Time Bazar Result <span>1:05 PM – 2:05 PM</span></a>
-        <a class="link-pill" href={getMarketUrl('madhur-day')}>Madhur Day Result <span>1:30 PM – 2:30 PM</span></a>
-        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart <span>Patti archive &rarr;</span></a>
-        <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/kalyan/`}>Kalyan Jodi Chart <span>Weekly record &rarr;</span></a>
-        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/main-bazar/`}>Main Bazar Panel Chart <span>5-day table &rarr;</span></a>
-        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/sridevi/`}>Sridevi Panel Chart <span>7-day table &rarr;</span></a>
-        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/milan-night/`}>Milan Night Panel Chart <span>6-day table &rarr;</span></a>
-        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Night Panel Chart <span>5-day table &rarr;</span></a>
+        <a class="link-pill" href={PILLAR_URLS.jodiHub}>All DPBoss Jodi Charts <span>{jodiChartCount} markets</span></a>
+        <a class="link-pill" href={PILLAR_URLS.panelHub}>All Panel Patti Charts <span>{panelChartCount} markets</span></a>
+        <a class="link-pill" href={PILLAR_URLS.timetable}>DPBoss Time Table (IST) <span>{markets.length} market slots</span></a>
+        <a class="link-pill" href={PILLAR_URLS.pannaGuide}>220 Matka Panna List <span>Single/Double/Triple</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/main-bazar/`}>Main Bazar Panel Chart <span>5-day archive &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/milan-night/`}>Milan Night Panel Chart <span>6-day archive &rarr;</span></a>
       </div>
     </section>
 
@@ -267,16 +267,15 @@ const schemaGraph = buildPageSchemaGraph({
     </section>
 
     <section class="prose-section" aria-labelledby="guide-heading">
-      <h2 id="guide-heading">Satta Matka, Kalyan Open Close, Final Ank &amp; Panel Chart Guide</h2>
+      <h2 id="guide-heading">DPBoss Live Update, Kalyan Chart, Rajdhani Chart &amp; Fix Guessing Guide</h2>
       <p>
-        SattaMatkaResult.online delivers fast <strong>Satta Matka</strong>, <strong>Satta Matta Matka</strong>, and <strong>Indian Matka</strong> live results in Indian Standard Time (IST) across {markets.length} Morning, Day, and Night markets. Whether checking <strong>Kalyan Matka Open &amp; Close</strong>, <strong>Main Bazar</strong>, <strong>Milan Day &amp; Night</strong>, <strong>Time Bazar</strong>, <strong>Sridevi</strong>, or <strong>Rajdhani Night</strong>, every result follows the standard <strong>Open Panna – Jodi – Close Panna</strong> notation (such as <code>459-80-460</code>):
+        SattaMatkaResult.online operates as a fast, mobile-first <strong>DPBoss online</strong> &amp; <strong>DPBoss network</strong> portal tracking <strong>DPBoss Satta Matka</strong>, <strong>DPBoss Kalyan</strong>, and <strong>DPBoss Satta King</strong> schedules across all {markets.length} Morning, Day, and Night markets in IST. Every <strong>DPBoss daily result</strong>, <strong>DPBoss latest result</strong>, and <strong>DPBoss night result</strong> reports confirmed <strong>Open result</strong> and <strong>Close result</strong> figures in clean <strong>Open Panna – Jodi – Close Panna</strong> format (such as <code>459-80-460</code>):
       </p>
       <ul>
-        <li><strong>Open Result &amp; Ank Math:</strong> Announced at Open time (for example <code>3:45 PM IST</code> in Kalyan), posting a 3-digit Open Panna and its modulo-10 Open Ank (shown live as <code>479-0*-***</code> before Close).</li>
-        <li><strong>Close Result &amp; Final Jodi:</strong> Finalized at Close time by combining Open Ank and Close Ank into a 2-digit Jodi (<code>00–99</code>) with the closing 3-digit Patti.</li>
-        <li><strong>Golden Ank, Final Ank &amp; Matka Guessing:</strong> Daily <a href="#today-lucky-section">Today Lucky Number</a> pairs Golden Ank (4-digit OTC) with 25-market Final Ank updates, while <a href={PILLAR_URLS.guessing}>Matka Guessing Today</a> computes free OTC digits, Fix Jodi pairs, and Single/Double Pannas using historical weekday cycles.</li>
-        <li><strong>Kalyan Jodi Chart &amp; Panel Patti Charts:</strong> <a href={PILLAR_URLS.jodiHub}>Jodi Charts</a> organize weekly 2-digit outcomes for quick verification, while <a href={PILLAR_URLS.panelHub}>Panel (Patti) Charts</a> archive full Open and Close Pannas across 5-day, 6-day, and 7-day bazar schedules.</li>
-        <li><strong>Live vs. Waiting Notation:</strong> Draws awaiting their scheduled IST window clearly display <code>***-**-***</code> (<code>WAIT</code>) so stale figures never display as live.</li>
+        <li><strong>DPBoss Live Result &amp; Open–Close Speed:</strong> Flagship markets like <a href={getMarketUrl('kalyan')}>DPBoss Kalyan live</a> (<code>3:45 PM – 5:45 PM IST</code>), Main Bazar, Sridevi, Time Bazar, and Milan Day announce Open Panna first (<code>479-0*-***</code>) followed by confirmed Close Panna and final Jodi.</li>
+        <li><strong>Kalyan Chart &amp; Rajdhani Chart Reference:</strong> Cross-check weekday rows across the <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>DPBoss Kalyan Chart</a> (Mon–Sat) and <a href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Chart</a> (Mon–Fri), or view dedicated <a href={PILLAR_URLS.jodiHub}>DPBoss Jodi Charts</a> and <a href={PILLAR_URLS.panelHub}>DPBoss Result Charts</a>.</li>
+        <li><strong>Kalyan Fix Jodi Daily, Fix Open &amp; Fix Pana Analysis:</strong> <a href="#today-lucky-section">Today Lucky Number</a> pairs Golden Ank &amp; Final Ank across 25 draws, while <a href={PILLAR_URLS.guessing}>Matka Guessing Today</a> computes free statistical <strong>Kalyan Fix Open daily</strong>, <strong>Kalyan Fix Jodi daily</strong>, and <strong>Kalyan Fix Pana daily</strong> candidates from historical charts.</li>
+        <li><strong>Clean Market Status &amp; DPBoss Today Sync:</strong> Draws awaiting scheduled IST openings cleanly display <code>***-**-***</code> (<code>WAIT</code>) rather than showing old outcomes as live updates.</li>
       </ul>
 
       <h3>Browse by Daily Session (IST)</h3>

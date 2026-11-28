@@ -2,7 +2,7 @@ export const SITE = {
   title: 'Satta Matka Result',
   shortName: 'SattaMatkaResult',
   description:
-    'Fastest Satta Matka & Satta Matta Matka live result today: Kalyan Matka open close, Final Ank, Matka Guessing, Main Bazar, Jodi & Panel Charts.',
+    'Fastest DPBoss Satta Matka live result today: Kalyan Chart, Kalyan Fix Jodi, Open Close Pana, Final Ank, Night Result & Rajdhani Chart.',
   url: 'https://sattamatkaresult.online',
   ogImage: '/og-default.png',
   lang: 'en',
