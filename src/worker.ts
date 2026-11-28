@@ -81,6 +81,15 @@ function hydrateHtmlResponse(
   headers.set('CDN-Cache-Control', 'no-store');
   headers.set('Pragma', 'no-cache');
   headers.set('Expires', '0');
+  headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  headers.set(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://www.google-analytics.com https://cloudflareinsights.com; font-src 'self' data:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+  );
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('X-Frame-Options', 'SAMEORIGIN');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
   if (assetRes.status !== 200) {
     return new Response(assetRes.body, {
@@ -255,10 +264,19 @@ export default {
   async fetch(request: Request, env: WorkerEnv, ctx: ExecutionCtx): Promise<Response> {
     const url = new URL(request.url);
 
-    // Canonical www -> non-www 301 redirect
-    if (url.hostname.startsWith('www.')) {
+    // Canonical http -> https and www -> apex 301 redirect
+    const cfVisitor = request.headers.get('cf-visitor') || '';
+    const isPlainHttp =
+      url.protocol === 'http:' ||
+      request.headers.get('x-forwarded-proto') === 'http' ||
+      cfVisitor.includes('"http"');
+    if (
+      (url.hostname === 'sattamatkaresult.online' || url.hostname === 'www.sattamatkaresult.online') &&
+      (isPlainHttp || url.hostname.startsWith('www.'))
+    ) {
       const target = new URL(request.url);
-      target.hostname = url.hostname.slice(4);
+      target.protocol = 'https:';
+      target.hostname = 'sattamatkaresult.online';
       return Response.redirect(target.toString(), 301);
     }
 

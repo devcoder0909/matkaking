@@ -59,6 +59,18 @@ export function getMarketTitle(market: Market): string {
   if (market.slug === 'main-bazar') {
     return 'Main Bazar Result Today | DPBoss Night Open Close Live';
   }
+  if (market.slug === 'sridevi') {
+    return 'Sridevi Matka Result Today | DPBoss Sridevi Chart';
+  }
+  if (market.slug === 'milan-day') {
+    return 'Milan Day Result Today | DPBoss Open Close & Chart';
+  }
+  if (market.slug === 'time-bazar') {
+    return 'Time Bazar Result Today | DPBoss Time Bazar Chart';
+  }
+  if (market.slug === 'madhur-day') {
+    return 'Madhur Day Result Today | DPBoss Madhur Panel & Jodi';
+  }
 
   const variant = market.sourceOrder % 4;
   const sessionTag =
@@ -106,12 +118,37 @@ export function getMarketTitle(market: Market): string {
 export function getMarketDescription(market: Market): string {
   if (market.slug === 'kalyan') {
     return normalizeDescription(
-      'Fastest DPBoss Kalyan live result today (3:45 PM–5:45 PM IST): Kalyan Open Close Pana, Final Jodi, Kalyan Fix guessing & Kalyan Chart archive.'
+      'Fastest DPBoss Kalyan live result today (3:45 PM–5:45 PM IST): DPBoss Kalyan Patti results, Final Jodi, Kalyan Fix guessing & Kalyan Chart archive.'
     );
   }
   if (market.slug === 'rajdhani-night') {
     return normalizeDescription(
       'Check live Rajdhani Night result today (9:35 PM–11:45 PM IST) with DPBoss open close updates, Final Ank & Rajdhani Chart paired with Kalyan Chart.'
+    );
+  }
+  if (market.slug === 'main-bazar') {
+    return normalizeDescription(
+      'Fastest Main Bazar night result today (9:55 PM–12:05 AM IST): DPBoss Main Bazar Open Close Pana, Jodi & weekly Main Bazar Panel Chart archive.'
+    );
+  }
+  if (market.slug === 'sridevi') {
+    return normalizeDescription(
+      'Check fastest Sridevi Matka result today (11:35 AM–12:35 PM IST): DPBoss Sridevi Open Close Panna, Jodi, Final Ank & weekly Panel Patti Chart.'
+    );
+  }
+  if (market.slug === 'milan-day') {
+    return normalizeDescription(
+      'Fastest Milan Day result today (3:05 PM–5:05 PM IST) with DPBoss Milan Day Open, Close Panna, guessing OTC & weekly Milan Day Panel Chart.'
+    );
+  }
+  if (market.slug === 'time-bazar') {
+    return normalizeDescription(
+      'Live Time Bazar Satta Matka result today (1:05 PM–2:05 PM IST): Time Bazar Open Close Panna, Jodi, free OTC guessing & Time Bazar Panel Chart.'
+    );
+  }
+  if (market.slug === 'madhur-day') {
+    return normalizeDescription(
+      'Check live Madhur Day result today (1:30 PM–2:30 PM IST) with Madhur Open Close Panna, Final Ank, Madhur Day Panel Chart & Jodi records.'
     );
   }
 
@@ -158,8 +195,33 @@ export function getChartTitle(market: Market, type: 'jodi' | 'panel'): string {
   }
   if (market.slug === 'rajdhani-night') {
     return type === 'panel'
-      ? 'Rajdhani Chart Night | DPBoss Rajdhani & Kalyan Panel'
-      : 'Rajdhani Jodi Chart Night | DPBoss Weekly Record';
+      ? 'Rajdhani Night Panel Chart | DPBoss & Kalyan Panel'
+      : 'Rajdhani Night Jodi Chart | DPBoss Weekly Record';
+  }
+  if (market.slug === 'main-bazar') {
+    return type === 'panel'
+      ? 'Main Bazar Panel Chart Night | Weekly Patti Record'
+      : 'Main Bazar Jodi Chart | Weekly Night Matka Record';
+  }
+  if (market.slug === 'sridevi') {
+    return type === 'panel'
+      ? 'Sridevi Matka Chart Panel | 7-Day Patti Archive'
+      : 'Sridevi Jodi Chart | Weekly 7-Day Matka Record';
+  }
+  if (market.slug === 'milan-day') {
+    return type === 'panel'
+      ? 'Milan Day Panel Chart | Weekly Panna & Patti Table'
+      : 'Milan Day Jodi Chart | Weekly Open Close History';
+  }
+  if (market.slug === 'time-bazar') {
+    return type === 'panel'
+      ? 'Time Bazar Panel Chart | Day Panna & Patti Record'
+      : 'Time Bazar Jodi Chart | Day Satta Matka Record';
+  }
+  if (market.slug === 'madhur-day') {
+    return type === 'panel'
+      ? 'Madhur Day Panel Chart | Weekly Open Close Patti'
+      : 'Madhur Day Jodi Chart | Weekly 2-Digit History';
   }
 
   const variant = (market.sourceOrder + (type === 'panel' ? 2 : 0)) % 4;
@@ -248,8 +310,43 @@ export function getChartDescription(market: Market, type: 'jodi' | 'panel'): str
   if (market.slug === 'rajdhani-night') {
     return normalizeDescription(
       type === 'panel'
-        ? 'Browse weekly Rajdhani Night Chart (9:35 PM–11:45 PM IST) with Open Panna, Jodi & Close Patti tables plus Kalyan Chart cross-reference links.'
+        ? 'Browse weekly Rajdhani Night Panel Chart (9:35 PM–11:45 PM IST) with Open Panna, Jodi & Close Patti tables plus Kalyan Chart comparison links.'
         : 'Weekly Rajdhani Night Jodi Chart archive (Mon–Fri) with DPBoss close updates, 2-digit pair history & Kalyan Chart quick links.'
+    );
+  }
+  if (market.slug === 'main-bazar') {
+    return normalizeDescription(
+      type === 'panel'
+        ? 'Weekly Main Bazar Panel Chart Night (9:55 PM–12:05 AM IST) preserving 5-day Open Panna, central Jodi & Close Patti historical columns.'
+        : 'Browse verified Main Bazar Night Jodi Chart archives (Mon–Fri) with 2-digit Open-Close pairs and fast live result links.'
+    );
+  }
+  if (market.slug === 'sridevi') {
+    return normalizeDescription(
+      type === 'panel'
+        ? 'Complete 7-day Sridevi Matka Panel Chart (11:35 AM–12:35 PM IST) with daily Open Panna, Jodi & Close Patti archive for morning draws.'
+        : 'Inspect weekly Sridevi Matka Jodi Chart (Mon–Sun) tracking 2-digit Open–Close outcomes and Guessing 143 OTC reference links.'
+    );
+  }
+  if (market.slug === 'milan-day') {
+    return normalizeDescription(
+      type === 'panel'
+        ? 'Weekly Milan Day Panel Chart (3:05 PM–5:05 PM IST) displaying verified 3-digit Open Panna, Jodi & Close Patti columns across Mon–Sat draws.'
+        : 'Explore weekly Milan Day Jodi Chart (00–99) with afternoon open-close history and linked DPBoss panel records.'
+    );
+  }
+  if (market.slug === 'time-bazar') {
+    return normalizeDescription(
+      type === 'panel'
+        ? 'Browse Time Bazar Panel Chart (1:05 PM–2:05 PM IST) with historical Open Panna, central Jodi & Close Patti columns across weekday draws.'
+        : 'Complete Time Bazar Day Jodi Chart featuring historical 2-digit results and verified afternoon IST schedule links.'
+    );
+  }
+  if (market.slug === 'madhur-day') {
+    return normalizeDescription(
+      type === 'panel'
+        ? 'Weekly Madhur Day Panel Chart (1:30 PM–2:30 PM IST) showing historical Open Panna, Jodi & Close Patti results with daily update links.'
+        : 'Check verified Madhur Day Jodi Chart records (00–99 pairs) alongside afternoon Madhur Open-Close results and Panel tables.'
     );
   }
 
