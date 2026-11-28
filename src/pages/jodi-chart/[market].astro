@@ -139,6 +139,11 @@ const schemaGraph = buildPageSchemaGraph({
           <strong>DPBoss Kalyan Chart &amp; Rajdhani Chart Cross-Reference:</strong> Alongside reviewing 2-digit weekly columns here, compare afternoon <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart</a> &amp; <a href={`${CHART_BASE_URLS.jodi}/kalyan/`}>Kalyan Jodi Chart</a> against evening <a href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Night Panel Chart</a>, <a href={`${CHART_BASE_URLS.jodi}/rajdhani-night/`}>Rajdhani Jodi Chart</a>, and <a href={PILLAR_URLS.guessing}>Kalyan Fix Jodi &amp; Open Pana Guessing</a>.
         </p>
       )}
+      {(market.slug === 'kalyan' || market.slug === 'kalyan-morning' || market.slug === 'kalyan-night') && (
+        <p>
+          <strong>{market.name} Jodi Record &amp; Hindi Chart Access (सट्टा मटका जोड़ी चार्ट):</strong> Whether comparing old and 2026 <strong>DPBoss {market.name} Chart</strong> sequences, checking <strong>Final Ank</strong> transitions, or searching <strong>डीपी बॉस</strong> / <strong>सट्टा मटका जोड़ी चार्ट</strong> / <strong>मटका जोड़ी चार्ट</strong>, all weekly 2-digit tables stay chronological, free, and linked directly to <a href={`${CHART_BASE_URLS.jodi}/kalyan-morning/`}>Kalyan Morning Jodi</a>, <a href={`${CHART_BASE_URLS.jodi}/kalyan/`}>Kalyan Jodi</a>, and <a href={`${CHART_BASE_URLS.jodi}/kalyan-night/`}>Kalyan Night Jodi</a>.
+        </p>
+      )}
 
       <h2>Frequently Asked Questions About {market.name} Jodi Chart</h2>
       {analysis.faqs.map((faq) => (

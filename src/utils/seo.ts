@@ -60,6 +60,9 @@ export function getMarketTitle(market: Market): string {
   if (market.slug === 'kalyan') {
     return 'DPBoss Kalyan Result Today | Live Open Close & Jodi';
   }
+  if (market.slug === 'kalyan-morning') {
+    return 'DPBoss Kalyan Morning Result | Live Open Close & Chart';
+  }
   if (market.slug === 'rajdhani-night') {
     return 'Rajdhani Night Result Today | DPBoss Live & Chart';
   }
@@ -126,6 +129,11 @@ export function getMarketDescription(market: Market): string {
   if (market.slug === 'kalyan') {
     return normalizeDescription(
       'Fastest DPBoss Kalyan live result today (3:45 PM–5:45 PM IST): DPBoss Kalyan Patti results, Final Jodi, Kalyan Fix guessing & Kalyan Chart archive.'
+    );
+  }
+  if (market.slug === 'kalyan-morning') {
+    return normalizeDescription(
+      'Fastest Kalyan Morning Matka result today (11:59 AM–12:59 PM IST): DPBoss Final Ank, Guessing 143 OTC & Kalyan Morning Panel Chart archive.'
     );
   }
   if (market.slug === 'rajdhani-night') {
@@ -199,6 +207,16 @@ export function getChartTitle(market: Market, type: 'jodi' | 'panel'): string {
     return type === 'panel'
       ? 'Kalyan Chart 2012–2026 | DPBoss Kalyan Panel & Patti'
       : 'Kalyan Jodi Chart 2012–2026 | DPBoss Kalyan Record';
+  }
+  if (market.slug === 'kalyan-morning') {
+    return type === 'panel'
+      ? 'Kalyan Morning Panel Chart | DPBoss Old Matka Record'
+      : 'Kalyan Morning Jodi Chart | DPBoss Weekly Matka Book';
+  }
+  if (market.slug === 'kalyan-night') {
+    return type === 'panel'
+      ? 'Kalyan Night Panel Chart 2019–2026 | DPBoss Patti'
+      : 'Kalyan Night Jodi Chart 2019–2026 | DPBoss Record';
   }
   if (market.slug === 'rajdhani-night') {
     return type === 'panel'
@@ -310,8 +328,22 @@ export function getChartDescription(market: Market, type: 'jodi' | 'panel'): str
   if (market.slug === 'kalyan') {
     return normalizeDescription(
       type === 'panel'
-        ? 'Explore the DPBoss Kalyan Chart since 2012 with weekly Open Panna, Jodi & Close Patti columns, Kalyan Fix reference & Rajdhani Chart links.'
+        ? 'Explore the old & 2012–2026 DPBoss Kalyan Panel Chart with weekly Open Panna, Jodi & Close Patti records, Final Ank & Rajdhani Chart links.'
         : 'Complete DPBoss Kalyan Jodi Chart archive since 2012 showing Mon–Sat 2-digit Jodi records, Kalyan Fix patterns & Rajdhani Chart links.'
+    );
+  }
+  if (market.slug === 'kalyan-morning') {
+    return normalizeDescription(
+      type === 'panel'
+        ? 'Browse old & 2026 Kalyan Morning Panel Chart (11:59 AM–12:59 PM IST): DPBoss Matka Panel book, Final Ank & 7-day Panna records.'
+        : 'Complete Kalyan Morning Jodi Chart archive with chronological 2-digit pair history, Final Ank links & Kalyan Morning Panel Chart book.'
+    );
+  }
+  if (market.slug === 'kalyan-night') {
+    return normalizeDescription(
+      type === 'panel'
+        ? 'Browse weekly Kalyan Night Panel Chart since 2019 (9:40 PM–11:40 PM IST): 5-day Open Panna, central Jodi & Close Patti columns.'
+        : 'Weekly Kalyan Night Jodi Chart archive since 2019 (Mon–Fri) with historical 2-digit pairs, Final Ank & live night result links.'
     );
   }
   if (market.slug === 'rajdhani-night') {

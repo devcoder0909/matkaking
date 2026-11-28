@@ -139,6 +139,18 @@ const schemaGraph = buildPageSchemaGraph({
           <strong>Kalyan Chart &amp; Rajdhani Chart Weekly Pair:</strong> Players studying DPBoss panel archives frequently pair afternoon <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>DPBoss Kalyan Chart</a> results with night <a href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Chart</a> Panna sequences and daily <a href={PILLAR_URLS.guessing}>Kalyan Fix Pana &amp; Jodi Guessing</a>.
         </p>
       )}
+      {(market.slug === 'kalyan' || market.slug === 'kalyan-morning' || market.slug === 'kalyan-night') && (
+        <div style="margin-top:0.85rem;">
+          <h3>{market.name} Panel Chart Book, Old Records &amp; Chronological Format</h3>
+          <p>
+            Our organized <strong>{market.name} Panel Chart</strong> preserves weekly Panna combinations in clean chronological order—supporting quick side-by-side comparison across old and current records{market.chartSince ? ` dating back to ${market.chartSince}` : ''} without login or fees. Readers searching <strong>DPBoss {market.name} Panel Chart</strong>, <strong>{market.name} Matka Chart</strong>, <strong>Final Ank</strong>, or Hindi queries like <strong>डीपी बॉस</strong>, <strong>सट्टा चार्ट</strong>, and <strong>कल्याण पैनल व जोड़ी चार्ट</strong> can inspect repeated panel sequences, verify Ank-to-Panna arithmetic, and switch cleanly between <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel (2012–2026)</a>, <a href={`${CHART_BASE_URLS.panel}/kalyan-morning/`}>Kalyan Morning Panel</a>, and <a href={`${CHART_BASE_URLS.panel}/kalyan-night/`}>Kalyan Night Panel (2019–2026)</a>.
+          </p>
+          <ul>
+            <li><strong>Structured {market.tradingDays}-Day Sequence:</strong> Separates weekly date spans and daily Open Panna, middle Jodi, and Close Patti cells for distraction-free observation.</li>
+            <li><strong>Pattern &amp; Frequency Checks:</strong> Ideal for tracking recurring single/double Panna groups, gap cycles, and historical date-based outcomes in one mobile-ready state chart view.</li>
+          </ul>
+        </div>
+      )}
 
       <h2>Frequently Asked Questions About {market.name} Panel Chart</h2>
       {analysis.faqs.map((faq) => (
