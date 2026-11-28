@@ -3,7 +3,12 @@ import {
   handleResultsRequest,
   type LiveResultsEnv,
 } from './lib/results-service.ts';
-import { isTelegramCronWindow, publishTelegramUpdates } from './lib/telegram-service.ts';
+import {
+  isTelegramCronWindow,
+  publishMorningPredictionsDigest,
+  publishTelegramUpdates,
+} from './lib/telegram-service.ts';
+import { getPredictionsPayload } from './lib/prediction-service.ts';
 import {
   getNativeChartHtml,
   handleChartApiRequest,
@@ -264,6 +269,28 @@ export default {
       return handleChartApiRequest(request, env, (p) => ctx.waitUntil(p));
     }
 
+    if (url.pathname === '/api/predictions.json') {
+      const { payload } = await getLiveResultsPayload(
+        url.origin,
+        env,
+        (p) => ctx.waitUntil(p),
+        { maxWaitMs: 2500 }
+      );
+      const predPayload = await getPredictionsPayload(
+        env,
+        payload?.results || [],
+        payload?.checkedAt || new Date().toISOString()
+      );
+      return new Response(JSON.stringify(predPayload), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+          'CDN-Cache-Control': 'no-store',
+        },
+      });
+    }
+
     const assetRes = await env.ASSETS.fetch(request);
     const contentType = assetRes.headers.get('content-type') || '';
 
@@ -327,8 +354,15 @@ export default {
       env,
       (p) => ctx.waitUntil(p)
     );
-    if (payload && !payload.stale && payload.matchedCount >= 20) {
-      await publishTelegramUpdates(env, payload.results, payload.checkedAt);
+    const results = payload && !payload.stale && payload.matchedCount >= 20 ? payload.results : [];
+    const predPayload = await getPredictionsPayload(
+      env,
+      results,
+      payload?.checkedAt || new Date().toISOString()
+    );
+    await publishMorningPredictionsDigest(env, predPayload);
+    if (results.length > 0 && payload) {
+      await publishTelegramUpdates(env, results, payload.checkedAt, predPayload.predictions);
     }
   },
 };

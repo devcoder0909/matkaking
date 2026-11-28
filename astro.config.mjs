@@ -1,7 +1,8 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import { handleResultsRequest } from './src/lib/results-service.ts';
+import { handleResultsRequest, getLiveResultsPayload } from './src/lib/results-service.ts';
 import { handleChartApiRequest } from './src/lib/chart-service.ts';
+import { getPredictionsPayload } from './src/lib/prediction-service.ts';
 
 function localLiveResultsDevPlugin() {
   const attachMiddleware = (server) => {
@@ -42,6 +43,22 @@ function localLiveResultsDevPlugin() {
         res.statusCode = 500;
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         res.end('<p class="chart-empty">Chart temporarily unavailable.</p>');
+      }
+    });
+
+    server.middlewares.use('/api/predictions.json', async (req, res) => {
+      try {
+        const origin = `http://${req.headers.host || 'localhost:4321'}`;
+        const { payload } = await getLiveResultsPayload(origin, {}, undefined, { maxWaitMs: 2500 });
+        const predPayload = await getPredictionsPayload({}, payload?.results || []);
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(JSON.stringify(predPayload));
+      } catch {
+        res.statusCode = 500;
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.end(JSON.stringify({ error: 'Prediction API unavailable' }));
       }
     });
   };

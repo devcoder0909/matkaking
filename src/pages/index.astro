@@ -6,7 +6,7 @@ import PageHeader from '../components/PageHeader.astro';
 import QuickNav from '../components/QuickNav.astro';
 import MarketGrid from '../components/MarketGrid.astro';
 import LiveHydrator from '../components/LiveHydrator.astro';
-import { CHART_BASE_URLS, PILLAR_URLS, SESSION_URLS, SITE } from '../config';
+import { CHART_BASE_URLS, PILLAR_URLS, SESSION_URLS, SITE, TELEGRAM_CHANNEL_URL } from '../config';
 import {
   getJodiChartMarkets,
   getMarketUrl,
@@ -15,6 +15,7 @@ import {
   markets,
   marketsChronological,
 } from '../data/markets';
+import { buildStaticBaselinePredictions } from '../lib/prediction-service';
 import { buildPageSchemaGraph } from '../utils/schema';
 
 const title = 'Satta Matka Result Today: Live Kalyan Matka & Charts';
@@ -26,6 +27,7 @@ const dayStats = getSessionStats('day');
 const nightStats = getSessionStats('night');
 const jodiChartCount = getJodiChartMarkets().length;
 const panelChartCount = getPanelChartMarkets().length;
+const homePredictions = buildStaticBaselinePredictions();
 
 const spotlightSlugs = [
   'kalyan',
@@ -113,6 +115,47 @@ const schemaGraph = buildPageSchemaGraph({
     </section>
 
     <QuickNav />
+
+    <section class="pred-section" aria-labelledby="home-pred-heading">
+      <div class="pred-section__head">
+        <div>
+          <h2 class="live-section__title" id="home-pred-heading">Today's Top 8 Market Predictions (OTC &amp; Jodi)</h2>
+          <p class="rc-time">Statistical daily forecast strictly for our 8 featured Morning markets.</p>
+        </div>
+        <div class="pred-section__actions">
+          <a class="btn btn--primary" href={PILLAR_URLS.guessing}>Full Guessing &amp; Pannas &rarr;</a>
+          <a class="btn btn--outline" href={TELEGRAM_CHANNEL_URL} target="_blank" rel="noopener noreferrer">Join Telegram</a>
+        </div>
+      </div>
+
+      <div class="pred-grid" id="home-pred-grid">
+        {homePredictions.predictions.map((p) => (
+          <article class="pred-card" data-home-pred={p.slug}>
+            <div class="pred-card__head">
+              <div>
+                <a class="pred-card__title" href={getMarketUrl(p.slug)}>{p.name}</a>
+                <span class="pred-card__time">{p.openTimeDisplay} – {p.closeTimeDisplay}</span>
+              </div>
+              <span class="status-indicator" data-hpred-status={p.slug} data-status={p.status}>
+                <span class="status-text">OTC</span>
+              </span>
+            </div>
+            <div class="pred-row">
+              <span class="pred-label">OTC Digits</span>
+              <div class="pred-pills" data-hpred-otc={p.slug}>
+                {p.otc.map((d) => <span class="pred-pill pred-pill--otc">{d}</span>)}
+              </div>
+            </div>
+            <div class="pred-row">
+              <span class="pred-label">Top Jodis</span>
+              <div class="pred-pills" data-hpred-jodis={p.slug}>
+                {p.jodis.slice(0, 4).map((j) => <span class="pred-pill">{j}</span>)}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
 
     <div class="controls-bar">
       <div class="filter-tabs" role="group" aria-label="Filter markets by session">
@@ -238,6 +281,33 @@ const schemaGraph = buildPageSchemaGraph({
           }
           applyFilters();
         });
+      }
+
+      var homePredGrid = document.getElementById('home-pred-grid');
+      if (homePredGrid) {
+        fetch('/api/predictions.json', { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data || !Array.isArray(data.predictions)) return;
+            data.predictions.forEach(function (p) {
+              var otcEl = homePredGrid.querySelector('[data-hpred-otc="' + p.slug + '"]');
+              var jodiEl = homePredGrid.querySelector('[data-hpred-jodis="' + p.slug + '"]');
+              var stEl = homePredGrid.querySelector('[data-hpred-status="' + p.slug + '"]');
+              if (otcEl) {
+                otcEl.innerHTML = p.otc.map(function (d) { return '<span class="pred-pill pred-pill--otc">' + d + '</span>'; }).join('');
+              }
+              if (jodiEl) {
+                var list = p.status === 'live' && p.closeJodis && p.closeJodis.length ? p.closeJodis : p.jodis.slice(0, 4);
+                jodiEl.innerHTML = list.map(function (j) { return '<span class="pred-pill">' + j + '</span>'; }).join('');
+              }
+              if (stEl) {
+                stEl.setAttribute('data-status', p.status);
+                var txt = stEl.querySelector('.status-text');
+                if (txt) txt.textContent = p.hitBadge ? p.hitBadge : (p.status === 'live' ? 'CLOSE' : p.status === 'closed' ? 'DONE' : 'OTC');
+              }
+            });
+          })
+          .catch(function () {});
       }
     })();
   </script>

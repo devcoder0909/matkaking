@@ -262,4 +262,33 @@ assert.ok(kmMarkup.inline_keyboard[0][0].url.includes('/kalyan-morning-result/')
 assert.strictEqual(isTelegramCronWindow('2026-11-28T04:30:00.000Z'), true, '10:00 AM IST is inside Telegram cron window');
 assert.strictEqual(isTelegramCronWindow('2026-11-28T10:30:00.000Z'), false, '04:00 PM IST is outside morning Telegram cron window');
 
+// Prediction engine: historical Jodi extraction, 8-market allowlist, Open-locked Close forecast, and HIT badges
+const {
+  PREDICTION_SLUGS,
+  extractRecentDrawsFromJodiHtml,
+  computeMarketPrediction,
+  buildStaticBaselinePredictions,
+} = await import('../src/lib/prediction-service.ts');
+assert.strictEqual(PREDICTION_SLUGS.length, 8);
+const sampleJodiChart = `
+  <table class="panel-chart chart-table">
+    <tbody>
+      <tr><td>12</td><td>34</td><td>56</td><td>78</td><td>90</td><td>14</td><td>25</td></tr>
+      <tr><td>47</td><td>48</td><td>49</td><td>41</td><td>42</td><td>43</td><td>45</td></tr>
+    </tbody>
+  </table>
+`;
+const parsedDraws = extractRecentDrawsFromJodiHtml(sampleJodiChart, 10);
+assert.strictEqual(parsedDraws.length, 14);
+const liveMadhuri = { market: 'MADHURI', slug: 'madhuri', open: '130', jodi: '4*', close: '***', timestamp: '2026-11-28T06:30:00.000Z', status: 'live', isLiveTicker: true };
+const predLive = computeMarketPrediction('madhuri', parsedDraws, liveMadhuri, '2026-11-28T06:30:00.000Z');
+assert.strictEqual(predLive.otc.length, 4);
+assert.strictEqual(predLive.jodis.length, 6);
+assert.strictEqual(predLive.pannas.length, 6);
+assert.strictEqual(predLive.lockedOpenAnk, '4');
+assert.strictEqual(predLive.closeAnks.length, 4);
+assert.ok(predLive.closeJodis.every((j) => j.startsWith('4')), 'Live close Jodis must lock Open digit 4');
+const baselinePreds = buildStaticBaselinePredictions();
+assert.strictEqual(baselinePreds.predictions.length, 8);
+
 console.log('All parser tests passed!');

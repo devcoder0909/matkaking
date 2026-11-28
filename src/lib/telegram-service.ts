@@ -1,5 +1,6 @@
 import { MARKETS_CATALOG } from '../data/markets-catalog.ts';
 import type { MarketMeta, MarketResult } from './results-parser.ts';
+import type { MarketPrediction, PredictionsPayload } from './prediction-service.ts';
 
 export interface KVNamespaceLike {
   get(key: string, type?: 'text' | 'json'): Promise<unknown>;
@@ -123,7 +124,8 @@ function escapeHtml(text: string): string {
 export function formatTelegramMessage(
   item: MarketResult,
   meta: TelegramMarketMeta,
-  timestampIso = new Date().toISOString()
+  timestampIso = new Date().toISOString(),
+  prediction?: MarketPrediction
 ): string {
   const title = escapeHtml(meta.name.toUpperCase());
   const timing = escapeHtml(`${meta.openTimeDisplay} – ${meta.closeTimeDisplay} IST`);
@@ -132,6 +134,15 @@ export function formatTelegramMessage(
   const resUrl = `${SITE_URL}/${meta.slug}-result/`;
 
   if (item.status === 'live') {
+    const closeLine =
+      prediction && prediction.closeAnks.length > 0
+        ? [
+            ``,
+            `🔮 <b>Close Forecast:</b> <code>${prediction.closeAnks.join(' · ')}</code>`,
+            `🎯 <b>Top Close Jodis:</b> <code>${prediction.closeJodis.join(', ')}</code>`,
+          ]
+        : [];
+
     return [
       `🔴 <b>LIVE RESULT — ${title}</b>`,
       `📅 <i>${displayDate} · ${timing}</i>`,
@@ -139,14 +150,16 @@ export function formatTelegramMessage(
       `━━━━━━━━━━━━━━━━━━`,
       `🎯 <b>OPEN:</b>  <code>${resultStr}</code>`,
       `━━━━━━━━━━━━━━━━━━`,
+      ...closeLine,
       ``,
-      `⏳ <i>Close result &amp; live updates on our website!</i>`,
+      `⏳ <i>Watch live close result &amp; full charts on our website!</i>`,
       `🌐 <a href="${resUrl}">Visit SattaMatkaResult.online</a>`,
     ].join('\n');
   }
 
+  const hitText = prediction?.hitBadge ? ` (${prediction.hitBadge} ✅)` : '';
   return [
-    `✅ <b>DECLARED RESULT — ${title}</b>`,
+    `✅ <b>DECLARED RESULT — ${title}</b>${hitText}`,
     `📅 <i>${displayDate} · ${timing}</i>`,
     ``,
     `━━━━━━━━━━━━━━━━━━`,
@@ -163,12 +176,13 @@ export function buildTelegramReplyMarkup(item: MarketResult, meta: TelegramMarke
   const chartSlug = meta.chartSlug || meta.slug;
   const jodiUrl = `${SITE_URL}/jodi-chart/${chartSlug}/`;
   const panelUrl = `${SITE_URL}/panel-chart/${chartSlug}/`;
+  const guessingUrl = `${SITE_URL}/matka-guessing/`;
   const primaryLabel =
-    item.status === 'live' ? '🔥 Watch Live Close on Site' : '✅ View Full Result & History';
+    item.status === 'live' ? '🔥 Watch Live Close & Guessing' : '✅ View Full Result & History';
 
   return {
     inline_keyboard: [
-      [{ text: primaryLabel, url: resUrl }],
+      [{ text: primaryLabel, url: item.status === 'live' ? guessingUrl : resUrl }],
       [
         { text: '📊 Jodi Chart', url: jodiUrl },
         { text: '📈 Panel Chart', url: panelUrl },
@@ -180,12 +194,14 @@ export function buildTelegramReplyMarkup(item: MarketResult, meta: TelegramMarke
 export async function publishTelegramUpdates(
   env: TelegramEnv,
   results: MarketResult[],
-  timestampIso: string
+  timestampIso: string,
+  predictions: MarketPrediction[] = []
 ): Promise<number> {
   const token = env.TELEGRAM_BOT_TOKEN?.trim();
   const chatId = env.TELEGRAM_CHANNEL_ID?.trim();
   if (!token || !chatId) return 0;
 
+  const predBySlug = new Map(predictions.map((p) => [p.slug, p]));
   const { dateStr } = toIstParts(timestampIso);
   const kvKey = `tg-state:${dateStr}`;
   let state: Record<string, string> = {};
@@ -222,7 +238,7 @@ export async function publishTelegramUpdates(
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chat_id: chatId,
-          text: formatTelegramMessage(item, meta, timestampIso),
+          text: formatTelegramMessage(item, meta, timestampIso, predBySlug.get(item.slug)),
           parse_mode: 'HTML',
           disable_web_page_preview: true,
           reply_markup: buildTelegramReplyMarkup(item, meta),
@@ -250,6 +266,86 @@ export async function publishTelegramUpdates(
   }
 
   return sentCount;
+}
+
+export function isMorningDigestWindow(timestampIso = new Date().toISOString()): boolean {
+  const { minutes } = toIstParts(timestampIso);
+  // 09:38 AM IST (578) to 11:30 AM IST (690)
+  return minutes >= 578 && minutes <= 690;
+}
+
+export async function publishMorningPredictionsDigest(
+  env: TelegramEnv,
+  payload: PredictionsPayload
+): Promise<boolean> {
+  const token = env.TELEGRAM_BOT_TOKEN?.trim();
+  const chatId = env.TELEGRAM_CHANNEL_ID?.trim();
+  if (!token || !chatId) return false;
+  if (!isMorningDigestWindow(payload.generatedAt)) return false;
+
+  const kvKey = `tg-pred-sent:${payload.dateStr}`;
+  if (inMemoryPublished.get(kvKey) === '1') return false;
+
+  if (env.TELEGRAM_STATE_KV) {
+    try {
+      const already = await env.TELEGRAM_STATE_KV.get(kvKey, 'text');
+      if (already === '1') {
+        inMemoryPublished.set(kvKey, '1');
+        return false;
+      }
+    } catch {
+      // Proceed
+    }
+  }
+
+  const { displayDate } = toIstParts(payload.generatedAt);
+  const lines = payload.predictions.map(
+    (p) =>
+      `🔹 <b>${escapeHtml(p.name)}</b> (${escapeHtml(p.openTimeDisplay)})\n    OTC: <code>${p.otc.join(' · ')}</code>  |  Jodi: <code>${p.jodis.slice(0, 4).join(', ')}</code>`
+  );
+
+  const text = [
+    `🔮 <b>TODAY'S TOP 8 MORNING GUESSING</b>`,
+    `📅 <i>${displayDate} · Statistical Chart Analysis</i>`,
+    ``,
+    ...lines,
+    ``,
+    `📊 <i>View full Single/Double Pannas &amp; Live Close updates on our site:</i>`,
+    `🌐 <a href="${SITE_URL}/matka-guessing/">SattaMatkaResult.online/matka-guessing/</a>`,
+  ].join('\n');
+
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text,
+        parse_mode: 'HTML',
+        disable_web_page_preview: true,
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: '🔮 View Full Pannas & Guessing', url: `${SITE_URL}/matka-guessing/` }],
+            [
+              { text: '🌐 Live Results', url: `${SITE_URL}/` },
+              { text: '📊 Jodi & Panel Charts', url: `${SITE_URL}/jodi-chart/` },
+            ],
+          ],
+        },
+      }),
+    });
+
+    if (res.ok) {
+      inMemoryPublished.set(kvKey, '1');
+      if (env.TELEGRAM_STATE_KV) {
+        await env.TELEGRAM_STATE_KV.put(kvKey, '1', { expirationTtl: KV_TTL_SECONDS });
+      }
+      return true;
+    }
+  } catch {
+    // Non-fatal
+  }
+  return false;
 }
 
 /**

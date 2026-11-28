@@ -1,0 +1,286 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PageHeader from '../components/PageHeader.astro';
+import QuickNav from '../components/QuickNav.astro';
+import { CHART_BASE_URLS, PILLAR_URLS, SITE, TELEGRAM_CHANNEL_URL } from '../config';
+import { getMarketUrl, getScheduleShortLabel } from '../data/markets';
+import { buildStaticBaselinePredictions } from '../lib/prediction-service';
+import { buildPageSchemaGraph } from '../utils/schema';
+
+const title = 'Satta Matka Guessing Today: Free OTC, Jodi & Final Ank';
+const description =
+  'Daily statistical Satta Matka guessing for Kalyan Morning, Sridevi, Milan Morning, Madhuri & Karnataka Day. Free OTC digits, Jodi pairs, and Panna charts.';
+const canonical = `${SITE.url}${PILLAR_URLS.guessing}`;
+
+const baseline = buildStaticBaselinePredictions();
+
+const guessingFaqs = [
+  {
+    question: 'How are today’s Satta Matka OTC, Jodi, and Panna predictions calculated?',
+    answer:
+      'Our engine analyzes historical Jodi chart rows for each selected market using four weighted statistical factors: same-weekday frequency (35%), recent 14-draw hot streak (25%), overdue digit gap (25%), and Cut/Mirror & Final Ank transitions (15%).',
+  },
+  {
+    question: 'Which markets are included on the Satta Matka Guessing page?',
+    answer:
+      'Predictions are published strictly for 8 high-demand Morning markets: Kalyan Morning, Milan Morning, Sridevi, Main Bazar Morning, Madhuri, Sridevi Morning, Maharani, and Karnataka Day.',
+  },
+  {
+    question: 'Do Close predictions update after the Open result is announced?',
+    answer:
+      'Yes. As soon as a market posts its 3-digit Open Panna and Open Ank (live status), our system locks the actual Open digit and recalculates the highest-probability Close Anks, exact Close Jodis, and matching Single/Double Pannas.',
+  },
+  {
+    question: 'What does OTC (Open-to-Close) mean in Satta Matka guessing?',
+    answer:
+      'OTC stands for Open-to-Close: four single digits (0–9) projected to appear in either the Open Ank or the Close Ank of that day’s market draw.',
+  },
+  {
+    question: 'How can I receive instant live results and daily guessing alerts?',
+    answer:
+      'Join our official Telegram channel (@dpboss_sattaresult_kalyanresult) for the daily 9:40 AM IST Morning Guessing Digest, instant Open-to-Close forecasts, and declared results.',
+  },
+];
+
+const schemaGraph = buildPageSchemaGraph({
+  title,
+  description,
+  canonical,
+  pageType: 'WebPage',
+  breadcrumbs: [
+    { name: 'Home', url: `${SITE.url}/` },
+    { name: 'Matka Guessing Today', url: canonical },
+  ],
+  faqs: guessingFaqs,
+  itemList: {
+    name: 'Selected 8 Morning Market Predictions Today',
+    items: baseline.predictions.map((p, idx) => ({
+      name: `${p.name} Guessing & OTC (${p.openTimeDisplay} – ${p.closeTimeDisplay})`,
+      url: getMarketUrl(p.slug),
+      position: idx + 1,
+    })),
+    maxItems: 8,
+  },
+});
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} schemas={[schemaGraph]}>
+  <Header />
+
+  <main class="container">
+    <PageHeader
+      breadcrumbs={[
+        { label: 'Home', href: '/' },
+        { label: 'Matka Guessing Today' },
+      ]}
+      eyebrow="STATISTICAL CHART ANALYSIS · 8 SELECTED MARKETS"
+      title="Satta Matka Guessing & Predictions Today"
+      description="Data-driven daily OTC (Open-to-Close) digits, top Jodi pairs, Single/Double Pannas, and live Close forecasts for Kalyan Morning, Sridevi, Milan Morning, Main Bazar Morning, Madhuri, Sridevi Morning, Maharani, and Karnataka Day."
+    >
+      <a class="btn btn--primary" href={TELEGRAM_CHANNEL_URL} target="_blank" rel="noopener noreferrer">
+        Join Telegram Channel Alerts
+      </a>
+      <a class="btn" href={PILLAR_URLS.pannaGuide}>220 Panna Reference</a>
+    </PageHeader>
+
+    <QuickNav />
+
+    <section class="pred-section" aria-labelledby="guessing-grid-heading">
+      <div class="pred-section__head">
+        <div>
+          <h2 class="live-section__title" id="guessing-grid-heading">
+            Today's 8 Market Predictions (<span id="pred-date-label">{baseline.dateStr}</span>)
+          </h2>
+          <p class="rc-time" id="pred-source-note">
+            Live Close forecasts update automatically as soon as Open results declare.
+          </p>
+        </div>
+        <div class="pred-section__actions">
+          <button type="button" class="btn-refresh" id="btn-refresh-preds">Refresh Predictions</button>
+        </div>
+      </div>
+
+      <div class="pred-grid pred-grid--wide" id="guessing-grid">
+        {baseline.predictions.map((p) => (
+          <article class="pred-card" data-pred-slug={p.slug}>
+            <div class="pred-card__head">
+              <div>
+                <a class="pred-card__title" href={getMarketUrl(p.slug)}>{p.name}</a>
+                <span class="pred-card__time">
+                  {p.openTimeDisplay} – {p.closeTimeDisplay} IST · {getScheduleShortLabel(p.tradingDays)}
+                </span>
+              </div>
+              <span class="status-indicator" data-pred-status={p.slug} data-status={p.status}>
+                <span class="status-text">UPCOMING</span>
+              </span>
+            </div>
+
+            <div class="pred-row">
+              <span class="pred-label">OTC (Open-to-Close)</span>
+              <div class="pred-pills" data-pred-otc={p.slug}>
+                {p.otc.map((d) => <span class="pred-pill pred-pill--otc">{d}</span>)}
+              </div>
+            </div>
+
+            <div class="pred-row">
+              <span class="pred-label">Top Jodi Pairs</span>
+              <div class="pred-pills" data-pred-jodis={p.slug}>
+                {p.jodis.map((j) => <span class="pred-pill">{j}</span>)}
+              </div>
+            </div>
+
+            <div class="pred-row">
+              <span class="pred-label">Suggested Pannas (Single / Double)</span>
+              <div class="pred-pills" data-pred-pannas={p.slug}>
+                {p.pannas.map((pn) => <span class="pred-pill">{pn}</span>)}
+              </div>
+            </div>
+
+            <div class="pred-live-close is-hidden" data-pred-closebox={p.slug}></div>
+
+            <div class="pred-card__foot">
+              <span class="rc-time" data-pred-basis={p.slug}>{p.basisNote}</span>
+              <div class="rc-chips">
+                <a class="rc-chip" href={`${CHART_BASE_URLS.jodi}/${p.chartSlug}/`}>Jodi</a>
+                <a class="rc-chip" href={`${CHART_BASE_URLS.panel}/${p.chartSlug}/`}>Panel</a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="prose-section" aria-labelledby="schedule-compare-heading">
+      <h2 id="schedule-compare-heading">Selected Morning Markets Schedule &amp; Chart Links</h2>
+      <p>
+        Compare IST Open and Close timings, weekly schedule days, and direct historical charts for all 8 covered markets:
+      </p>
+      <div class="table-scroll" style="margin-top:0.75rem;">
+        <table class="data-table data-table--wide">
+          <thead>
+            <tr>
+              <th>Market</th>
+              <th>Open – Close (IST)</th>
+              <th>Weekly Schedule</th>
+              <th>Result Page</th>
+              <th>Charts</th>
+            </tr>
+          </thead>
+          <tbody>
+            {baseline.predictions.map((p) => (
+              <tr>
+                <td><strong>{p.name}</strong></td>
+                <td>{p.openTimeDisplay} – {p.closeTimeDisplay}</td>
+                <td>{getScheduleShortLabel(p.tradingDays)}</td>
+                <td><a href={getMarketUrl(p.slug)}>Live Result</a></td>
+                <td>
+                  <a href={`${CHART_BASE_URLS.jodi}/${p.chartSlug}/`}>Jodi</a>
+                  {' · '}
+                  <a href={`${CHART_BASE_URLS.panel}/${p.chartSlug}/`}>Panel</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="prose-section" aria-labelledby="method-heading">
+      <h2 id="method-heading">How Satta Matka Guessing, OTC &amp; Final Ank Analysis Works</h2>
+      <p>
+        Unlike guesswork, statistical Satta Matka chart analysis evaluates verifiable patterns across historical <a href={PILLAR_URLS.jodiHub}>Jodi Charts</a> and <a href={PILLAR_URLS.panelHub}>Panel Charts</a>:
+      </p>
+      <ul>
+        <li><strong>Same-Weekday Cycle (35%):</strong> Tracks which Open and Close Anks repeat most often on the current day of the week (for example, Saturday vs. Monday behavior).</li>
+        <li><strong>Hot Streak &amp; Overdue Gap (50%):</strong> Balances recently active digits from the past 14 draws against digits overdue for a mean-reversion appearance.</li>
+        <li><strong>Cut / Mirror &amp; Final Ank Formula (15%):</strong> Applies classic Matka arithmetic such as Cut/Mirror digit pairs (<code>(Ank + 5) mod 10</code>) and Final Ank sums.</li>
+        <li><strong>220 Panna Matching:</strong> Every suggested 3-digit Patti is strictly selected from valid Single and Double combinations in our <a href={PILLAR_URLS.pannaGuide}>220 Matka Panna Chart</a>.</li>
+      </ul>
+
+      <h2>Frequently Asked Questions</h2>
+      {guessingFaqs.map((faq) => (
+        <div style="margin-top:0.75rem;">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+
+      <p style="margin-top:1rem;font-size:12.5px;color:var(--muted);">
+        <em>Disclaimer:</em> All predictions, OTC digits, Jodi pairs, and Pannas shown on this page are statistical pattern summaries generated from historical chart archives for educational and informational reference only. Past chart frequency does not guarantee future draw outcomes.
+      </p>
+    </section>
+  </main>
+
+  <Footer />
+
+  <script is:inline>
+    (function () {
+      var grid = document.getElementById('guessing-grid');
+      if (!grid) return;
+      var dateEl = document.getElementById('pred-date-label');
+      var noteEl = document.getElementById('pred-source-note');
+      var btn = document.getElementById('btn-refresh-preds');
+
+      function renderPills(items, cls) {
+        return items.map(function (v) {
+          return '<span class="pred-pill' + (cls ? ' ' + cls : '') + '">' + v + '</span>';
+        }).join('');
+      }
+
+      function hydratePredictions() {
+        fetch('/api/predictions.json', { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data || !Array.isArray(data.predictions)) return;
+            if (dateEl && data.dateStr) dateEl.textContent = data.dateStr;
+            if (noteEl && data.source === 'historical-charts') {
+              noteEl.textContent = 'Backed by live historical chart archives · Updates automatically after Open result.';
+            }
+            data.predictions.forEach(function (p) {
+              var otcEl = grid.querySelector('[data-pred-otc="' + p.slug + '"]');
+              var jodiEl = grid.querySelector('[data-pred-jodis="' + p.slug + '"]');
+              var pannaEl = grid.querySelector('[data-pred-pannas="' + p.slug + '"]');
+              var stEl = grid.querySelector('[data-pred-status="' + p.slug + '"]');
+              var closeEl = grid.querySelector('[data-pred-closebox="' + p.slug + '"]');
+              var basisEl = grid.querySelector('[data-pred-basis="' + p.slug + '"]');
+
+              if (otcEl) otcEl.innerHTML = renderPills(p.otc, 'pred-pill--otc');
+              if (jodiEl) jodiEl.innerHTML = renderPills(p.jodis, '');
+              if (pannaEl) pannaEl.innerHTML = renderPills(p.pannas, '');
+              if (basisEl && p.basisNote) basisEl.textContent = p.basisNote;
+
+              if (stEl) {
+                stEl.setAttribute('data-status', p.status);
+                var txtEl = stEl.querySelector('.status-text');
+                if (txtEl) {
+                  txtEl.textContent = p.hitBadge ? p.hitBadge : (p.status === 'live' ? 'LIVE CLOSE' : p.status === 'closed' ? 'DECLARED' : 'UPCOMING');
+                }
+              }
+
+              if (closeEl) {
+                if (p.status === 'live' && p.closeAnks && p.closeAnks.length) {
+                  closeEl.classList.remove('is-hidden');
+                  closeEl.innerHTML =
+                    '<span class="pred-label">Live Close Forecast (Open Locked: ' + p.lockedOpenAnk + ')</span>' +
+                    '<div class="pred-pills">' + renderPills(p.closeAnks, 'pred-pill--otc') + renderPills(p.closeJodis, '') + '</div>';
+                } else if (p.status === 'closed' && p.liveResult && p.liveResult !== '***-**-***') {
+                  closeEl.classList.remove('is-hidden');
+                  closeEl.innerHTML =
+                    '<span class="pred-label">Today\'s Declared Result</span>' +
+                    '<strong style="font-family:var(--font-mono);color:var(--brand);">' + p.liveResult + '</strong>';
+                } else {
+                  closeEl.classList.add('is-hidden');
+                }
+              }
+            });
+          })
+          .catch(function () {});
+      }
+
+      if (btn) btn.addEventListener('click', hydratePredictions);
+      hydratePredictions();
+    })();
+  </script>
+</BaseLayout>

@@ -18,11 +18,14 @@ export const SESSION_URLS = {
   night: '/night-markets/',
 } as const;
 
+export const TELEGRAM_CHANNEL_URL = 'https://t.me/dpboss_sattaresult_kalyanresult';
+
 export const PILLAR_URLS = {
   markets: '/markets/',
   timetable: '/satta-matka-time-table/',
   pannaGuide: '/matka-panna-patti-chart/',
   howToRead: '/how-to-read-matka-result/',
+  guessing: '/matka-guessing/',
   jodiHub: '/jodi-chart/',
   panelHub: '/panel-chart/',
 } as const;

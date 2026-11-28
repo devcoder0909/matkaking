@@ -4,6 +4,7 @@ import { PILLAR_URLS, SESSION_URLS } from '../config';
 const currentPath = Astro.url.pathname;
 
 const quickItems = [
+  { label: 'Guessing Today', href: PILLAR_URLS.guessing },
   { label: 'Morning', href: SESSION_URLS.morning },
   { label: 'Day', href: SESSION_URLS.day },
   { label: 'Night', href: SESSION_URLS.night },
