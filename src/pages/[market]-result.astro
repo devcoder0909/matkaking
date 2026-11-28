@@ -4,7 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import LiveHydrator from '../components/LiveHydrator.astro';
-import { CHART_BASE_URLS, PILLAR_URLS } from '../config';
+import { CHART_BASE_URLS, PILLAR_URLS, TELEGRAM_CHANNEL_URL } from '../config';
 import {
   markets,
   categoryLabels,
@@ -23,6 +23,7 @@ import {
 } from '../utils/seo';
 import { buildPageSchemaGraph } from '../utils/schema';
 import { buildMarketUniqueAnalysis } from '../utils/market-content';
+import { PREDICTION_SLUG_SET } from '../lib/prediction-service';
 
 export function getStaticPaths() {
   return markets.map((market) => ({
@@ -117,6 +118,12 @@ const schemaGraph = buildPageSchemaGraph({
           <a class="btn btn--primary" href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}>
             {market.name} Panel Chart
           </a>
+        )}
+        {PREDICTION_SLUG_SET.has(market.slug) && (
+          <>
+            <a class="btn" href={PILLAR_URLS.guessing}>{market.name} Guessing Today</a>
+            <a class="btn" href={TELEGRAM_CHANNEL_URL} target="_blank" rel="noopener noreferrer">Telegram Alerts</a>
+          </>
         )}
         <a class="btn" href={sessionUrl}>{categoryLabels[market.category]} Hub</a>
       </div>

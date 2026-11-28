@@ -13,6 +13,7 @@ import {
   getJodiChartMarkets,
   getMarketUrl,
   getRelatedMarkets,
+  getScheduleShortLabel,
   getSessionPath,
   getTimeRange,
   type Market,
@@ -20,6 +21,7 @@ import {
 import { generateCanonical, getChartDescription, getChartTitle } from '../../utils/seo';
 import { buildPageSchemaGraph } from '../../utils/schema';
 import { buildChartUniqueAnalysis } from '../../utils/market-content';
+import { PREDICTION_SLUG_SET } from '../../lib/prediction-service';
 
 export function getStaticPaths() {
   return getJodiChartMarkets().map((market) => ({
@@ -93,6 +95,9 @@ const schemaGraph = buildPageSchemaGraph({
             {market.name} Panel Chart
           </a>
         )}
+        {PREDICTION_SLUG_SET.has(market.slug) && (
+          <a class="btn" href={PILLAR_URLS.guessing}>{market.name} Guessing</a>
+        )}
         <a class="btn" href={getSessionPath(market.category)}>{categoryLabels[market.category]}</a>
       </div>
     </PageHeader>
@@ -121,12 +126,16 @@ const schemaGraph = buildPageSchemaGraph({
 
     <section class="prose-section">
       <h2>{analysis.headingMain}</h2>
+      <p>
+        <strong>Draw Specs:</strong> {getTimeRange(market)} IST · <strong>Weekly Schedule:</strong> {getScheduleShortLabel(market.tradingDays)} · <strong>Cut Ank Formula:</strong> <code>{analysis.cutAnk}</code>
+      </p>
       <p>{analysis.readingGuide}</p>
       <p>{analysis.structureNotes}</p>
       <p>
-        Sample Ank single digits shown: <code>{analysis.singleSubset.join(', ')}</code> (Cut Ank <code>{analysis.cutAnk}</code>). Switch to <a href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}>{market.name} Panel Chart</a>, check the <a href={PILLAR_URLS.pannaGuide}>220 Matka Panna List</a>, or view live numbers on <a href={getMarketUrl(market.slug)}>{market.name} Result</a>.
+        Sample Ank single digits shown: <code>{analysis.singleSubset.join(', ')}</code> (Cut Ank <code>{analysis.cutAnk}</code>). Switch to <a href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}>{market.name} Panel Chart</a>, check the <a href={PILLAR_URLS.pannaGuide}>220 Matka Panna List</a>, {PREDICTION_SLUG_SET.has(market.slug) ? <>explore <a href={PILLAR_URLS.guessing}>{market.name} Guessing &amp; OTC</a>, </> : null}or view live numbers on <a href={getMarketUrl(market.slug)}>{market.name} Result</a>.
       </p>
 
+      <h2>Frequently Asked Questions About {market.name} Jodi Chart</h2>
       {analysis.faqs.map((faq) => (
         <div style="margin-top:0.85rem;">
           <h3>{faq.question}</h3>
