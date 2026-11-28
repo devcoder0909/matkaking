@@ -34,6 +34,7 @@
       "!/manifest.json",
       "!/search-index.json",
       "!/robots.txt",
+      "!/sitemap.xml",
       "!/sitemap-index.xml",
       "!/sitemap-0.xml",
       "!/404.html",

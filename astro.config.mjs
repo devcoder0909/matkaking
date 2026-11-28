@@ -92,6 +92,22 @@ export default defineConfig({
         return item;
       },
     }),
+    {
+      name: 'sitemap-xml-alias',
+      hooks: {
+        'astro:build:done': async ({ dir }) => {
+          const fs = await import('node:fs');
+          const path = await import('node:path');
+          const { fileURLToPath } = await import('node:url');
+          const distPath = fileURLToPath(dir);
+          const src = path.join(distPath, 'sitemap-index.xml');
+          const dest = path.join(distPath, 'sitemap.xml');
+          if (fs.existsSync(src)) {
+            fs.copyFileSync(src, dest);
+          }
+        },
+      },
+    },
   ],
   build: {
     inlineStylesheets: 'always',
