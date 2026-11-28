@@ -117,12 +117,10 @@ const schemaGraph = buildPageSchemaGraph({
 
     <QuickNav />
 
-    <QuickNav />
-
     <section class="lucky-box" id="today-lucky-section" aria-labelledby="home-pred-heading">
       <div class="lucky-box__head">
         <h2 class="lucky-box__title" id="home-pred-heading">Today Lucky Number</h2>
-        <span class="lucky-box__tag">Top 8 Markets</span>
+        <span class="lucky-box__tag" id="lucky-sync-badge">LIVE SOURCE SYNC</span>
       </div>
 
       <div class="lucky-split">
@@ -137,7 +135,7 @@ const schemaGraph = buildPageSchemaGraph({
           <div class="final-ank-viewport" tabindex="0" aria-label="Auto-scrolling Final Ank predictions">
             <div class="final-ank-track" id="final-ank-track">
               {[...homePredictions.predictions, ...homePredictions.predictions].map((p) => (
-                <a class="final-ank-item" href={PILLAR_URLS.guessing}>
+                <a class="final-ank-item" href={getMarketUrl(p.slug)}>
                   <span>{p.name.toUpperCase()}</span>
                   <span>-</span>
                   <span class="final-ank-digit">{p.lockedOpenAnk ? (p.closeAnks[0] || p.otc[0]) : p.otc[0]}</span>
@@ -166,6 +164,41 @@ const schemaGraph = buildPageSchemaGraph({
     <div id="all-categories-wrapper">
       <MarketGrid groupByCategory={true} />
     </div>
+
+    <section class="pred-marquee-section" aria-labelledby="below-grid-pred-heading">
+      <div class="pred-marquee-head">
+        <div>
+          <h2 class="live-section__title" id="below-grid-pred-heading">Top 8 Market Predictions (OTC &amp; Jodi)</h2>
+          <p class="rc-time">Auto-scrolling daily forecasts · Tap any market for full guessing &amp; live charts.</p>
+        </div>
+        <div class="pred-section__actions">
+          <a class="btn btn--primary" href={PILLAR_URLS.guessing}>Full Guessing Page &rarr;</a>
+          <a class="btn btn--outline" href={TELEGRAM_CHANNEL_URL} target="_blank" rel="noopener noreferrer">Join Telegram</a>
+        </div>
+      </div>
+
+      <div class="pred-marquee-viewport" tabindex="0" aria-label="Auto-scrolling market predictions">
+        <div class="pred-marquee-track" id="home-pred-marquee">
+          {[...homePredictions.predictions, ...homePredictions.predictions].map((p) => (
+            <a class="pred-scroll-card" href={PILLAR_URLS.guessing} data-scroll-pred={p.slug}>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span class="pred-scroll-card__title">{p.name}</span>
+                <span class="status-indicator" data-spred-status={p.slug} data-status={p.status}>
+                  <span class="status-text">OTC</span>
+                </span>
+              </div>
+              <span class="pred-scroll-card__time">{p.openTimeDisplay} – {p.closeTimeDisplay} IST</span>
+              <div class="pred-pills" data-spred-otc={p.slug}>
+                {p.otc.map((d) => <span class="pred-pill pred-pill--otc pred-pill--sm">{d}</span>)}
+              </div>
+              <div class="pred-pills" data-spred-jodis={p.slug}>
+                {p.jodis.slice(0, 4).map((j) => <span class="pred-pill pred-pill--sm">{j}</span>)}
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
 
     <section class="prose-section" aria-labelledby="charts-hub-heading">
       <h2 id="charts-hub-heading">Popular Matka Markets, Jodi Charts &amp; Panel Charts</h2>
@@ -283,29 +316,49 @@ const schemaGraph = buildPageSchemaGraph({
       var goldenEl = document.getElementById('golden-ank-display');
       var trackEl = document.getElementById('final-ank-track');
       if (goldenEl && trackEl) {
+        fetch('/api/results.json', { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data || !data.luckyNumber) return;
+            if (data.luckyNumber.goldenAnk) {
+              goldenEl.textContent = data.luckyNumber.goldenAnk;
+            }
+            if (Array.isArray(data.luckyNumber.finalAnk) && data.luckyNumber.finalAnk.length > 0) {
+              var itemsHtml = data.luckyNumber.finalAnk.map(function (entry) {
+                var href = entry.slug ? '/' + entry.slug + '-result/' : '/matka-guessing/';
+                return '<a class="final-ank-item" href="' + href + '"><span>' +
+                  entry.market + '</span><span>-</span><span class="final-ank-digit">' +
+                  entry.digit + '</span></a>';
+              }).join('');
+              trackEl.innerHTML = itemsHtml + itemsHtml;
+            }
+          })
+          .catch(function () {});
+      }
+
+      var marqueeEl = document.getElementById('home-pred-marquee');
+      if (marqueeEl) {
         fetch('/api/predictions.json', { cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (data) {
-            if (!data || !Array.isArray(data.predictions) || !data.predictions.length) return;
-            var counts = {};
+            if (!data || !Array.isArray(data.predictions)) return;
             data.predictions.forEach(function (p) {
-              p.otc.forEach(function (d, idx) {
-                counts[d] = (counts[d] || 0) + (4 - idx);
+              var otcEls = marqueeEl.querySelectorAll('[data-spred-otc="' + p.slug + '"]');
+              var jodiEls = marqueeEl.querySelectorAll('[data-spred-jodis="' + p.slug + '"]');
+              var stEls = marqueeEl.querySelectorAll('[data-spred-status="' + p.slug + '"]');
+              var otcHtml = p.otc.map(function (d) { return '<span class="pred-pill pred-pill--otc pred-pill--sm">' + d + '</span>'; }).join('');
+              var list = p.status === 'live' && p.closeJodis && p.closeJodis.length ? p.closeJodis : p.jodis.slice(0, 4);
+              var jodiHtml = list.map(function (j) { return '<span class="pred-pill pred-pill--sm">' + j + '</span>'; }).join('');
+              var badgeTxt = p.hitBadge ? p.hitBadge : (p.status === 'live' ? 'CLOSE' : p.status === 'closed' ? 'DONE' : 'OTC');
+
+              otcEls.forEach(function (el) { el.innerHTML = otcHtml; });
+              jodiEls.forEach(function (el) { el.innerHTML = jodiHtml; });
+              stEls.forEach(function (el) {
+                el.setAttribute('data-status', p.status);
+                var t = el.querySelector('.status-text');
+                if (t) t.textContent = badgeTxt;
               });
             });
-            var topGolden = Object.keys(counts).sort(function (a, b) {
-              return counts[b] - counts[a];
-            }).slice(0, 4);
-            if (topGolden.length === 4) {
-              goldenEl.textContent = topGolden.join('-');
-            }
-            var itemsHtml = data.predictions.map(function (p) {
-              var ank = p.lockedOpenAnk && p.closeAnks && p.closeAnks.length ? p.closeAnks[0] : p.otc[0];
-              return '<a class="final-ank-item" href="/matka-guessing/"><span>' +
-                p.name.toUpperCase() + '</span><span>-</span><span class="final-ank-digit">' +
-                ank + '</span></a>';
-            }).join('');
-            trackEl.innerHTML = itemsHtml + itemsHtml;
           })
           .catch(function () {});
       }

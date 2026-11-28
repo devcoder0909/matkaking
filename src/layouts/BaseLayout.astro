@@ -1808,6 +1808,91 @@ const robotsContent = noindex
         .final-ank-item { height: 24px; font-size: 13px; }
       }
 
+      /* Horizontal Auto-Scrolling Predictions Strip (Below Market Grid) */
+      .pred-marquee-section {
+        background: linear-gradient(180deg, #fff6f7 0%, #ffffff 100%);
+        border: 1.5px solid rgba(154, 7, 20, 0.24);
+        border-radius: var(--r-md);
+        padding: 12px 14px;
+        margin: 18px 0;
+        overflow: hidden;
+      }
+      .pred-marquee-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .pred-marquee-viewport {
+        width: 100%;
+        overflow: hidden;
+        position: relative;
+      }
+      .pred-marquee-track {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 10px;
+        width: max-content;
+        animation: predScrollX 32s linear infinite;
+      }
+      .pred-marquee-viewport:hover .pred-marquee-track,
+      .pred-marquee-viewport:focus-within .pred-marquee-track {
+        animation-play-state: paused;
+      }
+      @keyframes predScrollX {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pred-marquee-track { animation: none; }
+        .pred-marquee-viewport { overflow-x: auto; }
+      }
+      .pred-scroll-card {
+        flex: 0 0 218px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-top: 3px solid var(--brand);
+        border-radius: var(--r-sm);
+        padding: 9px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        color: var(--fg);
+        box-shadow: var(--shadow-card);
+        transition: border-color 140ms ease, transform 140ms ease;
+      }
+      .pred-scroll-card:hover {
+        border-color: var(--brand);
+        text-decoration: none;
+        transform: translateY(-1px);
+      }
+      .pred-scroll-card__title {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--brand);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .pred-scroll-card__time {
+        font-size: 10.5px;
+        color: var(--muted);
+      }
+      .pred-pill--sm {
+        min-width: 24px;
+        height: 22px;
+        padding: 0 5px;
+        font-size: 11px;
+        border-radius: 5px;
+      }
+      .pred-pill--otc.pred-pill--sm {
+        min-width: 25px;
+        height: 22px;
+        font-size: 11px;
+      }
+
       .is-hidden { display: none !important; }
       .market-grid .rc { content-visibility: auto; contain-intrinsic-size: auto 96px; }
 

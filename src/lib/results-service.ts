@@ -2,6 +2,7 @@ import {
   getWaitingResults,
   parseSourceHtml,
   validateResultsPayload,
+  type LuckyNumberData,
   type MarketResult,
 } from './results-parser.ts';
 import type { TelegramEnv } from './telegram-service.ts';
@@ -22,6 +23,7 @@ export interface ApiPayload {
   stale: boolean;
   count: number;
   matchedCount: number;
+  luckyNumber?: LuckyNumberData;
 }
 
 interface StoredFallback {
@@ -228,6 +230,7 @@ async function refreshFromSources(
             stale: false,
             count: parsed.results.length,
             matchedCount: parsed.matchedCount,
+            ...(parsed.luckyNumber ? { luckyNumber: parsed.luckyNumber } : {}),
           };
 
           if (cache && waitUntil) {
@@ -299,8 +302,8 @@ export async function getLiveResultsPayload(
 ): Promise<{ payload: ApiPayload | null; cacheHit: boolean }> {
   const cacheTtl = Math.max(30, parseInt(env.CACHE_TTL || '45', 10) || 45);
   const cache = getCacheApi();
-  const internalKey = new Request(`${origin}/__internal/live-results-v3.json`, { method: 'GET' });
-  const fallbackKey = new Request(`${origin}/__internal/live-results-fallback-v3.json`, {
+  const internalKey = new Request(`${origin}/__internal/live-results-v4.json`, { method: 'GET' });
+  const fallbackKey = new Request(`${origin}/__internal/live-results-fallback-v4.json`, {
     method: 'GET',
   });
 

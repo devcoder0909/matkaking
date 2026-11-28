@@ -188,6 +188,46 @@ export function isWithinLiveWindow(meta: MarketMeta, timestampIso: string): bool
   return istMins >= openEdge && istMins <= closeEdge && isTradingWeekday(days, istDay);
 }
 
+export interface LuckyNumberEntry {
+  market: string;
+  slug: string;
+  digit: string;
+}
+
+export interface LuckyNumberData {
+  goldenAnk: string;
+  finalAnk: LuckyNumberEntry[];
+}
+
+function extractLuckyNumber(html: string): LuckyNumberData | undefined {
+  const gMatch = html.match(/<h4[^>]*>\s*Golden\s*Ank\s*<\/h4>\s*<p[^>]*>([\s\S]{1,80}?)<\/p>/i);
+  const fMatch = html.match(
+    /<h4[^>]*>\s*Final\s*Ank\s*<\/h4>[\s\S]{0,120}?<p[^>]*>([\s\S]{1,3500}?)<\/p>/i
+  );
+  const goldenAnk = gMatch
+    ? gMatch[1].replace(/<[^>]+>/g, '').replace(/\s+/g, '').trim()
+    : '';
+  const finalAnk: LuckyNumberEntry[] = [];
+  if (fMatch) {
+    const rawLines = fMatch[1]
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<[^>]+>/g, ' ')
+      .split(/\n/);
+    for (const line of rawLines) {
+      const m = line.match(/^\s*(.+?)\s*-\s*(\d)\s*$/);
+      if (!m) continue;
+      const meta = resolveMarket(m[1]);
+      finalAnk.push({
+        market: meta ? meta.name.toUpperCase() : m[1].replace(/\s+/g, ' ').trim().toUpperCase(),
+        slug: meta ? meta.slug : '',
+        digit: m[2],
+      });
+    }
+  }
+  if (!goldenAnk && finalAnk.length === 0) return undefined;
+  return { goldenAnk, finalAnk };
+}
+
 /**
  * Parse source HTML from dpbossss.com / dpbossss.net / dpbosssattamatka.com.
  * Extracts both live ticker (<div class="lv-mc">) and full market cards (<h4>+<span>+<p>).
@@ -195,6 +235,7 @@ export function isWithinLiveWindow(meta: MarketMeta, timestampIso: string): bool
 export function parseSourceHtml(html: string, timestamp: string): {
   results: MarketResult[];
   matchedCount: number;
+  luckyNumber?: LuckyNumberData;
 } {
   const bySlug = new Map<string, MarketResult>();
 
@@ -301,7 +342,8 @@ export function parseSourceHtml(html: string, timestamp: string): {
     };
   });
 
-  return { results: ordered, matchedCount };
+  const luckyNumber = extractLuckyNumber(html);
+  return { results: ordered, matchedCount, luckyNumber };
 }
 
 export function getWaitingResults(): MarketResult[] {
