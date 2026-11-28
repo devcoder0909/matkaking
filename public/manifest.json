@@ -6,8 +6,13 @@
   "background_color": "#ffffff",
   "theme_color": "#9a0714",
   "icons": [
-    { "src": "/brand-logo.png", "sizes": "96x96", "type": "image/png" },
-    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+    { "src": "/brand-logo.png", "sizes": "96x96", "type": "image/png", "purpose": "any" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Live Results", "short_name": "Live", "url": "/" },
+    { "name": "Matka Guessing", "short_name": "Guessing", "url": "/matka-guessing/" },
+    { "name": "Kalyan Chart", "short_name": "Kalyan", "url": "/kalyan-result/" }
   ],
   "description": "Live Satta Matka results, IST market timings, Jodi charts, and Panel charts"
 }

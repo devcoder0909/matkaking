@@ -301,17 +301,17 @@ export async function publishMorningPredictionsDigest(
   const { displayDate } = toIstParts(payload.generatedAt);
   const lines = payload.predictions.map(
     (p) =>
-      `🔹 <b>${escapeHtml(p.name)}</b> (${escapeHtml(p.openTimeDisplay)})\n    OTC: <code>${p.otc.join(' · ')}</code>  |  Jodi: <code>${p.jodis.slice(0, 4).join(', ')}</code>`
+      `🔹 <b>${escapeHtml(p.name)}</b> (${escapeHtml(p.openTimeDisplay)})\n    OTC: <code>${p.otc.join(' · ')}</code>  |  Top Jodi: <code>${p.jodis.slice(0, 3).join(', ')}</code>`
   );
 
   const text = [
-    `🔮 <b>TODAY'S TOP 8 MORNING GUESSING</b>`,
-    `📅 <i>${displayDate} · Statistical Chart Analysis</i>`,
+    `🔮 <b>TODAY'S TOP 8 MORNING GUESSING &amp; GOLDEN ANK</b>`,
+    `📅 <i>${displayDate} · DPBoss 143 &amp; Statistical Chart Analysis</i>`,
     ``,
     ...lines,
     ``,
-    `📊 <i>View full Single/Double Pannas &amp; Live Close updates on our site:</i>`,
-    `🌐 <a href="${SITE_URL}/matka-guessing/">SattaMatkaResult.online/matka-guessing/</a>`,
+    `🔥 <i>Unlock all 6 Jodis, Single/Double Pannas &amp; Live Close Lock:</i>`,
+    `👉 <a href="${SITE_URL}/matka-guessing/">SattaMatkaResult.online/matka-guessing/</a>`,
   ].join('\n');
 
   try {

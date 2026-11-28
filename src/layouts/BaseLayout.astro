@@ -2021,6 +2021,85 @@ const robotsContent = noindex
   <body>
     <slot />
 
+    <div
+      id="smr-save-app-bar"
+      hidden
+      style="position:fixed;bottom:12px;right:12px;z-index:90;display:none;align-items:center;gap:6px;background:#1c1c1c;color:#fff;border:1px solid rgba(255,255,255,0.16);border-radius:999px;padding:6px 8px 6px 12px;box-shadow:0 8px 24px rgba(0,0,0,0.22);font-size:12px;font-weight:600;max-width:calc(100vw - 24px);"
+    >
+      <button
+        id="smr-save-app-btn"
+        type="button"
+        style="background:#9a0714;color:#fff;border:none;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;"
+      >
+        + Save App
+      </button>
+      <span id="smr-save-app-msg" style="color:#e5e5e5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Fast Live Results</span>
+      <button
+        id="smr-save-app-close"
+        type="button"
+        aria-label="Dismiss save app prompt"
+        style="background:transparent;color:#a3a3a3;border:none;padding:2px 6px;font-size:14px;line-height:1;cursor:pointer;"
+      >
+        &times;
+      </button>
+    </div>
+
+    <script is:inline>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+      }
+      (function () {
+        var bar = document.getElementById('smr-save-app-bar');
+        var btn = document.getElementById('smr-save-app-btn');
+        var msg = document.getElementById('smr-save-app-msg');
+        var closeBtn = document.getElementById('smr-save-app-close');
+        if (!bar || !btn || !msg || !closeBtn) return;
+        var isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+        var dismissed = false;
+        try { dismissed = localStorage.getItem('smr_save_dismissed') === '1'; } catch (e) {}
+        if (isStandalone || dismissed) return;
+
+        var deferredPrompt = null;
+        var showBar = function (label) {
+          if (label) btn.textContent = label;
+          bar.hidden = false;
+          bar.style.display = 'inline-flex';
+        };
+
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          deferredPrompt = e;
+          showBar('+ Install App');
+        });
+
+        setTimeout(function () {
+          if (!deferredPrompt && !isStandalone && !dismissed) {
+            showBar('★ Bookmark');
+          }
+        }, 3500);
+
+        btn.addEventListener('click', function () {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.finally(function () {
+              deferredPrompt = null;
+              bar.style.display = 'none';
+            });
+            return;
+          }
+          var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+          msg.textContent = isIos ? 'Tap Share → Add to Home Screen' : 'Press Ctrl+D to Bookmark';
+        });
+
+        closeBtn.addEventListener('click', function () {
+          bar.style.display = 'none';
+          try { localStorage.setItem('smr_save_dismissed', '1'); } catch (e) {}
+        });
+      })();
+    </script>
+
     {CF_BEACON_TOKEN && (
       <script
         is:inline
