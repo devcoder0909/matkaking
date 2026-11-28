@@ -28,6 +28,7 @@ const nightStats = getSessionStats('night');
 const jodiChartCount = getJodiChartMarkets().length;
 const panelChartCount = getPanelChartMarkets().length;
 const homePredictions = buildStaticBaselinePredictions();
+const goldenAnkDigits = homePredictions.predictions[0]?.otc || ['1', '6', '0', '5'];
 
 const spotlightSlugs = [
   'kalyan',
@@ -116,49 +117,40 @@ const schemaGraph = buildPageSchemaGraph({
 
     <QuickNav />
 
-    <section class="pred-section pred-section--compact" aria-labelledby="home-pred-heading">
-      <div class="pred-section__head">
-        <div>
-          <h2 class="live-section__title" id="home-pred-heading">Today's Top 8 Market Predictions (OTC &amp; Jodi)</h2>
-          <p class="rc-time">Swipe or scroll for daily OTC &amp; Jodi forecasts on our 8 Morning markets.</p>
+    <QuickNav />
+
+    <section class="lucky-box" id="today-lucky-section" aria-labelledby="home-pred-heading">
+      <div class="lucky-box__head">
+        <h2 class="lucky-box__title" id="home-pred-heading">Today Lucky Number</h2>
+        <span class="lucky-box__tag">Top 8 Markets</span>
+      </div>
+
+      <div class="lucky-split">
+        <div class="golden-ank-box">
+          <span class="lucky-col-title">Golden Ank</span>
+          <div class="golden-ank-nums" id="golden-ank-display">{goldenAnkDigits.join('-')}</div>
+          <span class="golden-ank-sub">Today's Open-to-Close</span>
         </div>
-        <div class="pred-section__actions">
-          <a class="btn btn--primary" href={PILLAR_URLS.guessing}>See Full Predictions &rarr;</a>
-          <a class="btn btn--outline" href={TELEGRAM_CHANNEL_URL} target="_blank" rel="noopener noreferrer">Join Telegram</a>
+
+        <div class="final-ank-box">
+          <span class="lucky-col-title">Final Ank</span>
+          <div class="final-ank-viewport" tabindex="0" aria-label="Auto-scrolling Final Ank predictions">
+            <div class="final-ank-track" id="final-ank-track">
+              {[...homePredictions.predictions, ...homePredictions.predictions].map((p) => (
+                <a class="final-ank-item" href={PILLAR_URLS.guessing}>
+                  <span>{p.name.toUpperCase()}</span>
+                  <span>-</span>
+                  <span class="final-ank-digit">{p.lockedOpenAnk ? (p.closeAnks[0] || p.otc[0]) : p.otc[0]}</span>
+                </a>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="pred-strip" id="home-pred-grid" role="region" aria-label="Scrollable top 8 market predictions">
-        {homePredictions.predictions.map((p) => (
-          <article class="pred-card pred-card--mini" data-home-pred={p.slug}>
-            <div class="pred-card__head">
-              <div>
-                <a class="pred-card__title" href={getMarketUrl(p.slug)}>{p.name}</a>
-                <span class="pred-card__time">{p.openTimeDisplay} – {p.closeTimeDisplay}</span>
-              </div>
-              <span class="status-indicator" data-hpred-status={p.slug} data-status={p.status}>
-                <span class="status-text">OTC</span>
-              </span>
-            </div>
-            <div class="pred-row">
-              <span class="pred-label">OTC</span>
-              <div class="pred-pills" data-hpred-otc={p.slug}>
-                {p.otc.map((d) => <span class="pred-pill pred-pill--otc pred-pill--sm">{d}</span>)}
-              </div>
-            </div>
-            <div class="pred-row">
-              <span class="pred-label">Jodi</span>
-              <div class="pred-pills" data-hpred-jodis={p.slug}>
-                {p.jodis.slice(0, 4).map((j) => <span class="pred-pill pred-pill--sm">{j}</span>)}
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-
-      <div class="pred-strip-cta">
-        <span class="pred-strip-cta__hint">Includes Single/Double Pannas &amp; Live Close updates</span>
-        <a href={PILLAR_URLS.guessing} style="font-size:12.5px;font-weight:700;">Open Full Guessing Page &rarr;</a>
+      <div class="lucky-box__foot">
+        <a class="lucky-foot-link" href={PILLAR_URLS.guessing}>See Full Guessing &amp; Pannas &rarr;</a>
+        <a class="lucky-foot-tg" href={TELEGRAM_CHANNEL_URL} target="_blank" rel="noopener noreferrer">Join Telegram</a>
       </div>
     </section>
 
@@ -288,29 +280,32 @@ const schemaGraph = buildPageSchemaGraph({
         });
       }
 
-      var homePredGrid = document.getElementById('home-pred-grid');
-      if (homePredGrid) {
+      var goldenEl = document.getElementById('golden-ank-display');
+      var trackEl = document.getElementById('final-ank-track');
+      if (goldenEl && trackEl) {
         fetch('/api/predictions.json', { cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (data) {
-            if (!data || !Array.isArray(data.predictions)) return;
+            if (!data || !Array.isArray(data.predictions) || !data.predictions.length) return;
+            var counts = {};
             data.predictions.forEach(function (p) {
-              var otcEl = homePredGrid.querySelector('[data-hpred-otc="' + p.slug + '"]');
-              var jodiEl = homePredGrid.querySelector('[data-hpred-jodis="' + p.slug + '"]');
-              var stEl = homePredGrid.querySelector('[data-hpred-status="' + p.slug + '"]');
-              if (otcEl) {
-                otcEl.innerHTML = p.otc.map(function (d) { return '<span class="pred-pill pred-pill--otc pred-pill--sm">' + d + '</span>'; }).join('');
-              }
-              if (jodiEl) {
-                var list = p.status === 'live' && p.closeJodis && p.closeJodis.length ? p.closeJodis : p.jodis.slice(0, 4);
-                jodiEl.innerHTML = list.map(function (j) { return '<span class="pred-pill pred-pill--sm">' + j + '</span>'; }).join('');
-              }
-              if (stEl) {
-                stEl.setAttribute('data-status', p.status);
-                var txt = stEl.querySelector('.status-text');
-                if (txt) txt.textContent = p.hitBadge ? p.hitBadge : (p.status === 'live' ? 'CLOSE' : p.status === 'closed' ? 'DONE' : 'OTC');
-              }
+              p.otc.forEach(function (d, idx) {
+                counts[d] = (counts[d] || 0) + (4 - idx);
+              });
             });
+            var topGolden = Object.keys(counts).sort(function (a, b) {
+              return counts[b] - counts[a];
+            }).slice(0, 4);
+            if (topGolden.length === 4) {
+              goldenEl.textContent = topGolden.join('-');
+            }
+            var itemsHtml = data.predictions.map(function (p) {
+              var ank = p.lockedOpenAnk && p.closeAnks && p.closeAnks.length ? p.closeAnks[0] : p.otc[0];
+              return '<a class="final-ank-item" href="/matka-guessing/"><span>' +
+                p.name.toUpperCase() + '</span><span>-</span><span class="final-ank-digit">' +
+                ank + '</span></a>';
+            }).join('');
+            trackEl.innerHTML = itemsHtml + itemsHtml;
           })
           .catch(function () {});
       }
