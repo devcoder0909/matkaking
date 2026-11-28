@@ -3,7 +3,7 @@ import {
   handleResultsRequest,
   type LiveResultsEnv,
 } from './lib/results-service.ts';
-import { isTelegramCronWindow } from './lib/telegram-service.ts';
+import { isTelegramCronWindow, publishTelegramUpdates } from './lib/telegram-service.ts';
 import {
   getNativeChartHtml,
   handleChartApiRequest,
@@ -322,6 +322,13 @@ export default {
   async scheduled(_event: unknown, env: WorkerEnv, ctx: ExecutionCtx): Promise<void> {
     if (!isTelegramCronWindow()) return;
     if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHANNEL_ID) return;
-    await getLiveResultsPayload('https://sattamatkaresult.online', env, (p) => ctx.waitUntil(p));
+    const { payload } = await getLiveResultsPayload(
+      'https://sattamatkaresult.online',
+      env,
+      (p) => ctx.waitUntil(p)
+    );
+    if (payload && !payload.stale && payload.matchedCount >= 20) {
+      await publishTelegramUpdates(env, payload.results, payload.checkedAt);
+    }
   },
 };

@@ -4,7 +4,7 @@ import {
   validateResultsPayload,
   type MarketResult,
 } from './results-parser.ts';
-import { publishTelegramUpdates, type TelegramEnv } from './telegram-service.ts';
+import type { TelegramEnv } from './telegram-service.ts';
 
 export interface LiveResultsEnv extends TelegramEnv {
   SOURCE_URL?: string;
@@ -334,11 +334,6 @@ export async function getLiveResultsPayload(
             })
           );
           if (waitUntil) waitUntil(cacheWrite);
-        }
-        if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHANNEL_ID && !payload.stale && payload.matchedCount >= 20) {
-          const tgTask = publishTelegramUpdates(origin, env, payload.results, payload.checkedAt);
-          if (waitUntil) waitUntil(tgTask);
-          else void tgTask;
         }
         return payload;
       })

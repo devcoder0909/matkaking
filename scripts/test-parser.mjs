@@ -234,7 +234,7 @@ const partial6dOut = sanitizeChartTableHtml(partial6dHtml, 'panel', false);
 assert.ok(partial6dOut && partial6dOut.daysCount === 6 && partial6dOut.html.includes('Sat'), 'Must keep Sat header on 6-day market even with 5d partial body');
 
 // Telegram publisher rules: only 8 selected markets, only live/closed in active window, no yesterday carry-over
-const { isTelegramEligibleResult, isTelegramCronWindow, formatTelegramMessage, TELEGRAM_ALLOWED_SLUGS } = await import('../src/lib/telegram-service.ts');
+const { isTelegramEligibleResult, isTelegramCronWindow, formatTelegramMessage, buildTelegramReplyMarkup, TELEGRAM_ALLOWED_SLUGS } = await import('../src/lib/telegram-service.ts');
 assert.strictEqual(TELEGRAM_ALLOWED_SLUGS.size, 8, 'Must allow strictly the 8 selected markets');
 
 const kalyanClosed = { market: 'KALYAN', slug: 'kalyan', open: '160', jodi: '74', close: '149', openTime: '3:45 PM', closeTime: '5:45 PM', timestamp: '2026-11-28T12:15:00.000Z', status: 'closed', isLiveTicker: false };
@@ -253,7 +253,11 @@ assert.strictEqual(isTelegramEligibleResult(kalyanMorningClosed, '2026-11-28T04:
 
 // 01:02 PM IST = 07:32 UTC (just after Kalyan Morning 12:59 PM close)
 assert.strictEqual(isTelegramEligibleResult(kalyanMorningClosed, '2026-11-28T07:32:00.000Z').eligible, true, 'Declared result inside close window must publish');
-assert.ok(formatTelegramMessage(kalyanMorningClosed, catalogList.find(m => m.slug === 'kalyan-morning')).includes('459-80-460'));
+const kmMeta = catalogList.find(m => m.slug === 'kalyan-morning');
+assert.ok(formatTelegramMessage(kalyanMorningClosed, kmMeta, '2026-11-28T07:32:00.000Z').includes('459 - 80 - 460'));
+const kmMarkup = buildTelegramReplyMarkup(kalyanMorningClosed, kmMeta);
+assert.strictEqual(kmMarkup.inline_keyboard.length, 2);
+assert.ok(kmMarkup.inline_keyboard[0][0].url.includes('/kalyan-morning-result/'));
 
 assert.strictEqual(isTelegramCronWindow('2026-11-28T04:30:00.000Z'), true, '10:00 AM IST is inside Telegram cron window');
 assert.strictEqual(isTelegramCronWindow('2026-11-28T10:30:00.000Z'), false, '04:00 PM IST is outside morning Telegram cron window');

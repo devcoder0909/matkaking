@@ -14,8 +14,14 @@
     "TELEGRAM_CHANNEL_ID": "@dpboss_sattaresult_kalyanresult"
   },
   "triggers": {
-    "crons": ["*/2 * * * *"]
+    "crons": ["*/1 * * * *"]
   },
+  "kv_namespaces": [
+    {
+      "binding": "TELEGRAM_STATE_KV",
+      "id": "1728b582a9114925b8047840fd0e2a6d"
+    }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
