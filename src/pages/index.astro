@@ -102,21 +102,6 @@ const schemaGraph = buildPageSchemaGraph({
       description={`Check fastest live Satta Matka results today, Kalyan, Main Bazar, Milan Day & Night open-close timings, Matka Jodi records, and weekly Panel Patti charts across all ${markets.length} Morning, Day, and Night markets.`}
     />
 
-    <section class="live-section" id="live-results-section" aria-labelledby="live-results-heading">
-      <div class="live-section__head">
-        <div class="live-title-wrap">
-          <h2 class="live-section__title" id="live-results-heading">Live Results</h2>
-          <span class="live-badge" id="live-count-badge">LIVE</span>
-        </div>
-        <button type="button" class="btn-refresh" id="btn-refresh-results">Refresh</button>
-      </div>
-      <div class="market-grid" id="live-results-grid">
-        <p class="live-empty">Checking currently active live draws...</p>
-      </div>
-    </section>
-
-    <QuickNav />
-
     <section class="lucky-box" id="today-lucky-section" aria-labelledby="home-pred-heading">
       <div class="lucky-box__head">
         <h2 class="lucky-box__title" id="home-pred-heading">Today Lucky Number</h2>
@@ -151,6 +136,21 @@ const schemaGraph = buildPageSchemaGraph({
         <a class="lucky-foot-tg" href={TELEGRAM_CHANNEL_URL} target="_blank" rel="noopener noreferrer">Join Telegram</a>
       </div>
     </section>
+
+    <section class="live-section" id="live-results-section" aria-labelledby="live-results-heading">
+      <div class="live-section__head">
+        <div class="live-title-wrap">
+          <h2 class="live-section__title" id="live-results-heading">Live Results</h2>
+          <span class="live-badge" id="live-count-badge">LIVE</span>
+        </div>
+        <button type="button" class="btn-refresh" id="btn-refresh-results">Refresh</button>
+      </div>
+      <div class="market-grid" id="live-results-grid">
+        <p class="live-empty">Checking currently active live draws...</p>
+      </div>
+    </section>
+
+    <QuickNav />
 
     <div class="controls-bar">
       <div class="filter-tabs" role="group" aria-label="Filter markets by session">
@@ -311,29 +311,6 @@ const schemaGraph = buildPageSchemaGraph({
           }
           applyFilters();
         });
-      }
-
-      var goldenEl = document.getElementById('golden-ank-display');
-      var trackEl = document.getElementById('final-ank-track');
-      if (goldenEl && trackEl) {
-        fetch('/api/results.json', { cache: 'no-store' })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (data) {
-            if (!data || !data.luckyNumber) return;
-            if (data.luckyNumber.goldenAnk) {
-              goldenEl.textContent = data.luckyNumber.goldenAnk;
-            }
-            if (Array.isArray(data.luckyNumber.finalAnk) && data.luckyNumber.finalAnk.length > 0) {
-              var itemsHtml = data.luckyNumber.finalAnk.map(function (entry) {
-                var href = entry.slug ? '/' + entry.slug + '-result/' : '/matka-guessing/';
-                return '<a class="final-ank-item" href="' + href + '"><span>' +
-                  entry.market + '</span><span>-</span><span class="final-ank-digit">' +
-                  entry.digit + '</span></a>';
-              }).join('');
-              trackEl.innerHTML = itemsHtml + itemsHtml;
-            }
-          })
-          .catch(function () {});
       }
 
       var marqueeEl = document.getElementById('home-pred-marquee');

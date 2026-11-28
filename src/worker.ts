@@ -211,6 +211,26 @@ function hydrateHtmlResponse(
           }
         },
       })
+      .on('#golden-ank-display', {
+        element(el) {
+          if (payload.luckyNumber?.goldenAnk) {
+            el.setInnerContent(escapeHtml(payload.luckyNumber.goldenAnk));
+          }
+        },
+      })
+      .on('#final-ank-track', {
+        element(el) {
+          const list = payload.luckyNumber?.finalAnk;
+          if (!list || list.length === 0) return;
+          const itemsHtml = list
+            .map((entry) => {
+              const href = entry.slug ? `/${entry.slug}-result/` : '/matka-guessing/';
+              return `<a class="final-ank-item" href="${href}"><span>${escapeHtml(entry.market)}</span><span>-</span><span class="final-ank-digit">${escapeHtml(entry.digit)}</span></a>`;
+            })
+            .join('');
+          el.setInnerContent(itemsHtml + itemsHtml, { html: true });
+        },
+      })
       .on('#live-hydrate-root', {
         element(el) {
           el.setAttribute('data-edge-hydrated', '1');

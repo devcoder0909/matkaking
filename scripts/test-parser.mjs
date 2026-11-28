@@ -291,4 +291,23 @@ assert.ok(predLive.closeJodis.every((j) => j.startsWith('4')), 'Live close Jodis
 const baselinePreds = buildStaticBaselinePredictions();
 assert.strictEqual(baselinePreds.predictions.length, 8);
 
+// Lucky Number (Golden Ank & Final Ank) live source parsing
+const luckyHtml = `
+  <div class="f-pti">
+    <h3>Today Lucky Number</h3>
+    <div><h4>Golden Ank</h4><p>1-6-0-5</p></div>
+    <div><h4>Final Ank</h4><div class="amthltg"><p>
+      KALYAN MORNING - 0<br>
+      SRIDEVI - 8<br>
+      KALYAN - 2<br>
+    </p></div></div>
+  </div>
+`;
+const parsedLucky = parseHtml(luckyHtml, '2026-11-28T07:50:00.000Z');
+assert.strictEqual(parsedLucky.luckyNumber?.goldenAnk, '1-6-0-5');
+assert.strictEqual(parsedLucky.luckyNumber?.finalAnk.length, 3);
+assert.strictEqual(parsedLucky.luckyNumber?.finalAnk[0].slug, 'kalyan-morning');
+assert.strictEqual(parsedLucky.luckyNumber?.finalAnk[2].slug, 'kalyan');
+assert.strictEqual(parsedLucky.luckyNumber?.finalAnk[2].digit, '2');
+
 console.log('All parser tests passed!');

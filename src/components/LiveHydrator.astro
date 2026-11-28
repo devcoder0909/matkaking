@@ -182,6 +182,38 @@ const { singleMarketSlug = '' } = Astro.props;
           }
         }
 
+        if (data.luckyNumber) {
+          var goldenEl = document.getElementById('golden-ank-display');
+          if (goldenEl && data.luckyNumber.goldenAnk) {
+            goldenEl.textContent = data.luckyNumber.goldenAnk;
+          }
+          var trackEl = document.getElementById('final-ank-track');
+          if (trackEl && Array.isArray(data.luckyNumber.finalAnk) && data.luckyNumber.finalAnk.length > 0) {
+            var fragTrack = document.createDocumentFragment();
+            for (var copy = 0; copy < 2; copy++) {
+              for (var fa = 0; fa < data.luckyNumber.finalAnk.length; fa++) {
+                var entry = data.luckyNumber.finalAnk[fa];
+                var a = document.createElement('a');
+                a.className = 'final-ank-item';
+                a.href = entry.slug ? '/' + entry.slug + '-result/' : '/matka-guessing/';
+                var sName = document.createElement('span');
+                sName.textContent = entry.market;
+                var sDash = document.createElement('span');
+                sDash.textContent = '-';
+                var sDig = document.createElement('span');
+                sDig.className = 'final-ank-digit';
+                sDig.textContent = entry.digit;
+                a.appendChild(sName);
+                a.appendChild(sDash);
+                a.appendChild(sDig);
+                fragTrack.appendChild(a);
+              }
+            }
+            trackEl.innerHTML = '';
+            trackEl.appendChild(fragTrack);
+          }
+        }
+
         var cards = document.querySelectorAll(
           '.market-category [data-market], [data-category-section] [data-market]'
         );
