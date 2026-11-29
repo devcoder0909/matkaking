@@ -2074,23 +2074,13 @@ const robotsContent = noindex
           showBar('+ Install App');
         });
 
-        setTimeout(function () {
-          if (!deferredPrompt && !isStandalone && !dismissed) {
-            showBar('★ Bookmark');
-          }
-        }, 3500);
-
         btn.addEventListener('click', function () {
-          if (deferredPrompt) {
-            deferredPrompt.prompt();
-            deferredPrompt.userChoice.finally(function () {
-              deferredPrompt = null;
-              bar.style.display = 'none';
-            });
-            return;
-          }
-          var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
-          msg.textContent = isIos ? 'Tap Share → Add to Home Screen' : 'Press Ctrl+D to Bookmark';
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.finally(function () {
+            deferredPrompt = null;
+            bar.style.display = 'none';
+          });
         });
 
         closeBtn.addEventListener('click', function () {
