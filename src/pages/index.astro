@@ -46,6 +46,80 @@ const spotlightMarkets = spotlightSlugs
   .map((slug) => markets.find((m) => m.slug === slug))
   .filter((m): m is NonNullable<typeof m> => Boolean(m));
 
+const homePrioritySlugs = [
+  'kalyan-morning',
+  'milan-morning',
+  'sridevi',
+  'main-bazar-morning',
+  'madhuri',
+  'sridevi-morning',
+  'maharani',
+  'karnataka-day',
+  'jio-morning',
+  'time-bazar-morning',
+  'main-sridevi-day',
+  'time-bazar',
+  'tara-mumbai-day',
+  'prabhat',
+  'diamond',
+  'time-bazar-day',
+  'milan-day',
+  'main-bazar-day',
+  'kalyan-express',
+  'puna-bazar',
+  'mumbai-morning',
+  'new-time-bazar',
+  'kalyan-raja',
+  'kalyan',
+  'sridevi-night',
+  'diamond-night',
+  'madhuri-night',
+  'night-time-bazar',
+  'tara-mumbai-night',
+  'milan-night',
+  'rajdhani-night',
+  'kalyan-rani',
+  'kalyan-night',
+  'rajshree',
+  'main-sridevi',
+  'maharani-day',
+  'parel-day',
+  'bombay-day',
+  'main-bazar',
+  'mumbai-night',
+  'supreme-morning',
+  'sridevi-day',
+  'prabhat-night',
+  'mumbai-express',
+  'old-main-mumbai',
+  'madhur-morning',
+  'madhur-day',
+  'madhur-night',
+  'old-mumbai',
+  'super-day',
+  'shri-day',
+  'shri-night',
+  'ratan-khatri',
+  'worli-morning',
+  'worli-night',
+  'maharani-night',
+  'jay-shree-day',
+  'sri-dhanalaxmi',
+  'bombay-night',
+  'sunday-bazar',
+  'padmavathi',
+  'padmavathi-night',
+];
+const homePriorityRank = new Map(homePrioritySlugs.map((slug, idx) => [slug, idx]));
+const homeSortedMarkets = [...marketsChronological].sort((a, b) => {
+  const ra = homePriorityRank.get(a.slug);
+  const rb = homePriorityRank.get(b.slug);
+  if (ra !== undefined && rb !== undefined) return ra - rb;
+  if (ra !== undefined) return -1;
+  if (rb !== undefined) return 1;
+  return 0;
+});
+
 const homeFaqs = [
   {
     question: 'What is DPBoss Satta Matka live result and DPBoss network daily update?',
@@ -172,7 +246,7 @@ const schemaGraph = buildPageSchemaGraph({
     </div>
 
     <div id="all-categories-wrapper">
-      <MarketGrid marketsList={marketsChronological} groupByCategory={false} firstGridId="manual-first-grid" />
+      <MarketGrid marketsList={homeSortedMarkets} groupByCategory={false} firstGridId="manual-first-grid" />
     </div>
 
     <section class="pred-marquee-section" aria-labelledby="below-grid-pred-heading">
