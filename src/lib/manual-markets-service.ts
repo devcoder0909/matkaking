@@ -11,6 +11,10 @@ export interface ManualMarketConfig {
   jodi: string;
   close: string;
   status: 'waiting' | 'live' | 'closed';
+  lotteryNumber?: string;
+  lotteryTimeDisplay?: string;
+  lotteryDate?: string;
+  lotteryStatus?: 'waiting' | 'declared';
   updatedAt: string;
 }
 
@@ -37,6 +41,10 @@ const DEFAULT_MH13: ManualMarketConfig = {
   jodi: '**',
   close: '***',
   status: 'waiting',
+  lotteryNumber: '***',
+  lotteryTimeDisplay: '08:00 PM',
+  lotteryDate: '',
+  lotteryStatus: 'waiting',
   updatedAt: new Date().toISOString(),
 };
 
@@ -206,6 +214,14 @@ export async function restoreManualBackup(
     srcConfig?.status && VALID_STATUSES.has(srcConfig.status)
       ? srcConfig.status
       : current.config.status;
+  const restoredLotteryNum =
+    normalizeLotteryNumber(srcConfig?.lotteryNumber ?? current.config.lotteryNumber ?? '***') || '***';
+  const restoredLotteryStatus =
+    restoredLotteryNum === '***'
+      ? 'waiting'
+      : srcConfig?.lotteryStatus && VALID_LOTTERY_STATUSES.has(srcConfig.lotteryStatus)
+      ? srcConfig.lotteryStatus
+      : current.config.lotteryStatus || 'waiting';
   const nextConfig: ManualMarketConfig = {
     ...current.config,
     name: slug === 'mh13-main-bazar' ? 'MH13 MAIN BAZAR' : current.config.name,
@@ -216,6 +232,10 @@ export async function restoreManualBackup(
     jodi: normalizeJodi(srcConfig?.jodi ?? current.config.jodi) || '**',
     close: normalizeOpenClose(srcConfig?.close ?? current.config.close) || '***',
     status: nextStatus,
+    lotteryNumber: restoredLotteryNum,
+    lotteryTimeDisplay: srcConfig?.lotteryTimeDisplay?.trim() || current.config.lotteryTimeDisplay || '08:00 PM',
+    lotteryDate: srcConfig?.lotteryDate?.trim() ?? current.config.lotteryDate ?? '',
+    lotteryStatus: restoredLotteryStatus,
     updatedAt: now,
   };
 
@@ -270,12 +290,20 @@ export async function getManualMarket(
 }
 
 const VALID_STATUSES = new Set<ManualMarketConfig['status']>(['waiting', 'live', 'closed']);
+const VALID_LOTTERY_STATUSES = new Set<NonNullable<ManualMarketConfig['lotteryStatus']>>([
+  'waiting',
+  'declared',
+]);
 
 export function normalizeOpenClose(val: unknown): string | null {
   const s = String(val ?? '').trim();
   if (s === '' || s === '***') return '***';
   if (/^\d{3}$/.test(s)) return s;
   return null;
+}
+
+export function normalizeLotteryNumber(val: unknown): string | null {
+  return normalizeOpenClose(val);
 }
 
 export function normalizeJodi(val: unknown): string | null {
@@ -337,6 +365,37 @@ export async function updateManualMarket(
       ? payload.status
       : current.config.status;
 
+  let nextLotteryNumber = current.config.lotteryNumber || '***';
+  let nextLotteryTime = current.config.lotteryTimeDisplay || '08:00 PM';
+  let nextLotteryDate = current.config.lotteryDate || '';
+  let nextLotteryStatus: NonNullable<ManualMarketConfig['lotteryStatus']> =
+    current.config.lotteryStatus && VALID_LOTTERY_STATUSES.has(current.config.lotteryStatus)
+      ? current.config.lotteryStatus
+      : 'waiting';
+
+  if (payload.lotteryNumber !== undefined) {
+    const ln = normalizeLotteryNumber(payload.lotteryNumber);
+    if (!ln) throw new Error('Lottery number must be 3 digits (000–999) or ***');
+    nextLotteryNumber = ln;
+  }
+  if (payload.lotteryTimeDisplay !== undefined) {
+    nextLotteryTime = payload.lotteryTimeDisplay.trim() || '08:00 PM';
+  }
+  if (payload.lotteryDate !== undefined) {
+    const ld = payload.lotteryDate.trim();
+    if (ld !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(ld)) {
+      throw new Error('Lottery date must be YYYY-MM-DD');
+    }
+    nextLotteryDate = ld;
+  }
+  if (payload.lotteryStatus !== undefined && VALID_LOTTERY_STATUSES.has(payload.lotteryStatus)) {
+    nextLotteryStatus = payload.lotteryStatus;
+  }
+  // Never keep status 'declared' without a 3-digit lottery number
+  if (nextLotteryNumber === '***') {
+    nextLotteryStatus = 'waiting';
+  }
+
   // Backfilling a past date should NOT overwrite today's live homepage card unless updateLive is explicitly true.
   const shouldUpdateLive =
     payload.updateLive !== undefined
@@ -352,6 +411,10 @@ export async function updateManualMarket(
     jodi: shouldUpdateLive ? jodiVal : current.config.jodi,
     close: shouldUpdateLive ? closeVal : current.config.close,
     status: shouldUpdateLive ? nextStatus : current.config.status,
+    lotteryNumber: nextLotteryNumber,
+    lotteryTimeDisplay: nextLotteryTime,
+    lotteryDate: nextLotteryDate,
+    lotteryStatus: nextLotteryStatus,
     updatedAt: now,
   };
 
@@ -412,7 +475,8 @@ export async function mutateManualTable(
   } else if (action === 'edit' && rowInput.id) {
     const idx = nextTable.findIndex((r) => r.id === rowInput.id);
     if (idx < 0) throw new Error('Row not found');
-    const date = rowInput.date?.trim() || nextTable[idx].date;
+    const prevDate = nextTable[idx].date;
+    const date = rowInput.date?.trim() || prevDate;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Date must be YYYY-MM-DD');
     const open = normalizeOpenClose(rowInput.open ?? nextTable[idx].open);
     const jodi = normalizeJodi(rowInput.jodi ?? nextTable[idx].jodi);
@@ -422,9 +486,11 @@ export async function mutateManualTable(
     if (!close) throw new Error('Close must be 3 digits (e.g. 888) or ***');
 
     nextTable[idx] = { ...nextTable[idx], date, open, jodi, close, updatedAt: now };
-    // Keep live card in sync if today's row was edited
+    // Keep live card in sync across all pages if today's row was edited or moved away from today
     if (date === todayIST) {
       nextConfig = { ...nextConfig, open, jodi, close, updatedAt: now };
+    } else if (prevDate === todayIST) {
+      nextConfig = { ...nextConfig, open: '***', jodi: '**', close: '***', status: 'waiting', updatedAt: now };
     }
   } else if (action === 'add') {
     const date = rowInput.date?.trim() || todayIST;

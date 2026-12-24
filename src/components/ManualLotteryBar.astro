@@ -1,0 +1,101 @@
+---
+interface Props {
+  marketName?: string;
+}
+
+const { marketName = 'MH13 MAIN BAZAR' } = Astro.props;
+---
+
+<section
+  id="manual-lottery-bar"
+  class="lottery-bar is-hidden"
+  aria-label={`${marketName} Lottery Ticket Result`}
+>
+  <div class="lottery-bar__meta">
+    <div class="lottery-bar__head">
+      <span class="lottery-bar__badge">LOTTERY</span>
+      <span class="lottery-bar__title">{marketName} Tickets (000–999)</span>
+      <span id="manual-lottery-status" class="status-indicator" data-status="closed">
+        <span class="status-text">DECLARED</span>
+      </span>
+    </div>
+    <span id="manual-lottery-meta" class="lottery-bar__time">08:00 PM IST</span>
+  </div>
+  <div id="manual-lottery-num" class="lottery-bar__num" aria-live="polite">***</div>
+</section>
+
+<style>
+  .lottery-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 11px 14px;
+    margin-bottom: 12px;
+    background: #fff8f8;
+    border: 1px solid #e7c6c9;
+    border-left: 4px solid var(--brand);
+    border-radius: var(--r-md);
+    box-shadow: 0 2px 8px rgba(154, 7, 20, 0.08);
+  }
+  .lottery-bar__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .lottery-bar__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+  }
+  .lottery-bar__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--brand);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+  }
+  .lottery-bar__title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--fg);
+  }
+  .lottery-bar__time {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .lottery-bar__num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--brand);
+    background: #ffffff;
+    border: 1.5px solid #e7c6c9;
+    border-radius: 8px;
+    padding: 4px 14px;
+    line-height: 1.15;
+  }
+  @media (max-width: 599px) {
+    .lottery-bar {
+      padding: 10px 12px;
+      gap: 8px 12px;
+    }
+    .lottery-bar__title {
+      font-size: 13px;
+    }
+    .lottery-bar__num {
+      font-size: 1.45rem;
+      padding: 4px 12px;
+    }
+  }
+</style>

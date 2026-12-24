@@ -140,8 +140,32 @@ function hydrateHtmlResponse(
       config.status === 'live' ? '<span class="status-dot" aria-hidden="true"></span>' : '';
     const rangeLabel = `${config.openTimeDisplay} – ${config.closeTimeDisplay} IST`;
     const resHtml = `<span class="res-open">${escapeHtml(config.open)}</span><span>-</span><span class="res-jodi">${escapeHtml(config.jodi)}</span><span>-</span><span class="res-close">${escapeHtml(config.close)}</span>`;
+    const lotNum = (config.lotteryNumber || '***').trim();
+    const showLottery = config.lotteryStatus === 'declared' && /^\d{3}$/.test(lotNum);
+    const lotMeta = `${config.lotteryTimeDisplay || '08:00 PM'} IST${config.lotteryDate ? ` · ${config.lotteryDate}` : ''}`;
 
     rewriter = rewriter
+      .on('#manual-lottery-bar', {
+        element(el) {
+          el.setAttribute('class', showLottery ? 'lottery-bar' : 'lottery-bar is-hidden');
+        },
+      })
+      .on('#manual-lottery-num', {
+        element(el) {
+          el.setInnerContent(lotNum);
+        },
+      })
+      .on('#manual-lottery-meta', {
+        element(el) {
+          el.setInnerContent(lotMeta);
+        },
+      })
+      .on('#manual-lottery-status', {
+        element(el) {
+          el.setAttribute('data-status', showLottery ? 'closed' : 'waiting');
+          el.setInnerContent(`<span class="status-text">${showLottery ? 'DECLARED' : 'WAITING'}</span>`, { html: true });
+        },
+      })
       .on('#manual-subtitle', {
         element(el) {
           el.setInnerContent(`Featured DAY Market · ${config.tradingDays} · Open & Close Live Updates`);

@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
+import ManualLotteryBar from '../components/ManualLotteryBar.astro';
 import { CHART_BASE_URLS, PILLAR_URLS, SITE } from '../config';
 import { categoryLabels, getMarketsByCategory, getMarketUrl, getSessionPath } from '../data/markets';
 import { buildPageSchemaGraph } from '../utils/schema';
@@ -107,6 +108,8 @@ const schemaGraph = buildPageSchemaGraph({
         <a class="btn" href={sessionUrl}>{categoryLabels.day} Hub</a>
       </div>
     </section>
+
+    <ManualLotteryBar marketName={marketName} />
 
     <div class="info-grid">
       <section class="info-card">

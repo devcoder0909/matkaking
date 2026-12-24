@@ -4,6 +4,7 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import ChartEmbed from '../../components/ChartEmbed.astro';
+import ManualLotteryBar from '../../components/ManualLotteryBar.astro';
 import { CHART_BASE_URLS, PILLAR_URLS, SITE } from '../../config';
 import {
   categoryLabels,
@@ -111,6 +112,8 @@ const schemaGraph = buildPageSchemaGraph({
         <span class="res-open">***</span><span>-</span><span class="res-jodi">**</span><span>-</span><span class="res-close">***</span>
       </a>
     </section>
+
+    <ManualLotteryBar marketName={market.name} />
 
     <ChartEmbed market={market} type="panel" />
 
