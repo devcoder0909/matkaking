@@ -3,53 +3,174 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
-import PageHeader from '../components/PageHeader.astro';
-import { SITE } from '../config';
+import { PILLAR_URLS, SITE } from '../config';
+import { categoryLabels, getMarketsByCategory, getMarketUrl, getSessionPath } from '../data/markets';
+import { buildPageSchemaGraph } from '../utils/schema';
 
-const title = 'MH13-MAIN-BAZAR Live Result & Chart Table | Satta Matka Result';
+const marketName = 'MH13-MAIN-BAZAR';
+const title = 'MH13-MAIN-BAZAR Result Today | Live Update, Schedule & Table';
 const description =
-  'Check MH13-MAIN-BAZAR live Satta Matka result, daily timings, and complete historical result table.';
+  'Check MH13-MAIN-BAZAR live Satta Matka result today (4:00 PM – 6:00 PM IST), Monday–Sunday schedule, 8:00 PM Lottery Tickets (000–999), and full result table.';
 const canonical = `${SITE.url}/mh13-main-bazar-result/`;
+const sessionUrl = getSessionPath('day');
+const related = getMarketsByCategory('day').slice(0, 8);
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: categoryLabels.day, href: sessionUrl },
+  { label: `${marketName} Result` },
+];
+
+const faqs = [
+  {
+    question: 'What are the MH13-MAIN-BAZAR open and close result timings?',
+    answer:
+      'MH13-MAIN-BAZAR is a featured Day market running Monday to Sunday (7 days). The Open result is declared at 4:00 PM IST and the Close result is declared at 6:00 PM IST.',
+  },
+  {
+    question: 'What is the MH13-MAIN-BAZAR Lottery Tickets timing?',
+    answer:
+      'MH13-MAIN-BAZAR Lottery Tickets (000 to 999 Number) are announced daily at 8:00 PM IST after the main 4:00 PM – 6:00 PM draw window.',
+  },
+  {
+    question: 'Where can I check previous MH13-MAIN-BAZAR results?',
+    answer:
+      'Every daily Open Panna, Jodi, and Close Panna update is automatically recorded in the MH13-MAIN-BAZAR Result History Table right on this page.',
+  },
+  {
+    question: 'How do I read the MH13-MAIN-BAZAR result format?',
+    answer:
+      'Results appear in Open Panna – Jodi – Close Panna notation (e.g. 123-67-456). Before declaration, pending slots display asterisks (***-**-***).',
+  },
+];
+
+const schemaGraph = buildPageSchemaGraph({
+  title,
+  description,
+  canonical,
+  pageType: 'WebPage',
+  breadcrumbs,
+  faqs,
+});
 ---
 
-<BaseLayout title={title} description={description} canonical={canonical}>
+<BaseLayout title={title} description={description} canonical={canonical} schemas={[schemaGraph]}>
   <Header />
-  <main class="container page-main">
-    <Breadcrumb
-      items={[
-        { label: 'Home', href: '/' },
-        { label: 'MH13-MAIN-BAZAR Result' },
-      ]}
-    />
-    <PageHeader
-      title="MH13-MAIN-BAZAR Result"
-      subtitle="Live result, daily draw timings, and historical result table."
-    />
 
-    <section class="card" style="padding:20px;margin-bottom:20px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
-        <div>
-          <h2 style="margin:0;font-size:20px;">MH13-MAIN-BAZAR</h2>
-          <p id="manual-live-time" class="rc-time" style="margin:4px 0 0;">04:00 PM – 06:00 PM · Monday – Sunday (7 Days)</p>
-        </div>
-        <span id="manual-live-status" class="status-indicator" data-status="waiting">
-          <span class="status-dot" aria-hidden="true"></span>
+  <main class="container">
+    <section class="detail-hero" data-detail-market="mh13-main-bazar">
+      <div class="page-header__nav">
+        <a
+          href="/"
+          class="page-back-btn"
+          aria-label="Back to Home"
+          onclick="if(document.referrer&&document.referrer.indexOf(location.origin)===0&&history.length>1){event.preventDefault();history.back();}"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6" />
+          </svg>
+          <span>Back</span>
+        </a>
+        <Breadcrumb items={breadcrumbs} />
+      </div>
+
+      <div class="page-header__hero">
+        <h1 class="page-h1">{marketName} Result Today</h1>
+        <p class="portal-subtitle" id="manual-subtitle">
+          Featured DAY Market &middot; Monday – Sunday (7 Days) &middot; Open &amp; Close Live Updates
+        </p>
+        <span class="status-indicator" id="manual-live-status" data-status="waiting">
           <span class="status-text">WAITING</span>
         </span>
       </div>
-      <div id="manual-live-res" class="rc-num" style="font-size:28px;font-weight:800;margin-bottom:12px;">
-        <span class="res-open">***</span><span>-</span><span class="res-jodi">**</span><span>-</span><span class="res-close">***</span>
+
+      <div class="detail-result-box">
+        <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">
+          Latest {marketName} Result
+        </div>
+        <div class="detail-result-number" id="manual-live-res" aria-live="polite">
+          <span class="res-open">***</span><span>-</span><span class="res-jodi">**</span><span>-</span><span class="res-close">***</span>
+        </div>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:13px;">
-        <span class="rc-chip">Market Type: DAY</span>
-        <span class="rc-chip">Lottery Tickets: 000 to 999 Number · 8:00 PM</span>
+
+      <div class="btn-row">
+        <a class="btn" href="/mh13-main-bazar-result/">Refresh</a>
+        <a class="btn btn--primary" href="#table">Result History Table</a>
+        <a class="btn" href={sessionUrl}>{categoryLabels.day} Hub</a>
+        <a class="btn" href={PILLAR_URLS.timetable}>IST Time Table</a>
       </div>
     </section>
 
-    <section class="card" id="table" style="padding:20px;margin-bottom:20px;">
-      <h2 style="margin:0 0 12px;font-size:18px;">Result History Table</h2>
-      <div style="overflow-x:auto;">
-        <table class="data-table" style="width:100%;border-collapse:collapse;">
+    <div class="info-grid">
+      <section class="info-card">
+        <h2>{marketName} Schedule &amp; Market Details</h2>
+        <table class="data-table">
+          <tbody>
+            <tr>
+              <th>Market Name</th>
+              <td>{marketName}</td>
+            </tr>
+            <tr>
+              <th>Market Type</th>
+              <td><a href={sessionUrl}>DAY</a> (Featured)</td>
+            </tr>
+            <tr>
+              <th>Open Result Time</th>
+              <td id="manual-open-time-cell">04:00 PM IST</td>
+            </tr>
+            <tr>
+              <th>Close Result Time</th>
+              <td id="manual-close-time-cell">06:00 PM IST</td>
+            </tr>
+            <tr>
+              <th>Weekly Schedule</th>
+              <td id="manual-days-cell">Monday – Sunday (7 Days)</td>
+            </tr>
+            <tr>
+              <th>Lottery Tickets</th>
+              <td>000 to 999 Number &middot; 8:00 PM IST</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="info-card">
+        <h2>Lottery Tickets &amp; Quick Links</h2>
+        <table class="data-table" style="margin-bottom:0.85rem;">
+          <tbody>
+            <tr>
+              <th>Draw Name</th>
+              <td>{marketName} Lottery Tickets</td>
+            </tr>
+            <tr>
+              <th>Number Range</th>
+              <td><strong>000 to 999 Number</strong></td>
+            </tr>
+            <tr>
+              <th>Lottery Time</th>
+              <td>8:00 PM IST</td>
+            </tr>
+            <tr>
+              <th>Days</th>
+              <td>Monday – Sunday (7 Days)</td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="display:flex;flex-direction:column;gap:0.5rem;">
+          <a class="link-pill" href="#table">
+            {marketName} Result Table <span>Daily Open–Jodi–Close history &rarr;</span>
+          </a>
+          <a class="link-pill" href={PILLAR_URLS.pannaGuide}>
+            220 Matka Panna List <span>Single, Double &amp; Triple reference &rarr;</span>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <section class="info-card" id="table" style="margin-bottom:16px;">
+      <h2>{marketName} Result History Table</h2>
+      <div class="table-scroll">
+        <table class="data-table">
           <thead>
             <tr>
               <th>Date</th>
@@ -59,36 +180,54 @@ const canonical = `${SITE.url}/mh13-main-bazar-result/`;
             </tr>
           </thead>
           <tbody id="manual-table-body">
-            <tr><td colspan="4" style="text-align:center;padding:16px;">Loading records...</td></tr>
+            <tr><td colspan="4" style="text-align:center;padding:16px;">No records yet.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <section class="card" style="padding:20px;margin-bottom:20px;">
-      <h2 style="margin:0 0 10px;font-size:18px;">About MH13-MAIN-BAZAR &amp; Daily Schedule</h2>
-      <p style="margin:0 0 10px;line-height:1.6;">
-        <strong>MH13-MAIN-BAZAR</strong> is a featured <strong>DAY</strong> market running <strong>Monday – Sunday (7 Days)</strong>.
-        The Open Result is declared at <strong>4:00 PM</strong> and the Close Result is declared at <strong>6:00 PM</strong>.
-        In addition, <strong>Lottery Tickets (000 to 999 Number)</strong> are announced daily at <strong>8:00 PM</strong>.
+    <section class="prose-section">
+      <h2>About {marketName} &amp; Daily IST Schedule</h2>
+      <p>
+        <strong>{marketName}</strong> is a featured <strong>DAY</strong> market operating <strong>Monday – Sunday (7 Days)</strong>.
+        The Open result window opens at <strong>4:00 PM IST</strong> and the Close result is declared at <strong>6:00 PM IST</strong>.
+        Following the main result window, daily <strong>Lottery Tickets (000 to 999 Number)</strong> are scheduled for <strong>8:00 PM IST</strong>.
       </p>
-      <ul style="margin:0;padding-left:18px;line-height:1.7;">
-        <li><strong>Open Result Time:</strong> 4:00 PM IST</li>
-        <li><strong>Close Result Time:</strong> 6:00 PM IST</li>
-        <li><strong>Weekly Schedule:</strong> Monday – Sunday (7 Days)</li>
-        <li><strong>Market Type:</strong> DAY</li>
-        <li><strong>Lottery Tickets:</strong> 000 to 999 Number at 8:00 PM IST</li>
-      </ul>
+
+      <h3>How to Read {marketName} Result Notation</h3>
+      <p>
+        Each declared result follows the standard three-part <strong>Open Panna – Jodi – Close Panna</strong> format (for example, <code>123-67-456</code>).
+        The first three digits are the Open Panna, the middle two digits form the Jodi, and the final three digits are the Close Panna.
+        Explore all 220 combinations in our <a href={PILLAR_URLS.pannaGuide}>Matka Panna &amp; Patti Reference</a> or read <a href={PILLAR_URLS.howToRead}>How Result Calculation Works</a>.
+      </p>
+
+      <h3>Automatic Result Table Archive</h3>
+      <p>
+        Whenever the {marketName} result is updated, the entry is automatically saved into the Result History Table above with date, Open, Jodi, and Close values so visitors can review past draws at a glance.
+      </p>
+
+      {faqs.map((faq) => (
+        <div style="margin-top:0.85rem;">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
     </section>
 
-    <section class="card" style="padding:20px;">
-      <h2 style="margin:0 0 10px;font-size:18px;">How to Read MH13-MAIN-BAZAR Result</h2>
-      <p style="margin:0;line-height:1.6;">
-        Each daily result is shown in the <strong>Open Panna – Jodi – Close Panna</strong> format (for example, <code>123-67-456</code>).
-        The first 3 digits represent the Open Panna, the middle 2 digits represent the Jodi, and the last 3 digits represent the Close Panna.
-        All declared results are automatically archived in the Result History Table above for quick reference.
-      </p>
+    <section style="margin-bottom:28px;">
+      <div class="section-header">
+        <h2 class="section-heading">Concurrent &amp; Related {categoryLabels.day}</h2>
+        <a href={sessionUrl} style="font-size:0.85rem;font-weight:600;">All {categoryLabels.day} &rarr;</a>
+      </div>
+      <div class="link-grid">
+        {related.map((rel) => (
+          <a class="link-pill" href={getMarketUrl(rel.slug)}>
+            {rel.name} Today <span>{rel.openTimeDisplay} – {rel.closeTimeDisplay}</span>
+          </a>
+        ))}
+      </div>
     </section>
   </main>
+
   <Footer />
 </BaseLayout>

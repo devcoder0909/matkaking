@@ -172,8 +172,7 @@ const schemaGraph = buildPageSchemaGraph({
     </div>
 
     <div id="all-categories-wrapper">
-      <div class="market-grid" id="manual-markets-slot" style="margin-bottom: 16px;"></div>
-      <MarketGrid groupByCategory={false} />
+      <MarketGrid marketsList={marketsChronological} groupByCategory={false} firstGridId="manual-first-grid" />
     </div>
 
     <section class="pred-marquee-section" aria-labelledby="below-grid-pred-heading">
@@ -314,13 +313,22 @@ const schemaGraph = buildPageSchemaGraph({
   <script is:inline>
     (function () {
       var tabs = document.querySelectorAll('.filter-tab');
-      var categorySecs = document.querySelectorAll('[data-category-section]');
+      var wrapper = document.getElementById('all-categories-wrapper');
       var activeFilter = 'all';
 
       function applyFilters() {
-        for (var s = 0; s < categorySecs.length; s++) {
-          var cat = categorySecs[s].getAttribute('data-category-section');
-          categorySecs[s].classList.toggle('is-hidden', activeFilter !== 'all' && activeFilter !== cat);
+        if (!wrapper) return;
+        var grids = wrapper.querySelectorAll('.market-grid');
+        for (var g = 0; g < grids.length; g++) {
+          var cards = grids[g].querySelectorAll('[data-market]');
+          var visibleCount = 0;
+          for (var c = 0; c < cards.length; c++) {
+            var cat = cards[c].getAttribute('data-category');
+            var show = activeFilter === 'all' || activeFilter === cat;
+            cards[c].classList.toggle('is-hidden', !show);
+            if (show) visibleCount++;
+          }
+          grids[g].classList.toggle('is-hidden', visibleCount === 0);
         }
       }
 

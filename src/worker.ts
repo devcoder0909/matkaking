@@ -45,6 +45,7 @@ interface RewriterElement {
   getAttribute(name: string): string | null;
   setAttribute(name: string, value: string): void;
   setInnerContent(content: string, options?: { html?: boolean }): void;
+  prepend?(content: string, options?: { html?: boolean }): void;
 }
 
 declare class HTMLRewriter {
@@ -117,9 +118,11 @@ function hydrateHtmlResponse(
   let modified = false;
 
   if (manualCardHtml) {
-    rewriter = rewriter.on('#manual-markets-slot', {
+    rewriter = rewriter.on('#manual-first-grid', {
       element(el) {
-        el.setInnerContent(manualCardHtml, { html: true });
+        if (el.prepend) {
+          el.prepend(manualCardHtml, { html: true });
+        }
       },
     });
     modified = true;
@@ -129,6 +132,8 @@ function hydrateHtmlResponse(
     const { config, table } = manualDetail;
     const statusLabel =
       config.status === 'live' ? 'LIVE' : config.status === 'closed' ? 'DECLARED' : 'WAITING';
+    const statusDot =
+      config.status === 'live' ? '<span class="status-dot" aria-hidden="true"></span>' : '';
     const rowsHtml =
       table.length === 0
         ? '<tr><td colspan="4" style="text-align:center;padding:16px;">No records yet.</td></tr>'
@@ -140,15 +145,30 @@ function hydrateHtmlResponse(
             .join('');
 
     rewriter = rewriter
-      .on('#manual-live-time', {
+      .on('#manual-subtitle', {
         element(el) {
-          el.setInnerContent(`${config.openTimeDisplay} – ${config.closeTimeDisplay} · ${config.tradingDays}`);
+          el.setInnerContent(`Featured DAY Market · ${config.tradingDays} · Open & Close Live Updates`);
+        },
+      })
+      .on('#manual-open-time-cell', {
+        element(el) {
+          el.setInnerContent(`${config.openTimeDisplay} IST`);
+        },
+      })
+      .on('#manual-close-time-cell', {
+        element(el) {
+          el.setInnerContent(`${config.closeTimeDisplay} IST`);
+        },
+      })
+      .on('#manual-days-cell', {
+        element(el) {
+          el.setInnerContent(config.tradingDays);
         },
       })
       .on('#manual-live-status', {
         element(el) {
           el.setAttribute('data-status', config.status);
-          el.setInnerContent(`<span class="status-dot" aria-hidden="true"></span><span class="status-text">${statusLabel}</span>`, { html: true });
+          el.setInnerContent(`${statusDot}<span class="status-text">${statusLabel}</span>`, { html: true });
         },
       })
       .on('#manual-live-res', {

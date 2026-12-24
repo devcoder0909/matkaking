@@ -49,7 +49,11 @@ const { singleMarketSlug = '' } = Astro.props;
         if (items[i].status !== 'live') continue;
         if (filterCat) {
           var refCard = document.querySelector(
-            '[data-category-section] [data-market="' + items[i].slug + '"]'
+            '[data-category-section] [data-market="' +
+              items[i].slug +
+              '"], #all-categories-wrapper [data-market="' +
+              items[i].slug +
+              '"]'
           );
           if (!refCard || refCard.getAttribute('data-category') !== filterCat) continue;
         }
@@ -80,6 +84,8 @@ const { singleMarketSlug = '' } = Astro.props;
           '.market-category:not(.live-section) [data-market="' +
             it.slug +
             '"], [data-category-section] [data-market="' +
+            it.slug +
+            '"], #all-categories-wrapper [data-market="' +
             it.slug +
             '"]'
         );
@@ -215,7 +221,7 @@ const { singleMarketSlug = '' } = Astro.props;
         }
 
         var cards = document.querySelectorAll(
-          '.market-category [data-market], [data-category-section] [data-market]'
+          '.market-category [data-market], [data-category-section] [data-market], #all-categories-wrapper [data-market]:not([data-manual="true"])'
         );
         for (var j = 0; j < cards.length; j++) {
           var slug = cards[j].getAttribute('data-market');

@@ -1,4 +1,4 @@
-import type { ManualMarketConfig, ManualTableRow } from './manual-markets-service.ts';
+import type { ManualMarketConfig } from './manual-markets-service.ts';
 
 function esc(s: string): string {
   return s
@@ -12,84 +12,9 @@ export function buildManualHomeCardHtml(config: ManualMarketConfig): string {
   const statusLabel =
     config.status === 'live' ? 'LIVE' : config.status === 'closed' ? 'DECLARED' : 'WAITING';
   const liveClass = config.status === 'live' ? ' rc--live' : '';
-  return `<article class="rc${liveClass}" data-market="${esc(config.slug)}" data-category="day" data-manual="true">
-  <div class="rc-head">
-    <div class="rc-title-col">
-      <a class="rc-name" href="/${esc(config.slug)}-result/">${esc(config.name)}</a>
-      <span class="badge-featured">FEATURED</span>
-      <span class="rc-time">${esc(config.openTimeDisplay)} – ${esc(config.closeTimeDisplay)}</span>
-    </div>
-    <span class="status-indicator" data-status="${esc(config.status)}">
-      <span class="status-dot" aria-hidden="true"></span>
-      <span class="status-text">${statusLabel}</span>
-    </span>
-  </div>
-  <div class="rc-body">
-    <a class="rc-num" href="/${esc(config.slug)}-result/" aria-live="polite">
-      <span class="res-open">${esc(config.open)}</span><span>-</span><span class="res-jodi">${esc(config.jodi)}</span><span>-</span><span class="res-close">${esc(config.close)}</span>
-    </a>
-    <div class="rc-chips">
-      <a class="rc-chip" href="/${esc(config.slug)}-result/#table">Result Table</a>
-    </div>
-  </div>
-</article>`;
-}
-
-export function renderManualResultPage(
-  config: ManualMarketConfig,
-  table: ManualTableRow[]
-): string {
-  const rowsHtml =
-    table.length === 0
-      ? '<tr><td colspan="4" style="text-align:center;color:#64748b;padding:18px;">No records yet.</td></tr>'
-      : table
-          .map(
-            (r) => `<tr>
-        <td>${esc(r.date)}</td>
-        <td>${esc(r.open)}</td>
-        <td><strong>${esc(r.jodi)}</strong></td>
-        <td>${esc(r.close)}</td>
-      </tr>`
-          )
-          .join('');
-
-  return `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>${esc(config.name)} Live Result &amp; Chart Table</title>
-  <style>
-    body{font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#f8fafc;margin:0;padding:20px;}
-    .wrap{max-width:760px;margin:0 auto;}
-    .back{color:#93c5fd;text-decoration:none;font-size:14px;display:inline-block;margin-bottom:14px;}
-    .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:20px;margin-bottom:20px;}
-    .title{margin:0 0 6px;font-size:24px;}
-    .meta{color:#94a3b8;font-size:14px;margin-bottom:14px;}
-    .res{font-size:32px;font-weight:800;letter-spacing:2px;color:#fbbf24;}
-    table{width:100%;border-collapse:collapse;background:#1e293b;border-radius:12px;overflow:hidden;}
-    th,td{padding:11px 12px;border-bottom:1px solid #334155;text-align:center;font-size:14px;}
-    th{background:#0f172a;color:#cbd5e1;font-weight:600;}
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <a class="back" href="/">← Back to Home</a>
-    <div class="card">
-      <h1 class="title">${esc(config.name)}</h1>
-      <div class="meta">${esc(config.openTimeDisplay)} – ${esc(config.closeTimeDisplay)} • ${esc(config.tradingDays)}</div>
-      <div class="res">${esc(config.open)} - ${esc(config.jodi)} - ${esc(config.close)}</div>
-    </div>
-    <div class="card" id="table">
-      <h2 style="margin:0 0 12px;font-size:18px;">Result History Table</h2>
-      <table>
-        <thead><tr><th>Date</th><th>Open</th><th>Jodi</th><th>Close</th></tr></thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
-    </div>
-  </div>
-</body>
-</html>`;
+  const statusDot =
+    config.status === 'live' ? '<span class="status-dot" aria-hidden="true"></span>' : '';
+  return `<article class="rc rc--featured${liveClass}" data-market="${esc(config.slug)}" data-category="day" data-search="${esc(config.name.toLowerCase())}" data-manual="true"><div class="rc-head"><div class="rc-title-col"><div class="rc-name-row"><a class="rc-name" href="/${esc(config.slug)}-result/">${esc(config.name)}</a><span class="rc-feat-badge">FEATURED</span></div><span class="rc-time">${esc(config.openTimeDisplay)} – ${esc(config.closeTimeDisplay)}</span></div><span class="status-indicator" data-sm="${esc(config.slug)}" data-status="${esc(config.status)}">${statusDot}<span class="status-text">${statusLabel}</span></span></div><div class="rc-body"><a class="rc-num" href="/${esc(config.slug)}-result/" data-rv="${esc(config.slug)}" aria-live="polite"><span class="res-open">${esc(config.open)}</span><span>-</span><span class="res-jodi">${esc(config.jodi)}</span><span>-</span><span class="res-close">${esc(config.close)}</span></a><div class="rc-chips"><a class="rc-chip" href="/${esc(config.slug)}-result/#table">Table</a></div></div></article>`;
 }
 
 export function renderManualAdminPage(slug: string, marketName: string): string {
@@ -112,7 +37,6 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
     input,select{width:100%;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:14px;}
     button{padding:9px 14px;border-radius:8px;border:0;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;font-size:14px;}
     button:hover{background:#1d4ed8;}
-    button.sec{background:#334155;}
     button.del{background:#dc2626;padding:5px 9px;font-size:12px;}
     button.edit{background:#0284c7;padding:5px 9px;font-size:12px;margin-right:6px;}
     .row-actions{margin-top:12px;display:flex;gap:10px;align-items:center;}
@@ -128,7 +52,10 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
   <div class="wrap">
     <div class="top">
       <h1>${esc(marketName)} Admin</h1>
-      <a href="/" style="color:#93c5fd;font-size:13px;text-decoration:none;">View Homepage →</a>
+      <div style="display:flex;gap:14px;font-size:13px;">
+        <a href="/${esc(slug)}-result/" style="color:#93c5fd;text-decoration:none;">View Market Page →</a>
+        <a href="/" style="color:#93c5fd;text-decoration:none;">View Homepage →</a>
+      </div>
     </div>
 
     <div id="pinGate" class="card">
@@ -149,9 +76,9 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
       <div class="card">
         <h2>Timings &amp; Status</h2>
         <div class="grid">
-          <div><label>Open Time</label><input id="openTime" placeholder="09:30 PM" /></div>
-          <div><label>Close Time</label><input id="closeTime" placeholder="11:55 PM" /></div>
-          <div><label>Days</label><input id="tradingDays" placeholder="Mon–Sun (7 Days)" /></div>
+          <div><label>Open Time</label><input id="openTime" placeholder="04:00 PM" /></div>
+          <div><label>Close Time</label><input id="closeTime" placeholder="06:00 PM" /></div>
+          <div><label>Days</label><input id="tradingDays" placeholder="Monday – Sunday (7 Days)" /></div>
           <div>
             <label>Status</label>
             <select id="status">
@@ -196,6 +123,10 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
     const PIN_KEY = 'manual_admin_pin_' + SLUG;
     const $ = (id) => document.getElementById(id);
 
+    function escHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
     function getPin() { return localStorage.getItem(PIN_KEY) || ''; }
 
     async function api(path, method = 'GET', body = null) {
@@ -216,17 +147,36 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
       }
       tb.innerHTML = rows.map(r => \`
         <tr>
-          <td>\${r.date}</td>
-          <td>\${r.open}</td>
-          <td><strong>\${r.jodi}</strong></td>
-          <td>\${r.close}</td>
+          <td>\${escHtml(r.date)}</td>
+          <td>\${escHtml(r.open)}</td>
+          <td><strong>\${escHtml(r.jodi)}</strong></td>
+          <td>\${escHtml(r.close)}</td>
           <td>
-            <button class="edit" onclick="editRow('\${r.id}','\${r.date}','\${r.open}','\${r.jodi}','\${r.close}')">Edit</button>
-            <button class="del" onclick="deleteRow('\${r.id}')">Delete</button>
+            <button class="edit" data-action="edit" data-id="\${escHtml(r.id)}" data-date="\${escHtml(r.date)}" data-open="\${escHtml(r.open)}" data-jodi="\${escHtml(r.jodi)}" data-close="\${escHtml(r.close)}">Edit</button>
+            <button class="del" data-action="delete" data-id="\${escHtml(r.id)}">Delete</button>
           </td>
         </tr>
       \`).join('');
     }
+
+    $('tableBody').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      if (action === 'edit') {
+        const nOpen = prompt('Open:', btn.dataset.open); if (nOpen === null) return;
+        const nJodi = prompt('Jodi:', btn.dataset.jodi); if (nJodi === null) return;
+        const nClose = prompt('Close:', btn.dataset.close); if (nClose === null) return;
+        const data = await api('/api/manual/' + SLUG + '/table', 'POST', {
+          action: 'edit', id: btn.dataset.id, date: btn.dataset.date, open: nOpen, jodi: nJodi, close: nClose
+        });
+        renderTable(data.table || []);
+      } else if (action === 'delete') {
+        if (!confirm('Delete this row?')) return;
+        const data = await api('/api/manual/' + SLUG + '/table', 'POST', { action: 'delete', id: btn.dataset.id });
+        renderTable(data.table || []);
+      }
+    });
 
     async function loadData() {
       const data = await api('/api/manual/' + SLUG);
@@ -259,44 +209,36 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
 
     $('saveTimingsBtn').onclick = async () => {
       $('timingsMsg').textContent = 'Saving...';
-      await api('/api/manual/' + SLUG + '/update', 'POST', {
-        openTimeDisplay: $('openTime').value,
-        closeTimeDisplay: $('closeTime').value,
-        tradingDays: $('tradingDays').value,
-        status: $('status').value,
-        saveToTable: false
-      });
-      $('timingsMsg').textContent = 'Saved!';
+      try {
+        await api('/api/manual/' + SLUG + '/update', 'POST', {
+          openTimeDisplay: $('openTime').value,
+          closeTimeDisplay: $('closeTime').value,
+          tradingDays: $('tradingDays').value,
+          status: $('status').value,
+          saveToTable: false
+        });
+        $('timingsMsg').textContent = 'Saved!';
+      } catch (e) {
+        $('timingsMsg').textContent = 'Error: ' + e.message;
+      }
     };
 
     $('saveResultBtn').onclick = async () => {
       $('resultMsg').textContent = 'Saving...';
-      const data = await api('/api/manual/' + SLUG + '/update', 'POST', {
-        date: $('resDate').value,
-        open: $('resOpen').value,
-        jodi: $('resJodi').value,
-        close: $('resClose').value,
-        status: $('status').value,
-        saveToTable: true
-      });
-      renderTable(data.table || []);
-      $('resultMsg').textContent = 'Saved & added to table!';
-    };
-
-    window.editRow = async (id, date, open, jodi, close) => {
-      const nOpen = prompt('Open:', open); if (nOpen === null) return;
-      const nJodi = prompt('Jodi:', jodi); if (nJodi === null) return;
-      const nClose = prompt('Close:', close); if (nClose === null) return;
-      const data = await api('/api/manual/' + SLUG + '/table', 'POST', {
-        action: 'edit', id, date, open: nOpen, jodi: nJodi, close: nClose
-      });
-      renderTable(data.table || []);
-    };
-
-    window.deleteRow = async (id) => {
-      if (!confirm('Delete this row?')) return;
-      const data = await api('/api/manual/' + SLUG + '/table', 'POST', { action: 'delete', id });
-      renderTable(data.table || []);
+      try {
+        const data = await api('/api/manual/' + SLUG + '/update', 'POST', {
+          date: $('resDate').value,
+          open: $('resOpen').value,
+          jodi: $('resJodi').value,
+          close: $('resClose').value,
+          status: $('status').value,
+          saveToTable: true
+        });
+        renderTable(data.table || []);
+        $('resultMsg').textContent = 'Saved & added to table!';
+      } catch (e) {
+        $('resultMsg').textContent = 'Error: ' + e.message;
+      }
     };
 
     if (getPin()) {

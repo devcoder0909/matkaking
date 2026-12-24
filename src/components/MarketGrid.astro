@@ -11,9 +11,10 @@ import {
 interface Props {
   marketsList?: Market[];
   groupByCategory?: boolean;
+  firstGridId?: string;
 }
 
-const { marketsList, groupByCategory = true } = Astro.props;
+const { marketsList, groupByCategory = true, firstGridId } = Astro.props;
 const grouped = getMarketsGrouped();
 const categories: MarketCategory[] = ['morning', 'day', 'night'];
 
@@ -52,8 +53,8 @@ function chunkMarkets(list: Market[], size = 36): Market[][] {
     </section>
   ))
 ) : (
-  chunkMarkets(marketsList ?? []).map((chunk) => (
-    <div class="market-grid">
+  chunkMarkets(marketsList ?? []).map((chunk, idx) => (
+    <div class="market-grid" id={idx === 0 && firstGridId ? firstGridId : undefined}>
       {chunk.map((market) => (
         <ResultCard market={market} />
       ))}
