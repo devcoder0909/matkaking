@@ -56,7 +56,7 @@ function buildNormalizedColgroup(type: 'jodi' | 'panel', daysCount: number): str
   const pannaPct = (dayTotal * 0.26).toFixed(2);
   const jodiPct = (dayTotal * 0.48).toFixed(2);
   const dayCols = `<col style="width:${pannaPct}%"><col style="width:${jodiPct}%"><col style="width:${pannaPct}%">`;
-  return `<colgroup><col style="width:${datePct}%">${dayCols.repeat(daysCount)}</colgroup>`;
+  return `<colgroup><col style="width:${datePct}">${dayCols.repeat(daysCount)}</colgroup>`;
 }
 
 function buildNormalizedThead(type: 'jodi' | 'panel', daysCount: number): string {
@@ -438,10 +438,10 @@ export async function getNativeChartHtml(
 
   const modeKey = full ? 'full' : 'recent';
   const cache = getCacheApi();
-  const primaryKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-v6.json`, {
+  const primaryKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-v7.json`, {
     method: 'GET',
   });
-  const fallbackKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-fb-v6.json`, {
+  const fallbackKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-fb-v7.json`, {
     method: 'GET',
   });
 
