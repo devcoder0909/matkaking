@@ -5,7 +5,7 @@ export const GET: APIRoute = () => {
   const manualMarkets = [
     {
       s: 'mh13-main-bazar',
-      n: 'MH13-MAIN-BAZAR',
+      n: 'MH13 MAIN BAZAR',
       t: '04:00 PM – 06:00 PM',
       c: 'day',
       cs: 'mh13-main-bazar',

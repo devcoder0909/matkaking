@@ -439,7 +439,7 @@ export default {
 
     // Manual market admin page
     if (url.pathname === '/admin/mh13-main-bazar' || url.pathname === '/admin/mh13-main-bazar/') {
-      return new Response(renderManualAdminPage('mh13-main-bazar', 'MH13-MAIN-BAZAR'), {
+      return new Response(renderManualAdminPage('mh13-main-bazar', 'MH13 MAIN BAZAR'), {
         status: 200,
         headers: {
           'Content-Type': 'text/html; charset=utf-8',

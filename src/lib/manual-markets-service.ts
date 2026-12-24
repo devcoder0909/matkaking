@@ -29,7 +29,7 @@ export interface ManualMarketEnv extends LiveResultsEnv {
 
 const DEFAULT_MH13: ManualMarketConfig = {
   slug: 'mh13-main-bazar',
-  name: 'MH13-MAIN-BAZAR',
+  name: 'MH13 MAIN BAZAR',
   openTimeDisplay: '04:00 PM',
   closeTimeDisplay: '06:00 PM',
   tradingDays: 'Monday – Sunday (7 Days)',
@@ -79,6 +79,9 @@ export async function getManualMarket(
   if (typeof rawConfig === 'string' && rawConfig) {
     try {
       config = { ...config, ...JSON.parse(rawConfig) };
+      if (config.slug === 'mh13-main-bazar') {
+        config.name = 'MH13 MAIN BAZAR';
+      }
     } catch {
       // fallback to default
     }
