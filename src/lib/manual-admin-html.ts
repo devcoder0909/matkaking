@@ -175,6 +175,14 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
           <div><label for="resOpen">Open (3 digits or ***)</label><input id="resOpen" placeholder="989" maxlength="3" inputmode="numeric" /></div>
           <div><label for="resJodi">Jodi (auto or manual)</label><input id="resJodi" placeholder="60" maxlength="2" /></div>
           <div><label for="resClose">Close (3 digits or ***)</label><input id="resClose" placeholder="888" maxlength="3" inputmode="numeric" /></div>
+          <div>
+            <label for="status">Live Status</label>
+            <select id="status">
+              <option value="waiting">WAITING</option>
+              <option value="live">LIVE</option>
+              <option value="closed">DECLARED</option>
+            </select>
+          </div>
         </div>
         <div class="hint" id="autoHint">Tip: Entering 3-digit Open/Close automatically calculates Jodi (e.g. 9+8+9=26→6, 8+8+8=24→4 → 64). Backfilling a past date updates the table only.</div>
         <div class="row-actions">
@@ -215,22 +223,14 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
       </div>
 
       <div class="card">
-        <h2>Timings &amp; Status</h2>
+        <h2>Timings &amp; Schedule</h2>
         <div class="grid">
           <div><label for="openTime">Open Time</label><input id="openTime" placeholder="04:00 PM" /></div>
           <div><label for="closeTime">Close Time</label><input id="closeTime" placeholder="06:00 PM" /></div>
           <div><label for="tradingDays">Weekly Schedule</label><input id="tradingDays" placeholder="Monday – Sunday (7 Days)" /></div>
-          <div>
-            <label for="status">Live Status</label>
-            <select id="status">
-              <option value="waiting">WAITING</option>
-              <option value="live">LIVE</option>
-              <option value="closed">DECLARED</option>
-            </select>
-          </div>
         </div>
         <div class="row-actions">
-          <button id="saveTimingsBtn" type="button">Save Timings &amp; Status</button>
+          <button id="saveTimingsBtn" type="button">Save Timings</button>
           <span id="timingsMsg" class="msg"></span>
         </div>
       </div>
