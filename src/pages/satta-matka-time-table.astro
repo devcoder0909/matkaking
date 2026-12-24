@@ -16,9 +16,9 @@ import {
 import { buildPageSchemaGraph } from '../utils/schema';
 import { clampTitle, generateCanonical, normalizeDescription } from '../utils/seo';
 
-const title = clampTitle('Satta Matka Time Table | 188 Market Open & Close IST');
+const title = clampTitle('Satta Matka Time Table | 189 Market Open & Close IST');
 const description = normalizeDescription(
-  'Complete Satta Matka time table sorted chronologically in IST for all 188 markets including Kalyan, Main Bazar, Milan Day, Rajdhani & Sridevi with chart links.'
+  'Chronological Satta Matka time table in IST for 189 markets (incl. MH13 MAIN BAZAR), featuring Kalyan, Main Bazar, Milan, Rajdhani & Sridevi charts.'
 );
 const canonical = generateCanonical(PILLAR_URLS.timetable);
 
@@ -72,9 +72,9 @@ const schemaGraph = buildPageSchemaGraph({
 
   <main class="container">
     <PageHeader
-      eyebrow={`IST SCHEDULE · ${marketsChronological.length} MARKETS`}
+      eyebrow={`IST SCHEDULE · ${marketsChronological.length + 1} MARKETS`}
       title="Satta Matka Time Table"
-      description={`Chronological Satta Matka Time Table in IST across ${marketsChronological.length} Morning, Day & Night markets — Kalyan Open Close, Main Bazar, Sridevi, Milan & Rajdhani timings.`}
+      description={`Chronological Satta Matka Time Table in IST across ${marketsChronological.length} automated markets plus MH13 MAIN BAZAR (189 total) — Kalyan Open Close, Main Bazar, Sridevi, Milan & Rajdhani timings.`}
       breadcrumbs={breadcrumbs}
       compact={true}
     />
@@ -87,7 +87,7 @@ const schemaGraph = buildPageSchemaGraph({
         <strong class="stat-val">{morningStats.earliestOpen} – {morningStats.latestClose}</strong>
       </a>
       <a class="stat-box" href={SESSION_URLS.day}>
-        <span class="stat-label">Day Slot ({dayStats.total})</span>
+        <span class="stat-label">Day Slot ({dayStats.total + 1})</span>
         <strong class="stat-val">{dayStats.earliestOpen} – {dayStats.latestClose}</strong>
       </a>
       <a class="stat-box" href={SESSION_URLS.night}>
@@ -99,6 +99,10 @@ const schemaGraph = buildPageSchemaGraph({
         <strong class="stat-val">IST (UTC+05:30)</strong>
       </div>
     </div>
+
+    <p style="font-size:0.88rem;color:var(--muted);margin:0 0 14px;">
+      Featured manual daily slot (7 days): <a href="/mh13-main-bazar-result/" style="font-weight:700;">MH13 MAIN BAZAR</a> — Day session, 04:00 PM – 06:00 PM IST (Lottery: 08:00 PM IST) · <a href={`${CHART_BASE_URLS.jodi}/mh13-main-bazar/`}>Jodi</a> &middot; <a href={`${CHART_BASE_URLS.panel}/mh13-main-bazar/`}>Panel</a>. The searchable table below lists all {marketsChronological.length} automated markets chronologically.
+    </p>
 
     <div class="controls-bar">
       <input

@@ -20,7 +20,7 @@ import { buildPageSchemaGraph } from '../utils/schema';
 
 const title = 'Matka Result Live | DPBoss Satta Matka, Kalyan & Final Ank';
 const description =
-  'Check fastest Matka Result live today, DPBoss Satta Matka, Kalyan result, Satta result, Final Ank, 143 guessing & Jodi/Panel charts across 188+ IST markets.';
+  'Check fastest Matka Result live today, DPBoss Satta Matka, Kalyan result, Satta result, Final Ank, 143 guessing & Jodi/Panel charts across 189 IST markets.';
 const canonical = `${SITE.url}/`;
 const morningStats = getSessionStats('morning');
 const dayStats = getSessionStats('day');
@@ -271,9 +271,9 @@ const schemaGraph = buildPageSchemaGraph({
 
     <div class="controls-bar">
       <div class="filter-tabs" role="group" aria-label="Filter markets by session">
-        <button type="button" class="filter-tab" data-filter="all" aria-pressed="true">All ({markets.length})</button>
+        <button type="button" class="filter-tab" data-filter="all" aria-pressed="true">All ({markets.length + 1})</button>
         <button type="button" class="filter-tab" data-filter="morning" aria-pressed="false">Morning ({morningStats.total})</button>
-        <button type="button" class="filter-tab" data-filter="day" aria-pressed="false">Day ({dayStats.total})</button>
+        <button type="button" class="filter-tab" data-filter="day" aria-pressed="false">Day ({dayStats.total + 1})</button>
         <button type="button" class="filter-tab" data-filter="night" aria-pressed="false">Night ({nightStats.total})</button>
       </div>
     </div>
@@ -357,7 +357,7 @@ const schemaGraph = buildPageSchemaGraph({
         <a class="link-pill" href={getMarketUrl('time-bazar')}>Time Bazar Result <span>1:05 PM – 2:05 PM</span></a>
         <a class="link-pill" href={PILLAR_URLS.jodiHub}>All DPBoss Jodi Charts <span>{jodiChartCount} markets</span></a>
         <a class="link-pill" href={PILLAR_URLS.panelHub}>All Panel Patti Charts <span>{panelChartCount} markets</span></a>
-        <a class="link-pill" href={PILLAR_URLS.timetable}>DPBoss Time Table (IST) <span>{markets.length} market slots</span></a>
+        <a class="link-pill" href={PILLAR_URLS.timetable}>DPBoss Time Table (IST) <span>{markets.length + 1} market slots</span></a>
         <a class="link-pill" href={PILLAR_URLS.pannaGuide}>220 Matka Panna List <span>Single/Double/Triple</span></a>
         <a class="link-pill" href={`${CHART_BASE_URLS.panel}/main-bazar/`}>Main Bazar Chart <span>5-day panel archive &rarr;</span></a>
         <a class="link-pill" href={`${CHART_BASE_URLS.panel}/milan-night/`}>Milan Night Chart <span>Milan chart night &rarr;</span></a>
@@ -430,7 +430,7 @@ const schemaGraph = buildPageSchemaGraph({
     <section class="prose-section" aria-labelledby="guide-heading">
       <h2 id="guide-heading">DPBoss Live Update, Kalyan Chart, Rajdhani Chart &amp; Fix Guessing Guide</h2>
       <p>
-        SattaMatkaResult.online operates as a fast, mobile-first <strong>DPBoss online</strong> &amp; <strong>DPBoss network</strong> portal tracking <strong>DPBoss Satta Matka</strong>, <strong>DPBoss Kalyan</strong>, and <strong>DPBoss Satta King</strong> schedules across all {markets.length} Morning, Day, and Night markets in IST. Every <strong>DPBoss daily result</strong>, <strong>DPBoss latest result</strong>, and <strong>DPBoss night result</strong> reports confirmed <strong>Open result</strong> and <strong>Close result</strong> figures in clean <strong>Open Panna – Jodi – Close Panna</strong> format (such as <code>459-80-460</code>):
+        SattaMatkaResult.online operates as a fast, mobile-first <strong>DPBoss online</strong> &amp; <strong>DPBoss network</strong> portal tracking <strong>DPBoss Satta Matka</strong>, <strong>DPBoss Kalyan</strong>, and <strong>DPBoss Satta King</strong> schedules across all {markets.length + 1} Morning, Day, and Night markets in IST. Every <strong>DPBoss daily result</strong>, <strong>DPBoss latest result</strong>, and <strong>DPBoss night result</strong> reports confirmed <strong>Open result</strong> and <strong>Close result</strong> figures in clean <strong>Open Panna – Jodi – Close Panna</strong> format (such as <code>459-80-460</code>):
       </p>
       <ul>
         <li><strong>DPBoss Live Result &amp; Open–Close Speed:</strong> Flagship markets like <a href={getMarketUrl('kalyan')}>DPBoss Kalyan Matka live</a> (<code>3:45 PM – 5:45 PM IST</code>), Main Bazar, Sridevi, Time Bazar, Madhur Day, and Milan Day announce Open Panna first (<code>479-0*-***</code>) followed by confirmed Close Panna and final Jodi—serving core <strong>satta matka</strong>, <strong>satta result</strong>, <strong>matka satta</strong>, <strong>satta matta matka</strong>, <strong>satta market</strong>, <strong>satta batta</strong>, <strong>satta game</strong>, and <strong>dpboss matka</strong> searches cleanly.</li>

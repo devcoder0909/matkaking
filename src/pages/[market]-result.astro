@@ -227,7 +227,42 @@ const schemaGraph = buildPageSchemaGraph({
       </p>
       {(market.slug === 'kalyan' || market.slug === 'rajdhani-night' || market.slug === 'rajdhani-day') && (
         <p>
-          <strong>DPBoss Kalyan &amp; Rajdhani Chart Hub:</strong> Track live Open &amp; Close Pana updates alongside historical <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Chart</a>, <a href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Night Chart</a>, and daily <a href={PILLAR_URLS.guessing}>Kalyan Fix Jodi, Open &amp; Pana Guessing</a>.
+          <strong>DPBoss Kalyan &amp; Rajdhani Chart Hub:</strong> Track live Open &amp; Close Pana updates alongside historical <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Chart</a>, <a href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Night Chart</a>, the <a href="/kalyan-chart-vs-rajdhani-night-chart/">Kalyan vs Rajdhani Night Chart comparison</a>, and daily <a href={PILLAR_URLS.guessing}>Kalyan Fix Jodi, Open &amp; Pana Guessing</a>.{market.slug === 'kalyan' ? ' Many Indian Kalyan Matka followers also check Kalyan Open Matka Satta timings alongside our weekly Jodi and Panel records.' : ''}
+        </p>
+      )}
+      {market.slug === 'main-bazar' && (
+        <p>
+          <strong>Main Bazar Chart &amp; Guessing Hub:</strong> Review verified 5-day <a href={`${CHART_BASE_URLS.jodi}/main-bazar/`}>Main Bazar Jodi Chart</a> and <a href={`${CHART_BASE_URLS.panel}/main-bazar/`}>Main Bazar Panel Chart</a> records alongside free weekday-frequency OTC candidates on <a href={PILLAR_URLS.guessing}>Matka Guessing Today 143</a> and our <a href="/jodi-chart-vs-panel-chart/">Jodi Chart vs Panel Chart guide</a>.
+        </p>
+      )}
+      {market.slug === 'milan-day' && (
+        <p>
+          <strong>Day Milan Chart &amp; Series Guide:</strong> Browse verified <a href={`${CHART_BASE_URLS.jodi}/milan-day/`}>Milan Chart Day (Jodi)</a> and <a href={`${CHART_BASE_URLS.panel}/milan-day/`}>Day Milan Chart (Panel)</a> archives, compare the evening slot on <a href="/milan-night-result/">Milan Night Result</a>, or check statistical OTC candidates on <a href={PILLAR_URLS.guessing}>Matka Guessing Today 143</a>.
+        </p>
+      )}
+      {market.slug === 'milan-night' && (
+        <p>
+          <strong>Milan Night Chart &amp; Series Guide:</strong> Track <a href={`${CHART_BASE_URLS.jodi}/milan-night/`}>Milan Chart Night (Jodi)</a> and <a href={`${CHART_BASE_URLS.panel}/milan-night/`}>Milan Night Chart (Panel)</a> records, cross-check the afternoon session on <a href="/milan-day-result/">Milan Day Result</a>, and view free OTC frequency patterns on <a href={PILLAR_URLS.guessing}>Matka Guessing Today 143</a>.
+        </p>
+      )}
+      {market.slug === 'sridevi' && (
+        <p>
+          <strong>Sridevi Chart &amp; Full-Day Series:</strong> Follow the morning draw with <a href={`${CHART_BASE_URLS.jodi}/sridevi/`}>Sridevi Chart (Jodi)</a> and <a href={`${CHART_BASE_URLS.panel}/sridevi/`}>Sridevi Panel Chart</a>, check <a href="/sridevi-day-result/">Sridevi Day Chart</a> and <a href="/sridevi-night-result/">Sridevi Night Chart</a> sessions, and explore free <a href={PILLAR_URLS.guessing}>Matka Guessing Today 143</a> patterns.
+        </p>
+      )}
+      {market.slug === 'time-bazar' && (
+        <p>
+          <strong>Time Bazar Series &amp; Guessing Hub:</strong> Track live afternoon declarations with <a href={`${CHART_BASE_URLS.jodi}/time-bazar/`}>Time Bazar Jodi Chart</a> and <a href={`${CHART_BASE_URLS.panel}/time-bazar/`}>Time Bazar Panel Chart</a>, compare <a href="/time-bazar-morning-result/">Time Bazar Morning</a> and <a href="/time-bazar-day-result/">Time Bazar Day</a> timings, or visit <a href={PILLAR_URLS.guessing}>Matka Guessing Today 143</a>.
+        </p>
+      )}
+      {market.slug === 'madhur-morning' && (
+        <p>
+          <strong>Madhur Morning Matka Chart &amp; Guessing:</strong> Review weekly <a href={`${CHART_BASE_URLS.jodi}/madhur-morning/`}>Madhur Morning Jodi Chart</a> and <a href={`${CHART_BASE_URLS.panel}/madhur-morning/`}>Madhur Morning Panel Chart</a> archives, continue with <a href="/madhur-day-result/">Madhur Day Result</a>, and check free weekday-frequency OTC updates on <a href={PILLAR_URLS.guessing}>Matka Guessing Today 143</a>.
+        </p>
+      )}
+      {market.slug === 'madhur-day' && (
+        <p>
+          <strong>Madhur Day Satta Matka Chart &amp; Guessing:</strong> Inspect <a href={`${CHART_BASE_URLS.jodi}/madhur-day/`}>Madhur Day Jodi Chart</a> and <a href={`${CHART_BASE_URLS.panel}/madhur-day/`}>Madhur Day Panel Chart</a> records, compare the earlier session on <a href="/madhur-morning-result/">Madhur Morning Result</a>, or view free <a href={PILLAR_URLS.guessing}>Matka Guessing Today 143</a> forecasts.
         </p>
       )}
       {(market.slug === 'andhra-night' || market.slug === 'sitara-bazar') && (
