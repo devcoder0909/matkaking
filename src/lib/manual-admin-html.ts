@@ -36,7 +36,7 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
     h1{margin:0;font-size:19px;font-weight:800;color:var(--fg);}
     .links{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
     .links a,.btn-link{color:var(--fg);background:var(--surface);border:1px solid var(--border);padding:6px 10px;border-radius:8px;font-size:12.5px;font-weight:600;text-decoration:none;cursor:pointer;}
-    .links a:hover,.btn-link:hover{border-color:var(--brand);color:var(--brand);}
+    .links a:hover,.btn-link:hover,button.btn-link:hover{background:#fff;border-color:var(--brand);color:var(--brand);}
     .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
     .card h2{margin:0 0 12px;font-size:14px;color:var(--brand);text-transform:uppercase;letter-spacing:.04em;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px;}
     .card-sub{font-size:11.5px;color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0;}
