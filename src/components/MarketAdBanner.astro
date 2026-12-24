@@ -15,9 +15,7 @@ const CONTACT_TELEGRAM_URL = 'https://t.me/MRTS777';
   />
   <div class="ad-banner__scrim" aria-hidden="true"></div>
   <div class="ad-banner__inner">
-    <div class="ad-banner__copy">
-      <p class="ad-banner__title"><span class="ad-banner__accent">LIST YOUR MARKET</span> on SattaMatkaResult</p>
-    </div>
+    <p class="ad-banner__title"><span class="ad-banner__accent">LIST YOUR MARKET</span> NOW!</p>
     <a
       href={CONTACT_TELEGRAM_URL}
       target="_blank"
@@ -38,6 +36,7 @@ const CONTACT_TELEGRAM_URL = 'https://t.me/MRTS777';
   .ad-banner {
     position: relative;
     overflow: hidden;
+    box-sizing: border-box;
     border: 1.5px solid rgba(212, 160, 48, 0.72);
     border-radius: var(--r-sm);
     margin-bottom: 10px;
@@ -56,7 +55,7 @@ const CONTACT_TELEGRAM_URL = 'https://t.me/MRTS777';
   .ad-banner__scrim {
     position: absolute;
     inset: 0;
-    background: linear-gradient(95deg, rgba(10, 6, 4, 0.88) 0%, rgba(16, 9, 5, 0.68) 60%, rgba(10, 6, 4, 0.42) 100%);
+    background: linear-gradient(95deg, rgba(10, 6, 4, 0.86) 0%, rgba(16, 9, 5, 0.66) 62%, rgba(10, 6, 4, 0.44) 100%);
     pointer-events: none;
   }
   .ad-banner__inner {
@@ -67,19 +66,18 @@ const CONTACT_TELEGRAM_URL = 'https://t.me/MRTS777';
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 62px;
+    min-height: 60px;
     padding: 10px 14px;
-  }
-  .ad-banner__copy {
-    min-width: 0;
   }
   .ad-banner__title {
     margin: 0;
     font-size: 0.96rem;
     font-weight: 800;
-    line-height: 1.25;
+    letter-spacing: 0.025em;
+    line-height: 1.2;
     color: #ffffff;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+    text-wrap: balance;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.72);
   }
   .ad-banner__accent {
     color: #f8cf68;
@@ -88,28 +86,31 @@ const CONTACT_TELEGRAM_URL = 'https://t.me/MRTS777';
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    box-sizing: border-box;
     width: 40px;
     height: 40px;
     padding: 0;
     border-radius: 999px;
     background: linear-gradient(135deg, #f8cf68 0%, #d89a1c 100%);
     color: #1a1004;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 800;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.015em;
+    line-height: 1;
     text-decoration: none;
     white-space: nowrap;
     flex-shrink: 0;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.58);
     transition: transform 140ms ease, filter 140ms ease, box-shadow 140ms ease;
   }
   .ad-banner__cta-label {
     display: none;
+    line-height: 1;
   }
   .ad-banner__cta:hover {
     filter: brightness(1.06);
     transform: translateY(-1px);
-    box-shadow: 0 5px 14px rgba(216, 154, 28, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    box-shadow: 0 5px 16px rgba(216, 154, 28, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.68);
   }
   .ad-banner__cta:active {
     transform: translateY(0);
@@ -126,26 +127,32 @@ const CONTACT_TELEGRAM_URL = 'https://t.me/MRTS777';
     transform: translateX(-0.5px);
   }
   @media (min-width: 640px) {
+    .ad-banner__scrim {
+      background: linear-gradient(90deg, rgba(10, 6, 4, 0.42) 0%, rgba(12, 8, 4, 0.68) 26%, rgba(12, 8, 4, 0.68) 74%, rgba(10, 6, 4, 0.42) 100%);
+    }
     .ad-banner__inner {
-      gap: 16px;
+      justify-content: center;
+      gap: 24px;
       min-height: 76px;
-      padding: 14px 20px;
+      padding: 16px 28px;
     }
     .ad-banner__title {
-      font-size: 1.15rem;
+      font-size: 1.2rem;
+      letter-spacing: 0.03em;
+      line-height: 1.1;
     }
     .ad-banner__cta {
       width: auto;
-      height: auto;
-      gap: 7px;
-      padding: 9px 18px;
+      height: 40px;
+      gap: 8px;
+      padding: 0 20px;
     }
     .ad-banner__cta-label {
       display: inline;
     }
     .ad-banner__cta svg {
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
       transform: none;
     }
   }
@@ -155,10 +162,23 @@ const CONTACT_TELEGRAM_URL = 'https://t.me/MRTS777';
       margin-bottom: 14px;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .ad-banner__bg {
-      opacity: 0.45;
+  @media (min-width: 960px) {
+    .ad-banner__inner {
+      gap: 32px;
+      min-height: 88px;
+      padding: 18px 36px;
     }
+    .ad-banner__title {
+      font-size: 1.4rem;
+      letter-spacing: 0.04em;
+    }
+    .ad-banner__cta {
+      height: 44px;
+      padding: 0 24px;
+      font-size: 14px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
     .ad-banner__cta {
       transition: none;
     }
