@@ -43,6 +43,8 @@ const schemaGraph = buildPageSchemaGraph({
   pageType: 'WebPage',
   breadcrumbs,
   faqs,
+  datePublished: '2026-12-24',
+  dateModified: '2026-12-25',
 });
 ---
 
@@ -146,6 +148,9 @@ const schemaGraph = buildPageSchemaGraph({
           <p>{faq.answer}</p>
         </div>
       ))}
+      <p style="font-size:0.84rem;color:var(--muted);margin-top:0.85rem;">
+        <strong>Last Updated:</strong> December 25, 2026
+      </p>
     </section>
   </main>
 

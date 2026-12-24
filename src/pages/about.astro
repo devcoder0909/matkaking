@@ -18,7 +18,14 @@ const breadcrumbs = [
 ];
 
 const schemas = [
-  generateWebPageSchema({ title, description, canonical }),
+  generateWebPageSchema({
+    title,
+    description,
+    canonical,
+    pageType: 'AboutPage',
+    datePublished: '2026-01-01',
+    dateModified: '2026-12-25',
+  }),
   generateBreadcrumbSchema(breadcrumbs, canonical),
 ];
 ---
@@ -38,7 +45,7 @@ const schemas = [
     <section class="prose-section">
       <h2>How Our Results, IST Timings &amp; Charts Are Organized</h2>
       <p>
-        SattaMatkaResult.online operates as a streamlined, mobile-first web portal indexing {markets.length + 1} scheduled Morning, Day, and Night Satta Matka markets in Indian Standard Time (IST, UTC+05:30) — comprising {markets.length} automated market feeds and the manually published <a href="/mh13-main-bazar-result/">MH13 MAIN BAZAR</a> market. Every market listing pairs its live Open-Jodi-Close display with direct navigation to weekly Jodi records and complete 3-digit Panel Patti tables.
+        SattaMatkaResult.online operates as a fast, mobile-first web portal indexing {markets.length + 1} scheduled Morning, Day, and Night Satta Matka markets in Indian Standard Time (IST, UTC+05:30). That includes {markets.length} automated feeds plus the manually published <a href="/mh13-main-bazar-result/">MH13 MAIN BAZAR</a> market. Every market pairs its live Open-Jodi-Close display with weekly Jodi records and 3-digit Panel Patti tables.
       </p>
 
       <h3>Data Methodology &amp; Source Verification</h3>
@@ -62,13 +69,15 @@ const schemas = [
         We aim to keep every historical Jodi row, 3-digit Panel record, and IST opening/closing slot accurate. If you spot a typographical discrepancy, an outdated market timing, or a missing chart row, message us directly on Telegram at <a href="https://t.me/MRTS777" target="_blank" rel="noopener noreferrer">@MRTS777</a> with the market name, date, and affected field. Reported items are checked against recorded Open/Close Panna sums and updated in place — we never sell placements, publish anonymous sponsored tipsters, or fabricate review ratings.
       </p>
       <p style="font-size:0.88rem;color:var(--muted);">
-        <strong>Last Updated:</strong> December 24, 2026
+        <strong>Last Updated:</strong> December 25, 2026
       </p>
 
       <h3>Explore Core Hubs &amp; Educational Guides</h3>
-      <p>
-        Navigate across session schedules on <a href="/morning-markets/">Morning Matka Results</a>, <a href="/day-markets/">Day Matka Results</a>, and <a href="/night-markets/">Night Matka Results</a>, compare every slot on the <a href="/satta-matka-time-table/">Matka Time Table</a>, browse <a href="/jodi-chart/">Weekly Jodi Charts</a> and <a href="/panel-chart/">Panel Charts</a>, read <a href="/jodi-chart-vs-panel-chart/">Jodi Chart vs Panel Chart</a>, inspect mathematical sets in our <a href="/matka-panna-patti-chart/">220 Panna Results Guide</a>, or review our <a href="/disclaimer/">Legal Disclaimer</a>.
-      </p>
+      <ul>
+        <li><strong>Live Sessions:</strong> <a href="/morning-markets/">Morning Matka Results</a>, <a href="/day-markets/">Day Matka Results</a>, <a href="/night-markets/">Night Matka Results</a>, and the <a href="/satta-matka-time-table/">189-Market Time Table</a>.</li>
+        <li><strong>Charts &amp; References:</strong> <a href="/jodi-chart/">Weekly Jodi Charts</a>, <a href="/panel-chart/">Panel Charts</a>, <a href="/jodi-chart-vs-panel-chart/">Jodi vs Panel Guide</a>, and the <a href="/matka-panna-patti-chart/">220 Panna Patti List</a>.</li>
+        <li><strong>Policies:</strong> <a href="/disclaimer/">Legal Disclaimer</a>, <a href="/privacy/">Privacy Policy</a>, and <a href="/terms/">Terms of Use</a>.</li>
+      </ul>
     </section>
   </main>
 

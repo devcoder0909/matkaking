@@ -10,9 +10,9 @@ import { SITE } from '../config';
 import { getMarketUrl, getSessionStats, markets, marketsChronological } from '../data/markets';
 import { buildPageSchemaGraph } from '../utils/schema';
 
-const title = 'All 188 Satta Matka Markets | Timings & Live Results';
+const title = 'All 189 Satta Matka Markets | Timings & Live Results';
 const description =
-  'Browse all 188 Satta Matka markets sorted chronologically across morning, day, and night sessions with IST timings and chart links.';
+  'Browse 189 Satta Matka markets (188 automated + MH13 MAIN BAZAR) sorted across morning, day, and night sessions with IST timings and chart links.';
 const canonical = `${SITE.url}/markets/`;
 
 const breadcrumbs = [
@@ -24,19 +24,41 @@ const morningStats = getSessionStats('morning');
 const dayStats = getSessionStats('day');
 const nightStats = getSessionStats('night');
 
+const faqs = [
+  {
+    question: 'How many Satta Matka markets are listed in this directory?',
+    answer: `We index ${markets.length + 1} IST markets in total: ${markets.length} automated Morning (${morningStats.total}), Day (${dayStats.total}), and Night (${nightStats.total}) feeds, plus the manually published MH13 MAIN BAZAR Day market.`,
+  },
+  {
+    question: 'How do I check Jodi and Panel charts for any listed market?',
+    answer:
+      'Tap the Jodi or Panel chip on any market card, or use the top search bar to jump straight to that market’s result page and weekly archive.',
+  },
+];
+
 const schemaGraph = buildPageSchemaGraph({
   title,
   description,
   canonical,
   pageType: 'CollectionPage',
   breadcrumbs,
+  faqs,
+  datePublished: '2026-01-01',
+  dateModified: '2026-12-25',
   itemList: {
     name: 'All Satta Matka Markets Directory',
-    items: marketsChronological.slice(0, 50).map((m, idx) => ({
-      name: `${m.name} Result (${m.openTimeDisplay} – ${m.closeTimeDisplay})`,
-      url: getMarketUrl(m.slug),
-      position: idx + 1,
-    })),
+    items: [
+      {
+        name: 'MH13 MAIN BAZAR Result (04:00 PM – 06:00 PM)',
+        url: '/mh13-main-bazar-result/',
+        position: 1,
+      },
+      ...marketsChronological.slice(0, 49).map((m, idx) => ({
+        name: `${m.name} Result (${m.openTimeDisplay} – ${m.closeTimeDisplay})`,
+        url: getMarketUrl(m.slug),
+        position: idx + 2,
+      })),
+    ],
     maxItems: 50,
   },
 });
@@ -47,9 +69,9 @@ const schemaGraph = buildPageSchemaGraph({
 
   <main class="container">
     <PageHeader
-      eyebrow={`ALL ${markets.length} IST MARKETS`}
-      title={`All Satta Matka Markets (${markets.length})`}
-      description={`Complete ${markets.length}-bazar Satta Matka directory: Kalyan Matka, Main Bazar, Sridevi, Milan & Rajdhani IST Open Close timings, Jodi & Panel Charts.`}
+      eyebrow={`ALL ${markets.length + 1} IST MARKETS`}
+      title={`All Satta Matka Markets (${markets.length + 1})`}
+      description={`Complete ${markets.length + 1}-bazar Satta Matka directory (${markets.length} automated + MH13 MAIN BAZAR): Kalyan, Main Bazar, Sridevi, Milan & Rajdhani timings and charts.`}
       breadcrumbs={breadcrumbs}
       compact={true}
     />
@@ -71,9 +93,9 @@ const schemaGraph = buildPageSchemaGraph({
 
     <div class="controls-bar">
       <div class="filter-tabs" role="group" aria-label="Session filter">
-        <button type="button" class="filter-tab" data-dir-cat="all" aria-pressed="true">All ({markets.length})</button>
+        <button type="button" class="filter-tab" data-dir-cat="all" aria-pressed="true">All ({markets.length + 1})</button>
         <button type="button" class="filter-tab" data-dir-cat="morning" aria-pressed="false">Morning ({morningStats.total})</button>
-        <button type="button" class="filter-tab" data-dir-cat="day" aria-pressed="false">Day ({dayStats.total})</button>
+        <button type="button" class="filter-tab" data-dir-cat="day" aria-pressed="false">Day ({dayStats.total + 1})</button>
         <button type="button" class="filter-tab" data-dir-cat="night" aria-pressed="false">Night ({nightStats.total})</button>
       </div>
     </div>
@@ -83,10 +105,22 @@ const schemaGraph = buildPageSchemaGraph({
     <section class="prose-section">
       <h2>Chronological Satta Matka Market Directory Guide</h2>
       <p>
-        Every market in this {markets.length}-bazar directory is ordered chronologically from the earliest Morning opening at {morningStats.earliestOpen} IST through Day sessions ({dayStats.total} bazars) and overnight Night closings up to {nightStats.latestClose} IST. Use the top navbar search icon anytime to jump directly to any market result, weekly <a href="/jodi-chart/">Jodi Chart</a>, or 3-digit <a href="/panel-chart/">Panel Chart</a>.
+        This directory covers {markets.length + 1} active IST markets: {markets.length} automated feeds ordered from {morningStats.earliestOpen} IST through {nightStats.latestClose} IST, plus our featured manual Day market <a href="/mh13-main-bazar-result/">MH13 MAIN BAZAR</a> (04:00 PM – 06:00 PM IST, 08:00 PM Lottery).
       </p>
       <p>
-        Comparing session schedules? Explore <a href="/morning-markets/">Morning Matka Results</a>, <a href="/day-markets/">Day Matka Results</a>, <a href="/night-markets/">Night Matka Results</a>, the full <a href="/satta-matka-time-table/">Matka Time Table</a>, or verify all <a href="/matka-panna-patti-chart/">220 Panna Results</a>.
+        Use the session filter chips above or the header search button anytime to jump directly to a market’s live Open-Close ticker, weekly <a href="/jodi-chart/">Jodi Chart</a>, or 3-digit <a href="/panel-chart/">Panel Chart</a>. Every automated feed refreshes on a short <code>45s</code> cache window and shows waiting placeholders (<code>***-**-***</code>) until official declarations arrive.
+      </p>
+      <p>
+        Need side-by-side timing checks? Open <a href="/morning-markets/">Morning Matka Results</a>, <a href="/day-markets/">Day Matka Results</a>, <a href="/night-markets/">Night Matka Results</a>, the <a href="/satta-matka-time-table/">189-Market Time Table</a>, or our <a href="/matka-panna-patti-chart/">220 Panna Guide</a>.
+      </p>
+      {faqs.map((faq) => (
+        <div style="margin-top:0.85rem;">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+      <p style="font-size:0.84rem;color:var(--muted);margin-top:0.85rem;">
+        <strong>Last Updated:</strong> December 25, 2026
       </p>
     </section>
   </main>

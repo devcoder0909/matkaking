@@ -48,6 +48,8 @@ const schemaGraph = buildPageSchemaGraph({
   pageType: 'CollectionPage',
   breadcrumbs,
   faqs,
+  datePublished: '2026-01-01',
+  dateModified: '2026-12-25',
 });
 ---
 
@@ -151,9 +153,45 @@ const schemaGraph = buildPageSchemaGraph({
     </div>
 
     <section class="prose-section">
-      <h2>Cut Ank (Opposite Digit) Reference Table</h2>
+      <h2>220 Panna Summary Table &amp; Cut Ank Reference</h2>
+      <div class="table-wrap" style="margin:0.65rem 0 1rem;">
+        <table class="data-table data-table--wide">
+          <thead>
+            <tr>
+              <th>Panna Type</th>
+              <th>Pattern Rule</th>
+              <th>Per Ank (0–9)</th>
+              <th>Total Combinations</th>
+              <th>Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Single Panna (SP)</strong></td>
+              <td>3 distinct digits</td>
+              <td>12</td>
+              <td>{stats.singleCount}</td>
+              <td><code>127</code> (Ank 0)</td>
+            </tr>
+            <tr>
+              <td><strong>Double Panna (DP)</strong></td>
+              <td>2 repeating digits</td>
+              <td>9</td>
+              <td>{stats.doubleCount}</td>
+              <td><code>225</code> (Ank 9)</td>
+            </tr>
+            <tr>
+              <td><strong>Triple Panna (TP)</strong></td>
+              <td>All 3 digits identical</td>
+              <td>1</td>
+              <td>{stats.tripleCount}</td>
+              <td><code>777</code> (Ank 1)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <p>
-        In Matka notation reference tables, each single digit from <code>0</code> to <code>9</code> pairs mathematically with an opposite ("Cut") digit separated by `+5` modulo 10: <code>1 ↔ 6</code>, <code>2 ↔ 7</code>, <code>3 ↔ 8</code>, <code>4 ↔ 9</code>, and <code>5 ↔ 0</code>.
+        In Matka notation reference tables, each single digit from <code>0</code> to <code>9</code> pairs mathematically with an opposite ("Cut") digit separated by <code>+5</code> modulo 10: <code>1 ↔ 6</code>, <code>2 ↔ 7</code>, <code>3 ↔ 8</code>, <code>4 ↔ 9</code>, and <code>5 ↔ 0</code>.
       </p>
       {faqs.map((faq) => (
         <div style="margin-top:0.85rem;">
@@ -161,6 +199,9 @@ const schemaGraph = buildPageSchemaGraph({
           <p>{faq.answer}</p>
         </div>
       ))}
+      <p style="font-size:0.84rem;color:var(--muted);margin-top:0.85rem;">
+        <strong>Last Updated:</strong> December 25, 2026
+      </p>
       <div class="link-grid" style="margin-top:1rem;">
         <a class="link-pill" href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart <span>Inspect records &rarr;</span></a>
         <a class="link-pill" href={`${CHART_BASE_URLS.panel}/main-bazar/`}>Main Bazar Panel Chart <span>Inspect records &rarr;</span></a>

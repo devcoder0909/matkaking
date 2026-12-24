@@ -32,12 +32,33 @@ const breadcrumbs = [
   { label: 'Panel Charts' },
 ];
 
+const faqs = [
+  {
+    question: 'What is included in a Satta Matka Panel (Patti) Chart?',
+    answer:
+      'Each week row lists the calendar date range plus every trading day’s 3-digit Open Panna, central 2-digit Jodi, and 3-digit Close Panna.',
+  },
+  {
+    question: 'Are these Panel Charts mobile-friendly without horizontal scrolling?',
+    answer:
+      'Yes. Native HTML 5-day, 6-day, and 7-day Panel tables scale responsively with fixed aligned headers so rows remain readable on mobile phones.',
+  },
+  {
+    question: 'How can I verify whether a 3-digit Panna matches its Jodi?',
+    answer:
+      'Add the three digits of the Open Panna and take the last digit for the first Jodi number, then do the same for the Close Panna. For example, 225 (9) and 369 (8) form Jodi 98.',
+  },
+];
+
 const schemaGraph = buildPageSchemaGraph({
   title,
   description,
   canonical,
   pageType: 'CollectionPage',
   breadcrumbs,
+  faqs,
+  datePublished: '2026-01-01',
+  dateModified: '2026-12-25',
   itemList: {
     name: 'All Satta Matka Panel & Patti Charts',
     items: chartMarkets.slice(0, 50).map((m, idx) => ({
@@ -111,14 +132,60 @@ const schemaGraph = buildPageSchemaGraph({
     <section class="prose-section">
       <h2>Satta Matka Panel &amp; Patti Chart Structure Explained</h2>
       <p>
-        A Panel Chart (commonly called a Patti Chart or Panna Record) displays complete multi-year weekly tables containing each week's calendar date range alongside daily 3-digit Open Panna, central 2-digit Jodi, and 3-digit Close Panna values tailored to exact 5-, 6-, and 7-day bazar calendars.
+        A Panel Chart (also called a Patti Chart or Panna Record) preserves multi-year weekly results. Each row pairs a calendar date range with the daily 3-digit Open Panna, middle 2-digit Jodi, and 3-digit Close Panna.
       </p>
+
+      <h3>Panel Chart vs Jodi Chart (Quick Summary)</h3>
+      <div class="table-wrap" style="margin:0.65rem 0 1rem;">
+        <table class="data-table data-table--wide">
+          <thead>
+            <tr>
+              <th>Format</th>
+              <th>Shown Per Day</th>
+              <th>Best For</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Panel Chart</strong></td>
+              <td>Open 3d + Jodi + Close 3d</td>
+              <td>Full Panna/Patti lookup &amp; modulo-10 verification</td>
+            </tr>
+            <tr>
+              <td><a href="/jodi-chart/"><strong>Jodi Chart</strong></a></td>
+              <td>2 digits (<code>00–99</code>)</td>
+              <td>Fast pair scans, double &amp; cut-pair checks</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Read the full comparison in <a href="/jodi-chart-vs-panel-chart/">Jodi Chart vs Panel Chart</a>.
+      </p>
+
       <h3>Flagship Market Panel &amp; Patti Tables</h3>
-      <p>
-        Open direct multi-year Panel records for <a href="/panel-chart/kalyan/">Kalyan Panel Chart</a>, <a href="/panel-chart/kalyan-morning/">Kalyan Morning Panel</a>, <a href="/panel-chart/main-bazar/">Main Bazar Panel Chart</a>, <a href="/panel-chart/milan-day/">Milan Day Panel Chart</a>, <a href="/panel-chart/rajdhani-night/">Rajdhani Night Panel</a>, <a href="/panel-chart/time-bazar/">Time Bazar Panel</a>, and <a href="/panel-chart/sridevi/">Sridevi Panel Chart</a>.
-      </p>
-      <p>
-        Need the compact 2-digit pair grid? Explore our <a href="/jodi-chart/">Jodi Charts Directory</a>, check daily OTC &amp; Panna forecasts on <a href={PILLAR_URLS.guessing}>Satta Matka Guessing Today</a>, verify valid three-digit combinations on the <a href={PILLAR_URLS.pannaGuide}>220 Panna Patti Chart</a>, or view live numbers for <a href={getMarketUrl('main-bazar')}>Main Bazar Result</a> and session hubs (<a href={SESSION_URLS.morning}>Morning</a>, <a href={SESSION_URLS.day}>Day</a>, <a href={SESSION_URLS.night}>Night</a>).
+      <ul>
+        <li><a href="/panel-chart/kalyan/">Kalyan Panel Chart</a> &middot; <a href="/panel-chart/kalyan-morning/">Kalyan Morning Panel</a> &middot; <a href="/panel-chart/mh13-main-bazar/">MH13 MAIN BAZAR Panel</a></li>
+        <li><a href="/panel-chart/main-bazar/">Main Bazar Panel Chart</a> &middot; <a href="/panel-chart/rajdhani-night/">Rajdhani Night Panel</a> &middot; <a href={getMarketUrl('main-bazar')}>Main Bazar Result</a></li>
+        <li><a href="/panel-chart/milan-day/">Milan Day Panel</a> &middot; <a href="/panel-chart/time-bazar/">Time Bazar Panel</a> &middot; <a href="/panel-chart/sridevi/">Sridevi Panel Chart</a></li>
+      </ul>
+
+      <h3>Related Directories &amp; Guides</h3>
+      <ul>
+        <li><a href="/jodi-chart/">Jodi Charts Directory</a> — compact 2-digit pair grids for every market.</li>
+        <li><a href={PILLAR_URLS.pannaGuide}>220 Panna Patti Chart</a> — canonical Single, Double, and Triple Panna lookup.</li>
+        <li><a href={PILLAR_URLS.guessing}>Satta Matka Guessing Today</a> — free weekday OTC frequency analysis.</li>
+        <li>Session Hubs: <a href={SESSION_URLS.morning}>Morning</a> &middot; <a href={SESSION_URLS.day}>Day</a> &middot; <a href={SESSION_URLS.night}>Night</a>.</li>
+      </ul>
+
+      {faqs.map((faq) => (
+        <div style="margin-top:0.85rem;">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+      <p style="font-size:0.84rem;color:var(--muted);margin-top:0.85rem;">
+        <strong>Last Updated:</strong> December 25, 2026
       </p>
     </section>
   </main>

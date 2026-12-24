@@ -193,6 +193,7 @@ const schemaGraph = buildPageSchemaGraph({
   canonical,
   pageType: 'CollectionPage',
   includeSiteEntities: true,
+  datePublished: '2026-01-01',
   dateModified: new Date().toISOString(),
   faqs: homeFaqs,
   itemList: {
@@ -441,16 +442,16 @@ const schemaGraph = buildPageSchemaGraph({
     </section>
 
     <section class="prose-section" aria-labelledby="guide-heading">
-      <h2 id="guide-heading">DPBoss Live Update, Kalyan Chart, Rajdhani Chart &amp; Fix Guessing Guide</h2>
+      <h2 id="guide-heading">Live Update, Chart Archives &amp; Guessing Guide</h2>
       <p>
-        SattaMatkaResult.online operates as a fast, mobile-first <strong>DPBoss online</strong> &amp; <strong>DPBoss network</strong> portal tracking <strong>DPBoss Satta Matka</strong>, <strong>DPBoss Kalyan</strong>, and <strong>DPBoss Satta King</strong> schedules across all {markets.length + 1} Morning, Day, and Night markets in IST. Every <strong>DPBoss daily result</strong>, <strong>DPBoss latest result</strong>, and <strong>DPBoss night result</strong> reports confirmed <strong>Open result</strong> and <strong>Close result</strong> figures in clean <strong>Open Panna – Jodi – Close Panna</strong> format (such as <code>459-80-460</code>):
+        SattaMatkaResult.online is a free, mobile-first <strong>DPBoss Satta Matka</strong> portal covering {markets.length + 1} Morning, Day, and Night markets in IST. Every declared draw posts verified <strong>Open Panna – Jodi – Close Panna</strong> figures (for example, <code>459-80-460</code>). <a href="#faq-heading">Skip to English, हिंदी, ગુજરાતી &amp; తెలుగు FAQs &darr;</a>
       </p>
       <ul>
-        <li><strong>DPBoss Live Result &amp; Open–Close Speed:</strong> Flagship markets like <a href={getMarketUrl('kalyan')}>DPBoss Kalyan Matka live</a> (<code>3:45 PM – 5:45 PM IST</code>), Main Bazar, Sridevi, Time Bazar, Madhur Day, and Milan Day announce Open Panna first (<code>479-0*-***</code>) followed by confirmed Close Panna and final Jodi—serving core <strong>satta matka</strong>, <strong>satta result</strong>, <strong>matka satta</strong>, <strong>satta matta matka</strong>, <strong>satta market</strong>, <strong>satta batta</strong>, <strong>satta game</strong>, and <strong>dpboss matka</strong> searches cleanly.</li>
-        <li><strong>Kalyan Chart &amp; Rajdhani Chart Reference:</strong> Cross-check weekday rows across the <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>DP Boss Kalyan Chart</a> (Mon–Sat, <strong>kalyan dp boss</strong> &amp; <strong>indian matka</strong> reference) and <a href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Chart</a> (Mon–Fri), or browse dedicated <a href={PILLAR_URLS.jodiHub}>DPBoss Jodi Charts</a> and <a href={PILLAR_URLS.panelHub}>DPBoss Result Charts</a> for <strong>sattamatka result</strong> and <strong>satta matka dp boss</strong> tracking.</li>
-        <li><strong>Kalyan Fix Jodi Daily, Fix Open &amp; Satta 143 Guessing:</strong> <a href="#today-lucky-section">Today Lucky Number</a> tracks <strong>Golden Matka</strong> / Golden Ank &amp; <strong>Kalyan Final Ank today</strong> across 25 draws, while <a href={PILLAR_URLS.guessing}>DPBoss Guessing 143 / Satta 143</a> calculates free <strong>kalyan satta matka</strong>, <strong>kalyan satta</strong>, Fix Open, Fix Jodi, and Fix Pana insights from historical weekday cycles.</li>
-        <li><strong>Clean Market Status &amp; DPBoss Today Sync:</strong> Draws awaiting scheduled IST openings cleanly display <code>***-**-***</code> (<code>WAIT</code>) rather than showing old outcomes as live updates.</li>
-        <li><strong>Matka Guessing Forum, Date Fix &amp; Hindi Chart Access (No Login · Always Free):</strong> Explore {markets.length}+ bazars and {panelChartCount}+ chart archives—from <strong>DPBoss 143 guessing</strong> and <strong>Matka Number Guessing Formula</strong> guides to <strong>old Kalyan Morning Panel Chart</strong> books, <strong>Date Fix Matka</strong> pattern notes, and Hindi search equivalents like <strong>डीपी बॉस</strong>, <strong>सट्टा चार्ट</strong>, <strong>सट्टा मटका जोड़ी चार्ट</strong>, and <strong>मटका जोड़ी चार्ट</strong>—100% free with zero registration.</li>
+        <li><strong>Live Open–Close Updates:</strong> Flagship markets like <a href={getMarketUrl('kalyan')}>Kalyan Matka</a> (<code>3:45 PM – 5:45 PM IST</code>), Main Bazar, Sridevi, Time Bazar, Madhur Day, and Milan Day publish Open Panna first (<code>479-0*-***</code>), then finalize Close Panna and Jodi.</li>
+        <li><strong>Weekly Chart Cross-Reference:</strong> Compare weekday rows across the <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart</a> (Mon–Sat) and <a href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Night Chart</a> (Mon–Fri). Full archives sit in <a href={PILLAR_URLS.jodiHub}>Jodi Charts</a> and <a href={PILLAR_URLS.panelHub}>Panel Charts</a>.</li>
+        <li><strong>Free Guessing &amp; Final Ank (No Paid Tips):</strong> <a href="#today-lucky-section">Today Lucky Number</a> summarizes Golden Ank &amp; Final Ank across 25 draws. <a href={PILLAR_URLS.guessing}>Matka Guessing 143</a> calculates OTC and Jodi candidates strictly from historical weekday cycles.</li>
+        <li><strong>Clean Waiting Status:</strong> Draws awaiting scheduled IST openings display <code>***-**-***</code> instead of stale results.</li>
+        <li><strong>Zero Login · Regional Search Help:</strong> Browse {markets.length + 1} markets and {panelChartCount}+ chart archives free with no registration. Hindi readers searching for <strong>डीपी बॉस</strong>, <strong>सट्टा चार्ट</strong>, or <strong>सट्टा मटका जोड़ी चार्ट</strong> can jump straight to the regional FAQs below.</li>
       </ul>
 
       <h3>Browse by Daily Session (IST)</h3>
@@ -551,7 +552,7 @@ const schemaGraph = buildPageSchemaGraph({
         <strong>Last Updated:</strong> December 25, 2026
       </p>
 
-      <h2>Frequently Asked Questions</h2>
+      <h2 id="faq-heading">Frequently Asked Questions</h2>
       {homeFaqs.map((faq) => (
         <div style="margin-top:0.75rem;">
           <h3>{faq.question}</h3>

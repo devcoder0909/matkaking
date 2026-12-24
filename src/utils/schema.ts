@@ -87,6 +87,7 @@ export function generateWebPageNode(options: {
   pageType?: 'WebPage' | 'CollectionPage' | 'AboutPage';
   hasBreadcrumb?: boolean;
   mainEntityId?: string;
+  datePublished?: string;
   dateModified?: string;
 }) {
   const {
@@ -96,6 +97,7 @@ export function generateWebPageNode(options: {
     pageType = 'WebPage',
     hasBreadcrumb = true,
     mainEntityId,
+    datePublished,
     dateModified,
   } = options;
 
@@ -110,6 +112,7 @@ export function generateWebPageNode(options: {
     about: { '@id': `${SITE.url}/#organization` },
     ...(hasBreadcrumb ? { breadcrumb: { '@id': `${canonical}#breadcrumb` } } : {}),
     ...(mainEntityId ? { mainEntity: { '@id': mainEntityId } } : {}),
+    ...(datePublished ? { datePublished } : {}),
     ...(dateModified ? { dateModified } : {}),
   };
 }
@@ -189,6 +192,7 @@ export function buildPageSchemaGraph(options: {
   itemList?: { name: string; items: ListSchemaItem[]; maxItems?: number };
   dataset?: DatasetSchemaOptions;
   includeSiteEntities?: boolean;
+  datePublished?: string;
   dateModified?: string;
 }): Record<string, unknown> {
   const {
@@ -201,6 +205,7 @@ export function buildPageSchemaGraph(options: {
     itemList,
     dataset,
     includeSiteEntities = false,
+    datePublished,
     dateModified,
   } = options;
 
@@ -221,6 +226,7 @@ export function buildPageSchemaGraph(options: {
       pageType,
       hasBreadcrumb: Boolean(breadcrumbs && breadcrumbs.length > 0),
       mainEntityId: datasetNodeId || listNodeId,
+      datePublished,
       dateModified,
     })
   );
@@ -266,6 +272,9 @@ export function generateWebPageSchema(options: {
   title: string;
   description: string;
   canonical: string;
+  pageType?: 'WebPage' | 'CollectionPage' | 'AboutPage';
+  datePublished?: string;
+  dateModified?: string;
 }) {
   return {
     '@context': 'https://schema.org',

@@ -45,6 +45,8 @@ const schemaGraph = buildPageSchemaGraph({
   pageType: 'WebPage',
   breadcrumbs,
   faqs,
+  datePublished: '2026-01-01',
+  dateModified: '2026-12-25',
 });
 ---
 
@@ -126,8 +128,8 @@ const schemaGraph = buildPageSchemaGraph({
       <h2>Essential Satta Matka Guides &amp; Market Hubs</h2>
       <div class="link-grid" style="margin-top:0.85rem;">
         <a class="link-pill" href={PILLAR_URLS.pannaGuide}>220 Panna &amp; Patti List <span>SP / DP / TP &rarr;</span></a>
-        <a class="link-pill" href={PILLAR_URLS.timetable}>188 Market IST Time Table <span>All timings &rarr;</span></a>
-        <a class="link-pill" href={SESSION_URLS.morning}>Morning Markets Result <span>47 markets</span></a>
+        <a class="link-pill" href={PILLAR_URLS.timetable}>189 Market IST Time Table <span>All timings &rarr;</span></a>
+        <a class="link-pill" href={SESSION_URLS.morning}>Morning Markets Result <span>48 markets</span></a>
         <a class="link-pill" href={SESSION_URLS.day}>Day Markets Result <span>73 markets</span></a>
         <a class="link-pill" href={SESSION_URLS.night}>Night Markets Result <span>68 markets</span></a>
         <a class="link-pill" href={getMarketUrl('kalyan')}>Kalyan Result Today <span>Live card &rarr;</span></a>
@@ -139,6 +141,9 @@ const schemaGraph = buildPageSchemaGraph({
           <p>{faq.answer}</p>
         </div>
       ))}
+      <p style="font-size:0.84rem;color:var(--muted);margin-top:0.85rem;">
+        <strong>Last Updated:</strong> December 25, 2026
+      </p>
     </section>
   </main>
 
