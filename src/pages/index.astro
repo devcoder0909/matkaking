@@ -6,6 +6,7 @@ import PageHeader from '../components/PageHeader.astro';
 import QuickNav from '../components/QuickNav.astro';
 import MarketGrid from '../components/MarketGrid.astro';
 import LiveHydrator from '../components/LiveHydrator.astro';
+import MarketAdBanner from '../components/MarketAdBanner.astro';
 import { CHART_BASE_URLS, PILLAR_URLS, SESSION_URLS, SITE, TELEGRAM_CHANNEL_URL } from '../config';
 import {
   getJodiChartMarkets,
@@ -222,6 +223,8 @@ const schemaGraph = buildPageSchemaGraph({
       title="Matka Result Live — DPBoss Satta Matka & Kalyan"
       description="Fastest Matka Result live, DPBoss Satta Matka, Kalyan Satta Matka result, Final Ank, 143 guessing, MH13 MAIN BAZAR & free Jodi/Panel charts updated every minute in IST."
     />
+
+    <MarketAdBanner />
 
     <section class="lucky-box" id="today-lucky-section" aria-labelledby="home-pred-heading">
       <div class="lucky-box__head">
