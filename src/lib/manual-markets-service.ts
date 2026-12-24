@@ -29,9 +29,9 @@ export interface ManualMarketEnv extends LiveResultsEnv {
 const DEFAULT_MH13: ManualMarketConfig = {
   slug: 'mh13-main-bazar',
   name: 'MH13-MAIN-BAZAR',
-  openTimeDisplay: '09:30 PM',
-  closeTimeDisplay: '11:55 PM',
-  tradingDays: 'Mon–Sun (7 Days)',
+  openTimeDisplay: '04:00 PM',
+  closeTimeDisplay: '06:00 PM',
+  tradingDays: 'Monday – Sunday (7 Days)',
   open: '***',
   jodi: '**',
   close: '***',
