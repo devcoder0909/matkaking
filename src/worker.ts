@@ -18,8 +18,11 @@ import type { MarketResult } from './lib/results-parser.ts';
 import { MARKETS_CATALOG } from './data/markets-catalog.ts';
 import {
   buildManualChartResponse,
+  changeAdminPin,
+  getManualBackup,
   getManualMarket,
   mutateManualTable,
+  restoreManualBackup,
   updateManualMarket,
   verifyAdminPin,
   type ManualMarketEnv,
@@ -463,7 +466,7 @@ export default {
         return new Response(JSON.stringify(data), { status: 200, headers: jsonHeaders });
       }
 
-      if (!verifyAdminPin(request, env)) {
+      if (!(await verifyAdminPin(request, env, slug))) {
         return new Response(JSON.stringify({ error: 'Invalid or missing 4-digit PIN' }), {
           status: 401,
           headers: jsonHeaders,
@@ -474,7 +477,35 @@ export default {
         return new Response(JSON.stringify({ ok: true }), { status: 200, headers: jsonHeaders });
       }
 
+      if (url.pathname === `/api/manual/${slug}/backup` && request.method === 'GET') {
+        const backup = await getManualBackup(env, slug);
+        const day = backup.exportedAt.slice(0, 10);
+        return new Response(JSON.stringify(backup, null, 2), {
+          status: 200,
+          headers: {
+            ...jsonHeaders,
+            'Content-Disposition': `attachment; filename="${slug}-backup-${day}.json"`,
+          },
+        });
+      }
+
       try {
+        if (url.pathname === `/api/manual/${slug}/pin` && request.method === 'POST') {
+          const body = (await request.json()) as { currentPin?: string; newPin?: string };
+          await changeAdminPin(env, slug, body.currentPin, body.newPin);
+          return new Response(JSON.stringify({ ok: true }), { status: 200, headers: jsonHeaders });
+        }
+
+        if (url.pathname === `/api/manual/${slug}/restore` && request.method === 'POST') {
+          const body = (await request.json()) as {
+            fromLastBackup?: boolean;
+            config?: Record<string, unknown>;
+            table?: unknown;
+          };
+          const data = await restoreManualBackup(env, slug, body);
+          return new Response(JSON.stringify(data), { status: 200, headers: jsonHeaders });
+        }
+
         if (url.pathname === `/api/manual/${slug}/update` && request.method === 'POST') {
           const body = (await request.json()) as Record<string, unknown>;
           const data = await updateManualMarket(env, slug, body);

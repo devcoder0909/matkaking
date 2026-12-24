@@ -48,17 +48,186 @@ function tableKey(slug: string): string {
   return `manual:table:${slug}`;
 }
 
+function pinKey(slug: string): string {
+  return `manual:pin:${slug}`;
+}
+
+function backupKey(slug: string): string {
+  return `manual:backup:${slug}`;
+}
+
+export interface ManualBackupPayload {
+  version: 1;
+  slug: string;
+  exportedAt: string;
+  config: ManualMarketConfig;
+  table: ManualTableRow[];
+}
+
 export function getTodayIST(): string {
   const now = new Date();
   const ist = new Date(now.getTime() + 5.5 * 60 * 60 * 1000);
   return ist.toISOString().slice(0, 10);
 }
 
-export function verifyAdminPin(request: Request, env: ManualMarketEnv): boolean {
-  const expected = (env.MANUAL_ADMIN_PIN || '1313').trim();
+async function getExpectedAdminPin(env: ManualMarketEnv, slug = 'mh13-main-bazar'): Promise<string> {
+  const kv = env.TELEGRAM_STATE_KV;
+  if (kv) {
+    const raw = await kv.get(pinKey(slug));
+    if (typeof raw === 'string' && raw) {
+      try {
+        const parsed = JSON.parse(raw) as { pin?: string };
+        if (parsed.pin && /^\d{4}$/.test(parsed.pin)) {
+          return parsed.pin;
+        }
+      } catch {
+        if (/^\d{4}$/.test(raw.trim())) return raw.trim();
+      }
+    }
+  }
+  return (env.MANUAL_ADMIN_PIN || '1313').trim();
+}
+
+export async function verifyAdminPin(
+  request: Request,
+  env: ManualMarketEnv,
+  slug = 'mh13-main-bazar'
+): Promise<boolean> {
+  const expected = await getExpectedAdminPin(env, slug);
   const headerPin = request.headers.get('X-Admin-Pin')?.trim();
-  if (headerPin && headerPin === expected) return true;
-  return false;
+  return Boolean(headerPin && headerPin === expected);
+}
+
+export async function changeAdminPin(
+  env: ManualMarketEnv,
+  slug: string,
+  currentPin: unknown,
+  newPin: unknown
+): Promise<void> {
+  const expected = await getExpectedAdminPin(env, slug);
+  const cur = String(currentPin ?? '').trim();
+  const next = String(newPin ?? '').trim();
+  if (cur !== expected) {
+    throw new Error('Current 4-digit PIN is incorrect');
+  }
+  if (!/^\d{4}$/.test(next)) {
+    throw new Error('New PIN must be exactly 4 digits (0-9)');
+  }
+  if (!env.TELEGRAM_STATE_KV) {
+    throw new Error('KV storage is not configured');
+  }
+  await env.TELEGRAM_STATE_KV.put(
+    pinKey(slug),
+    JSON.stringify({ pin: next, updatedAt: new Date().toISOString() })
+  );
+}
+
+async function saveAutoBackup(
+  env: ManualMarketEnv,
+  slug: string,
+  snapshot: { config: ManualMarketConfig; table: ManualTableRow[] }
+): Promise<void> {
+  if (!env.TELEGRAM_STATE_KV) return;
+  const payload: ManualBackupPayload = {
+    version: 1,
+    slug,
+    exportedAt: new Date().toISOString(),
+    config: snapshot.config,
+    table: snapshot.table,
+  };
+  await env.TELEGRAM_STATE_KV.put(backupKey(slug), JSON.stringify(payload));
+}
+
+export async function getManualBackup(
+  env: ManualMarketEnv,
+  slug = 'mh13-main-bazar'
+): Promise<ManualBackupPayload> {
+  const current = await getManualMarket(env, slug);
+  return {
+    version: 1,
+    slug,
+    exportedAt: new Date().toISOString(),
+    config: current.config,
+    table: current.table,
+  };
+}
+
+export async function restoreManualBackup(
+  env: ManualMarketEnv,
+  slug: string,
+  input: { fromLastBackup?: boolean; config?: Partial<ManualMarketConfig>; table?: unknown }
+): Promise<{ config: ManualMarketConfig; table: ManualTableRow[] }> {
+  const kv = env.TELEGRAM_STATE_KV;
+  const current = await getManualMarket(env, slug);
+
+  let srcConfig: Partial<ManualMarketConfig> | undefined = input.config;
+  let srcTable: unknown = input.table;
+
+  if (input.fromLastBackup) {
+    if (!kv) throw new Error('KV storage is not configured');
+    const raw = await kv.get(backupKey(slug));
+    if (typeof raw !== 'string' || !raw) {
+      throw new Error('No auto-backup found yet');
+    }
+    const parsed = JSON.parse(raw) as ManualBackupPayload;
+    srcConfig = parsed.config;
+    srcTable = parsed.table;
+  }
+
+  if (!Array.isArray(srcTable)) {
+    throw new Error('Backup file must contain a valid table array');
+  }
+
+  const now = new Date().toISOString();
+  const validatedTable: ManualTableRow[] = [];
+  const seenDates = new Set<string>();
+  for (const rawRow of srcTable) {
+    if (!rawRow || typeof rawRow !== 'object') continue;
+    const r = rawRow as Record<string, unknown>;
+    const date = String(r.date ?? '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || seenDates.has(date)) continue;
+    const open = normalizeOpenClose(r.open);
+    const jodi = normalizeJodi(r.jodi);
+    const close = normalizeOpenClose(r.close);
+    if (!open || !jodi || !close) continue;
+    seenDates.add(date);
+    validatedTable.push({
+      id: typeof r.id === 'string' && r.id ? r.id : `${date}-${Date.now()}-${validatedTable.length}`,
+      date,
+      open,
+      jodi,
+      close,
+      updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : now,
+    });
+  }
+  validatedTable.sort((a, b) => b.date.localeCompare(a.date));
+
+  const nextStatus =
+    srcConfig?.status && VALID_STATUSES.has(srcConfig.status)
+      ? srcConfig.status
+      : current.config.status;
+  const nextConfig: ManualMarketConfig = {
+    ...current.config,
+    name: slug === 'mh13-main-bazar' ? 'MH13 MAIN BAZAR' : current.config.name,
+    openTimeDisplay: srcConfig?.openTimeDisplay?.trim() || current.config.openTimeDisplay,
+    closeTimeDisplay: srcConfig?.closeTimeDisplay?.trim() || current.config.closeTimeDisplay,
+    tradingDays: srcConfig?.tradingDays?.trim() || current.config.tradingDays,
+    open: normalizeOpenClose(srcConfig?.open ?? current.config.open) || '***',
+    jodi: normalizeJodi(srcConfig?.jodi ?? current.config.jodi) || '**',
+    close: normalizeOpenClose(srcConfig?.close ?? current.config.close) || '***',
+    status: nextStatus,
+    updatedAt: now,
+  };
+
+  if (kv) {
+    await saveAutoBackup(env, slug, current);
+    await Promise.all([
+      kv.put(configKey(slug), JSON.stringify(nextConfig)),
+      kv.put(tableKey(slug), JSON.stringify(validatedTable)),
+    ]);
+  }
+
+  return { config: nextConfig, table: validatedTable };
 }
 
 export async function getManualMarket(
@@ -209,6 +378,7 @@ export async function updateManualMarket(
   }
 
   if (kv) {
+    await saveAutoBackup(env, slug, current);
     await Promise.all([
       kv.put(configKey(slug), JSON.stringify(nextConfig)),
       kv.put(tableKey(slug), JSON.stringify(nextTable)),
@@ -225,7 +395,8 @@ export async function mutateManualTable(
   rowInput: { id?: string; date?: string; open?: string; jodi?: string; close?: string }
 ): Promise<{ config: ManualMarketConfig; table: ManualTableRow[] }> {
   const kv = env.TELEGRAM_STATE_KV;
-  const { config, table } = await getManualMarket(env, slug);
+  const current = await getManualMarket(env, slug);
+  const { config, table } = current;
   let nextTable = [...table];
   let nextConfig = { ...config };
   const now = new Date().toISOString();
@@ -285,6 +456,7 @@ export async function mutateManualTable(
   nextTable.sort((a, b) => b.date.localeCompare(a.date));
 
   if (kv) {
+    await saveAutoBackup(env, slug, current);
     await Promise.all([
       kv.put(configKey(slug), JSON.stringify(nextConfig)),
       kv.put(tableKey(slug), JSON.stringify(nextTable)),

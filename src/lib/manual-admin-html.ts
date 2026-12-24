@@ -180,6 +180,40 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
           </table>
         </div>
       </div>
+
+      <div class="card">
+        <h2>
+          <span>Backup &amp; Restore</span>
+          <span class="card-sub">Auto-snapshot saved before every edit</span>
+        </h2>
+        <div class="row-actions" style="margin-top:0;">
+          <button id="downloadBackupBtn" type="button" class="sec">Download JSON Backup</button>
+          <button id="undoBackupBtn" type="button" class="sec">Undo Last Change</button>
+          <label for="restoreFileInput" style="margin:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer;" class="btn-link">
+            Restore JSON File
+            <input id="restoreFileInput" type="file" accept="application/json,.json" style="display:none;" />
+          </label>
+          <span id="backupMsg" class="msg"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Change / Create New Password (4-Digit PIN)</span>
+          <span class="card-sub">Saved securely in Cloudflare KV</span>
+        </h2>
+        <form id="pinChangeForm">
+          <div class="grid">
+            <div><label for="curPin">Current 4-Digit PIN</label><input id="curPin" type="password" maxlength="4" inputmode="numeric" placeholder="••••" /></div>
+            <div><label for="newPin">New 4-Digit PIN</label><input id="newPin" type="password" maxlength="4" inputmode="numeric" placeholder="••••" /></div>
+            <div><label for="confirmPin">Confirm New PIN</label><input id="confirmPin" type="password" maxlength="4" inputmode="numeric" placeholder="••••" /></div>
+          </div>
+          <div class="row-actions">
+            <button id="changePinBtn" type="submit">Update Password</button>
+            <span id="pinChangeMsg" class="msg"></span>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -223,6 +257,8 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
         $('resJodi').value = o + c;
       } else if (o !== null && ($('resClose').value.trim() === '' || $('resClose').value.trim() === '***')) {
         $('resJodi').value = o + '*';
+      } else if (o === null && c === null && $('resOpen').value.trim() === '***' && $('resClose').value.trim() === '***') {
+        $('resJodi').value = '**';
       }
     }
 
@@ -440,6 +476,109 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
         btn.disabled = false;
       }
     };
+
+    $('downloadBackupBtn').onclick = async () => {
+      const btn = $('downloadBackupBtn');
+      btn.disabled = true;
+      setMsg('backupMsg', 'Preparing backup...', false);
+      try {
+        const res = await fetch('/api/manual/' + SLUG + '/backup', {
+          headers: { 'X-Admin-Pin': getPin() }
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = SLUG + '-backup-' + getTodayIST() + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        setMsg('backupMsg', 'Backup downloaded!', false);
+      } catch (err) {
+        setMsg('backupMsg', 'Error: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    $('undoBackupBtn').onclick = async () => {
+      if (!confirm('Restore the automatic snapshot taken before the last change?')) return;
+      const btn = $('undoBackupBtn');
+      btn.disabled = true;
+      setMsg('backupMsg', 'Restoring auto-backup...', false);
+      try {
+        const data = await api('/api/manual/' + SLUG + '/restore', 'POST', { fromLastBackup: true });
+        if (data.config) {
+          renderPreview(data.config);
+          $('openTime').value = data.config.openTimeDisplay || '';
+          $('closeTime').value = data.config.closeTimeDisplay || '';
+          $('tradingDays').value = data.config.tradingDays || '';
+          $('status').value = data.config.status || 'waiting';
+          $('resOpen').value = data.config.open || '***';
+          $('resJodi').value = data.config.jodi || '**';
+          $('resClose').value = data.config.close || '***';
+        }
+        renderTable(data.table || []);
+        setMsg('backupMsg', 'Restored previous auto-backup!', false);
+      } catch (err) {
+        setMsg('backupMsg', 'Error: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    $('restoreFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      e.target.value = '';
+      if (!confirm('Restore backup from "' + file.name + '"? A snapshot of your current data will be saved automatically.')) return;
+      setMsg('backupMsg', 'Restoring file...', false);
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const data = await api('/api/manual/' + SLUG + '/restore', 'POST', {
+          config: parsed.config,
+          table: parsed.table
+        });
+        if (data.config) renderPreview(data.config);
+        renderTable(data.table || []);
+        setMsg('backupMsg', 'Restored ' + (data.table || []).length + ' records!', false);
+      } catch (err) {
+        setMsg('backupMsg', 'Error: ' + err.message, true);
+      }
+    });
+
+    $('pinChangeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const curPin = $('curPin').value.trim();
+      const newPin = $('newPin').value.trim();
+      const confirmPin = $('confirmPin').value.trim();
+      if (!/^\\d{4}$/.test(newPin)) {
+        setMsg('pinChangeMsg', 'New PIN must be exactly 4 digits (0-9)', true);
+        return;
+      }
+      if (newPin !== confirmPin) {
+        setMsg('pinChangeMsg', 'New PIN and Confirm PIN do not match', true);
+        return;
+      }
+      const btn = $('changePinBtn');
+      btn.disabled = true;
+      setMsg('pinChangeMsg', 'Updating password...', false);
+      try {
+        await api('/api/manual/' + SLUG + '/pin', 'POST', { currentPin: curPin, newPin });
+        localStorage.setItem(PIN_KEY, newPin);
+        $('curPin').value = '';
+        $('newPin').value = '';
+        $('confirmPin').value = '';
+        setMsg('pinChangeMsg', 'Password updated! New 4-digit PIN is active.', false);
+      } catch (err) {
+        setMsg('pinChangeMsg', 'Error: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
     if (getPin()) {
       api('/api/manual/' + SLUG + '/verify', 'POST', {}).then(() => {
