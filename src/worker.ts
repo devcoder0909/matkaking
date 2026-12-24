@@ -243,7 +243,11 @@ function hydrateHtmlResponse(
           if (!slug) return;
           const item = bySlug.get(slug);
           if (!item) return;
-          el.setAttribute('class', item.status === 'live' ? 'rc rc--live' : 'rc');
+          const m = catalogBySlug.get(slug);
+          const classes = ['rc'];
+          if (m?.featured) classes.push('rc--featured');
+          if (item.status === 'live') classes.push('rc--live');
+          el.setAttribute('class', classes.join(' '));
         },
       })
       .on('[data-chart-live-card]', {
