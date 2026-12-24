@@ -37,10 +37,10 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
     .links{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
     .links a,.btn-link{color:var(--fg);background:var(--surface);border:1px solid var(--border);padding:6px 10px;border-radius:8px;font-size:12.5px;font-weight:600;text-decoration:none;cursor:pointer;}
     .links a:hover,.btn-link:hover,button.btn-link:hover{background:#fff;border-color:var(--brand);color:var(--brand);}
-    .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
-    .card h2{margin:0 0 12px;font-size:14px;color:var(--brand);text-transform:uppercase;letter-spacing:.04em;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px;}
-    .card-sub{font-size:11.5px;color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0;}
-    .preview{border:2px solid var(--brand);border-radius:12px;padding:12px 14px;background:#fff;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+    .card h2{margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid #efefe9;font-size:13.5px;color:var(--brand);text-transform:uppercase;letter-spacing:.05em;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+    .card-sub{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:none;letter-spacing:0;background:#f4f4f1;border:1px solid var(--border);padding:2px 8px;border-radius:999px;}
+    .preview{border:2px solid var(--brand);border-radius:14px;padding:14px 16px;background:#fff;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 3px 12px rgba(154,7,20,.1);}
     .preview--live{background:linear-gradient(45deg,#571111,#ed1313);border-color:#9f1212;color:#fff;}
     .preview-name{font-weight:800;font-size:15px;color:var(--brand);}
     .preview--live .preview-name,.preview--live .preview-num,.preview--live .preview-time{color:#fff;}
@@ -69,11 +69,19 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
     .msg{font-size:13px;font-weight:600;color:var(--ok);}
     .msg.err{color:var(--err);}
     .hint{font-size:12px;color:var(--muted);margin-top:8px;}
-    .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
-    table{width:100%;border-collapse:collapse;margin-top:6px;min-width:440px;}
-    th,td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:center;font-size:13.5px;}
-    th{background:#f7f7f5;color:var(--muted);font-weight:700;font-size:12px;text-transform:uppercase;}
+    .table-wrap{overflow:auto;max-height:460px;border:1px solid var(--border);border-radius:10px;background:#fff;-webkit-overflow-scrolling:touch;}
+    .table-wrap::-webkit-scrollbar{width:7px;height:7px;}
+    .table-wrap::-webkit-scrollbar-thumb{background:#d4d4cc;border-radius:999px;}
+    .table-wrap::-webkit-scrollbar-track{background:#f7f7f5;}
+    table{width:100%;border-collapse:separate;border-spacing:0;margin:0;min-width:440px;}
+    th,td{padding:10px 8px;border-bottom:1px solid #ecece6;text-align:center;font-size:13.5px;vertical-align:middle;}
+    thead th{position:sticky;top:0;z-index:2;background:#1f1f1d;color:#fff;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid var(--brand);}
+    tbody tr:nth-child(even){background:#fafaf7;}
+    tbody tr:hover{background:#fff5f5;}
+    tbody tr:last-child td{border-bottom:0;}
+    td.num{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums;font-weight:700;}
     td.r{color:var(--brand);font-weight:800;}
+    .scroll-note{font-size:11.5px;color:var(--muted);margin-top:6px;text-align:right;}
     .tbl-actions{display:inline-flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;}
     button.edit{margin-right:0;}
     .editing-banner{background:#fef3c7;border:1px solid #fde68a;color:#92400e;padding:8px 12px;border-radius:8px;font-size:12.5px;font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
@@ -203,6 +211,7 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
             <tbody id="lotteryTableBody"></tbody>
           </table>
         </div>
+        <div class="scroll-note hidden" id="lotScrollNote">Showing 10 rows per view · Scroll for more</div>
       </div>
 
       <div class="card">
@@ -238,6 +247,7 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
             <tbody id="tableBody"></tbody>
           </table>
         </div>
+        <div class="scroll-note hidden" id="tblScrollNote">Showing 10 rows per view · Scroll for more</div>
       </div>
 
       <div class="card">
@@ -318,19 +328,18 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
         : 'Lottery: Not published';
       const ltb = $('lotteryTableBody');
       if (lotShown) {
-        const lSt = cfg.lotteryStatus === 'waiting' ? 'HIDDEN' : 'LIVE';
         ltb.innerHTML = '<tr>'
           + '<td>' + escHtml(cfg.lotteryDate || getTodayIST()) + '</td>'
-          + '<td class="r"><strong>' + escHtml(cfg.lotteryNumber) + '</strong></td>'
+          + '<td class="num r"><strong>' + escHtml(cfg.lotteryNumber) + '</strong></td>'
           + '<td>' + escHtml(cfg.lotteryTimeDisplay || '08:00 PM') + '</td>'
-          + '<td>' + lSt + '</td>'
+          + '<td><span class="pill" data-status="closed">PUBLISHED</span></td>'
           + '<td><div class="tbl-actions">'
           + '<button type="button" class="edit sm" data-lot-action="edit">Edit</button>'
           + '<button type="button" class="del sm" data-lot-action="delete">Delete</button>'
           + '</div></td>'
           + '</tr>';
       } else {
-        ltb.innerHTML = '<tr><td colspan="5" style="color:#686865;padding:12px;">No lottery result published.</td></tr>';
+        ltb.innerHTML = '<tr><td colspan="5" style="color:#686865;padding:16px;">No lottery result published.</td></tr>';
       }
     }
 
@@ -347,6 +356,7 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
 
     function renderTable(rows) {
       $('rowCount').textContent = rows.length + (rows.length === 1 ? ' record' : ' records');
+      $('tblScrollNote').classList.toggle('hidden', rows.length <= 10);
       const tb = $('tableBody');
       if (!rows.length) {
         tb.innerHTML = '<tr><td colspan="5" style="color:#686865;padding:18px;">No records yet.</td></tr>';
@@ -355,9 +365,9 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
       tb.innerHTML = rows.map(r => \`
         <tr>
           <td>\${escHtml(r.date)}</td>
-          <td>\${escHtml(r.open)}</td>
-          <td class="\${isRedJodi(r.jodi) ? 'r' : ''}"><strong>\${escHtml(r.jodi)}</strong></td>
-          <td>\${escHtml(r.close)}</td>
+          <td class="num">\${escHtml(r.open)}</td>
+          <td class="num \${isRedJodi(r.jodi) ? 'r' : ''}"><strong>\${escHtml(r.jodi)}</strong></td>
+          <td class="num">\${escHtml(r.close)}</td>
           <td>
             <div class="tbl-actions">
               <button type="button" class="edit sm" data-action="edit" data-id="\${escHtml(r.id)}" data-date="\${escHtml(r.date)}" data-open="\${escHtml(r.open)}" data-jodi="\${escHtml(r.jodi)}" data-close="\${escHtml(r.close)}">Edit</button>
