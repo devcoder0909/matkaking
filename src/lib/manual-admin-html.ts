@@ -23,66 +23,137 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
   <title>${esc(marketName)} — Admin Dashboard</title>
   <style>
+    :root{--bg:#f7f7f5;--surface:#ffffff;--fg:#1c1c1c;--muted:#686865;--border:#e2e2dd;--brand:#9a0714;--brand-dark:#76050f;--ok:#15803d;--err:#b91c1c;}
     *{box-sizing:border-box}
-    body{font-family:system-ui,-apple-system,sans-serif;background:#0b1120;color:#e2e8f0;margin:0;padding:18px;}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);margin:0;padding:16px;}
     .wrap{max-width:780px;margin:0 auto;}
-    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px;flex-wrap:wrap;}
-    h1{margin:0;font-size:20px;color:#fff;}
-    .card{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:16px;margin-bottom:16px;}
-    .card h2{margin:0 0 12px;font-size:15px;color:#93c5fd;text-transform:uppercase;letter-spacing:.5px;}
+    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap;}
+    .top-brand{display:flex;align-items:center;gap:10px;}
+    .top-badge{background:var(--brand);color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;letter-spacing:.04em;}
+    h1{margin:0;font-size:19px;font-weight:800;color:var(--fg);}
+    .links{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+    .links a,.btn-link{color:var(--fg);background:var(--surface);border:1px solid var(--border);padding:6px 10px;border-radius:8px;font-size:12.5px;font-weight:600;text-decoration:none;cursor:pointer;}
+    .links a:hover,.btn-link:hover{border-color:var(--brand);color:var(--brand);}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+    .card h2{margin:0 0 12px;font-size:14px;color:var(--brand);text-transform:uppercase;letter-spacing:.04em;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+    .card-sub{font-size:11.5px;color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0;}
+    .preview{border:2px solid var(--brand);border-radius:12px;padding:12px 14px;background:#fff;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+    .preview--live{background:linear-gradient(45deg,#571111,#ed1313);border-color:#9f1212;color:#fff;}
+    .preview-name{font-weight:800;font-size:15px;color:var(--brand);}
+    .preview--live .preview-name,.preview--live .preview-num,.preview--live .preview-time{color:#fff;}
+    .preview-time{font-size:12px;color:var(--muted);margin-top:2px;}
+    .preview-num{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:22px;font-weight:800;letter-spacing:1px;}
+    .preview-num .j{color:var(--brand);}
+    .preview--live .preview-num .j{color:#fff;}
+    .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid var(--border);background:#f4f4f1;color:var(--muted);}
+    .pill[data-status="live"]{background:#dc2626;color:#fff;border-color:#dc2626;}
+    .pill[data-status="closed"]{background:#dcfce7;color:#15803d;border-color:#bbf7d0;}
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;}
-    label{display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;}
-    input,select{width:100%;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:14px;}
-    button{padding:9px 14px;border-radius:8px;border:0;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;font-size:14px;}
-    button:hover{background:#1d4ed8;}
-    button.del{background:#dc2626;padding:5px 9px;font-size:12px;}
-    button.edit{background:#0284c7;padding:5px 9px;font-size:12px;margin-right:6px;}
-    .row-actions{margin-top:12px;display:flex;gap:10px;align-items:center;}
-    .msg{font-size:13px;color:#34d399;}
-    .err{font-size:13px;color:#f87171;}
-    table{width:100%;border-collapse:collapse;margin-top:8px;}
-    th,td{padding:9px 8px;border-bottom:1px solid #1f2937;text-align:center;font-size:13px;}
-    th{color:#94a3b8;font-weight:600;}
-    .hidden{display:none;}
+    label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px;}
+    input,select{width:100%;padding:9px 10px;border-radius:8px;border:1px solid #d1d1cb;background:#fff;color:var(--fg);font-size:14px;font-weight:600;}
+    input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 2px rgba(154,7,20,.12);}
+    button{padding:9px 14px;border-radius:8px;border:0;background:var(--brand);color:#fff;font-weight:700;cursor:pointer;font-size:13.5px;}
+    button:hover{background:var(--brand-dark);}
+    button:disabled{opacity:.6;cursor:not-allowed;}
+    button.sec{background:#f1f1ed;color:var(--fg);border:1px solid var(--border);}
+    button.sec:hover{border-color:var(--brand);color:var(--brand);background:#fff;}
+    button.sm{padding:5px 10px;font-size:12px;}
+    button.del{background:#fef2f2;color:var(--err);border:1px solid #fecaca;}
+    button.del:hover{background:var(--err);color:#fff;}
+    button.edit{background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;margin-right:6px;}
+    button.edit:hover{background:#0f172a;color:#fff;}
+    .row-actions{margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+    .msg{font-size:13px;font-weight:600;color:var(--ok);}
+    .msg.err{color:var(--err);}
+    .hint{font-size:12px;color:var(--muted);margin-top:8px;}
+    .table-wrap{overflow-x:auto;}
+    table{width:100%;border-collapse:collapse;margin-top:6px;min-width:440px;}
+    th,td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:center;font-size:13.5px;}
+    th{background:#f7f7f5;color:var(--muted);font-weight:700;font-size:12px;text-transform:uppercase;}
+    td.r{color:var(--brand);font-weight:800;}
+    .editing-banner{background:#fef3c7;border:1px solid #fde68a;color:#92400e;padding:8px 12px;border-radius:8px;font-size:12.5px;font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;}
+    .hidden{display:none !important;}
+    .err-text{color:var(--err);font-size:13px;font-weight:600;}
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top">
-      <h1>${esc(marketName)} Admin</h1>
-      <div style="display:flex;gap:14px;font-size:13px;flex-wrap:wrap;">
-        <a href="/${esc(slug)}-result/" style="color:#93c5fd;text-decoration:none;">Market Page →</a>
-        <a href="/jodi-chart/${esc(slug)}/" style="color:#93c5fd;text-decoration:none;">Jodi Chart →</a>
-        <a href="/panel-chart/${esc(slug)}/" style="color:#93c5fd;text-decoration:none;">Panel Chart →</a>
-        <a href="/" style="color:#93c5fd;text-decoration:none;">Homepage →</a>
+      <div class="top-brand">
+        <h1>${esc(marketName)} Admin</h1>
+        <span class="top-badge">MANUAL</span>
+      </div>
+      <div class="links">
+        <a href="/${esc(slug)}-result/">Market Page</a>
+        <a href="/jodi-chart/${esc(slug)}/">Jodi Chart</a>
+        <a href="/panel-chart/${esc(slug)}/">Panel Chart</a>
+        <a href="/">Homepage</a>
+        <button id="lockBtn" type="button" class="btn-link hidden">Lock</button>
       </div>
     </div>
 
     <div id="pinGate" class="card">
       <h2>Enter 4-Digit Admin PIN</h2>
-      <div class="grid" style="max-width:320px;">
-        <div>
-          <label for="pinInput">4-Digit PIN</label>
-          <input id="pinInput" type="password" maxlength="4" inputmode="numeric" placeholder="••••" />
+      <form id="pinForm">
+        <div class="grid" style="max-width:260px;">
+          <div>
+            <label for="pinInput">4-Digit PIN</label>
+            <input id="pinInput" type="password" maxlength="4" inputmode="numeric" autocomplete="current-password" placeholder="••••" />
+          </div>
         </div>
-      </div>
-      <div class="row-actions">
-        <button id="unlockBtn" type="button">Unlock Dashboard</button>
-        <span id="pinErr" class="err"></span>
-      </div>
+        <div class="row-actions">
+          <button id="unlockBtn" type="submit">Unlock Dashboard</button>
+          <span id="pinErr" class="err-text"></span>
+        </div>
+      </form>
     </div>
 
     <div id="dashboard" class="hidden">
+      <div id="livePreview" class="preview">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="preview-name">${esc(marketName)}</span>
+            <span id="prevStatus" class="pill" data-status="waiting">WAITING</span>
+          </div>
+          <div class="preview-time" id="prevTime">04:00 PM – 06:00 PM · Monday – Sunday (7 Days)</div>
+        </div>
+        <div class="preview-num" id="prevNum">***-<span class="j">**</span>-***</div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Result Entry</span>
+          <span class="card-sub">Auto-saves to Jodi &amp; Panel charts</span>
+        </h2>
+        <div id="editingBanner" class="editing-banner hidden">
+          <span id="editingText">Editing row</span>
+          <button id="cancelEditBtn" type="button" class="sec sm">Cancel Edit</button>
+        </div>
+        <div class="grid">
+          <div><label for="resDate">Date</label><input id="resDate" type="date" /></div>
+          <div><label for="resOpen">Open (3 digits or ***)</label><input id="resOpen" placeholder="989" maxlength="3" inputmode="numeric" /></div>
+          <div><label for="resJodi">Jodi (auto or manual)</label><input id="resJodi" placeholder="60" maxlength="2" /></div>
+          <div><label for="resClose">Close (3 digits or ***)</label><input id="resClose" placeholder="888" maxlength="3" inputmode="numeric" /></div>
+        </div>
+        <div class="hint" id="autoHint">Tip: Entering 3-digit Open/Close automatically calculates Jodi (e.g. 9+8+9=26→6, 8+8+8=24→4 → 64). Backfilling a past date updates the table only.</div>
+        <div class="row-actions">
+          <button id="saveResultBtn" type="button">Save Result &amp; Add to Table</button>
+          <button id="resetTodayBtn" type="button" class="sec">Reset Live (***-**-***)</button>
+          <span id="resultMsg" class="msg"></span>
+        </div>
+      </div>
+
       <div class="card">
         <h2>Timings &amp; Status</h2>
         <div class="grid">
-          <div><label>Open Time</label><input id="openTime" placeholder="04:00 PM" /></div>
-          <div><label>Close Time</label><input id="closeTime" placeholder="06:00 PM" /></div>
-          <div><label>Days</label><input id="tradingDays" placeholder="Monday – Sunday (7 Days)" /></div>
+          <div><label for="openTime">Open Time</label><input id="openTime" placeholder="04:00 PM" /></div>
+          <div><label for="closeTime">Close Time</label><input id="closeTime" placeholder="06:00 PM" /></div>
+          <div><label for="tradingDays">Weekly Schedule</label><input id="tradingDays" placeholder="Monday – Sunday (7 Days)" /></div>
           <div>
-            <label>Status</label>
+            <label for="status">Live Status</label>
             <select id="status">
               <option value="waiting">WAITING</option>
               <option value="live">LIVE</option>
@@ -91,31 +162,23 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
           </div>
         </div>
         <div class="row-actions">
-          <button id="saveTimingsBtn" type="button">Save Timings</button>
+          <button id="saveTimingsBtn" type="button">Save Timings &amp; Status</button>
           <span id="timingsMsg" class="msg"></span>
         </div>
       </div>
 
       <div class="card">
-        <h2>Today's Result (Auto-saves to Table)</h2>
-        <div class="grid">
-          <div><label>Date</label><input id="resDate" type="date" /></div>
-          <div><label>Open (3-digit)</label><input id="resOpen" placeholder="123" maxlength="5" /></div>
-          <div><label>Jodi (2-digit)</label><input id="resJodi" placeholder="67" maxlength="4" /></div>
-          <div><label>Close (3-digit)</label><input id="resClose" placeholder="456" maxlength="5" /></div>
+        <h2>
+          <span>Result History Table</span>
+          <span class="card-sub" id="rowCount">0 records</span>
+        </h2>
+        <div id="tableMsg" class="msg" style="margin-bottom:6px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Open</th><th>Jodi</th><th>Close</th><th>Actions</th></tr></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
         </div>
-        <div class="row-actions">
-          <button id="saveResultBtn" type="button">Save Result &amp; Add to Table</button>
-          <span id="resultMsg" class="msg"></span>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Result Table</h2>
-        <table>
-          <thead><tr><th>Date</th><th>Open</th><th>Jodi</th><th>Close</th><th>Actions</th></tr></thead>
-          <tbody id="tableBody"></tbody>
-        </table>
       </div>
     </div>
   </div>
@@ -124,129 +187,263 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
     const SLUG = ${JSON.stringify(slug)};
     const PIN_KEY = 'manual_admin_pin_' + SLUG;
     const $ = (id) => document.getElementById(id);
+    let editingRowId = null;
 
     function escHtml(s) {
       return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    function getTodayIST() {
+      return new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+    }
+
     function getPin() { return localStorage.getItem(PIN_KEY) || ''; }
+
+    function setMsg(id, text, isErr) {
+      const el = $(id);
+      el.textContent = text;
+      el.className = isErr ? 'msg err' : 'msg';
+    }
+
+    function calcAnk(panna) {
+      if (!/^\\d{3}$/.test(panna)) return null;
+      return String((Number(panna[0]) + Number(panna[1]) + Number(panna[2])) % 10);
+    }
+
+    function isRedJodi(j) {
+      if (!/^\\d{2}$/.test(j)) return false;
+      return j[0] === j[1] || Math.abs(Number(j[0]) - Number(j[1])) === 5;
+    }
+
+    function autoCalcJodi() {
+      if (editingRowId) return;
+      const o = calcAnk($('resOpen').value.trim());
+      const c = calcAnk($('resClose').value.trim());
+      if (o !== null && c !== null) {
+        $('resJodi').value = o + c;
+      } else if (o !== null && ($('resClose').value.trim() === '' || $('resClose').value.trim() === '***')) {
+        $('resJodi').value = o + '*';
+      }
+    }
+
+    function renderPreview(cfg) {
+      const prev = $('livePreview');
+      prev.className = cfg.status === 'live' ? 'preview preview--live' : 'preview';
+      const st = $('prevStatus');
+      st.setAttribute('data-status', cfg.status || 'waiting');
+      st.textContent = cfg.status === 'live' ? 'LIVE' : cfg.status === 'closed' ? 'DECLARED' : 'WAITING';
+      $('prevTime').textContent = (cfg.openTimeDisplay || '') + ' – ' + (cfg.closeTimeDisplay || '') + ' · ' + (cfg.tradingDays || '');
+      $('prevNum').innerHTML = escHtml(cfg.open || '***') + '-<span class="j">' + escHtml(cfg.jodi || '**') + '</span>-' + escHtml(cfg.close || '***');
+    }
 
     async function api(path, method = 'GET', body = null) {
       const headers = { 'Content-Type': 'application/json' };
       const pin = getPin();
       if (pin) headers['X-Admin-Pin'] = pin;
       const res = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : null });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Request failed');
+      let data = {};
+      try { data = await res.json(); } catch {}
+      if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
       return data;
     }
 
     function renderTable(rows) {
+      $('rowCount').textContent = rows.length + (rows.length === 1 ? ' record' : ' records');
       const tb = $('tableBody');
       if (!rows.length) {
-        tb.innerHTML = '<tr><td colspan="5" style="color:#64748b;">No records yet.</td></tr>';
+        tb.innerHTML = '<tr><td colspan="5" style="color:#686865;padding:18px;">No records yet.</td></tr>';
         return;
       }
       tb.innerHTML = rows.map(r => \`
         <tr>
           <td>\${escHtml(r.date)}</td>
           <td>\${escHtml(r.open)}</td>
-          <td><strong>\${escHtml(r.jodi)}</strong></td>
+          <td class="\${isRedJodi(r.jodi) ? 'r' : ''}"><strong>\${escHtml(r.jodi)}</strong></td>
           <td>\${escHtml(r.close)}</td>
           <td>
-            <button class="edit" data-action="edit" data-id="\${escHtml(r.id)}" data-date="\${escHtml(r.date)}" data-open="\${escHtml(r.open)}" data-jodi="\${escHtml(r.jodi)}" data-close="\${escHtml(r.close)}">Edit</button>
-            <button class="del" data-action="delete" data-id="\${escHtml(r.id)}">Delete</button>
+            <button type="button" class="edit sm" data-action="edit" data-id="\${escHtml(r.id)}" data-date="\${escHtml(r.date)}" data-open="\${escHtml(r.open)}" data-jodi="\${escHtml(r.jodi)}" data-close="\${escHtml(r.close)}">Edit</button>
+            <button type="button" class="del sm" data-action="delete" data-id="\${escHtml(r.id)}" data-date="\${escHtml(r.date)}">Delete</button>
           </td>
         </tr>
       \`).join('');
     }
+
+    function exitEditMode() {
+      editingRowId = null;
+      $('editingBanner').classList.add('hidden');
+      $('saveResultBtn').textContent = 'Save Result & Add to Table';
+      $('resDate').value = getTodayIST();
+    }
+
+    $('cancelEditBtn').onclick = () => {
+      exitEditMode();
+      loadData();
+    };
+
+    $('resOpen').addEventListener('input', autoCalcJodi);
+    $('resClose').addEventListener('input', autoCalcJodi);
 
     $('tableBody').addEventListener('click', async (e) => {
       const btn = e.target.closest('button[data-action]');
       if (!btn) return;
       const action = btn.dataset.action;
       if (action === 'edit') {
-        const nOpen = prompt('Open:', btn.dataset.open); if (nOpen === null) return;
-        const nJodi = prompt('Jodi:', btn.dataset.jodi); if (nJodi === null) return;
-        const nClose = prompt('Close:', btn.dataset.close); if (nClose === null) return;
-        const data = await api('/api/manual/' + SLUG + '/table', 'POST', {
-          action: 'edit', id: btn.dataset.id, date: btn.dataset.date, open: nOpen, jodi: nJodi, close: nClose
-        });
-        renderTable(data.table || []);
+        editingRowId = btn.dataset.id;
+        $('resDate').value = btn.dataset.date;
+        $('resOpen').value = btn.dataset.open;
+        $('resJodi').value = btn.dataset.jodi;
+        $('resClose').value = btn.dataset.close;
+        $('editingText').textContent = 'Editing record for ' + btn.dataset.date;
+        $('editingBanner').classList.remove('hidden');
+        $('saveResultBtn').textContent = 'Update Table Row';
+        setMsg('tableMsg', '', false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (action === 'delete') {
-        if (!confirm('Delete this row?')) return;
-        const data = await api('/api/manual/' + SLUG + '/table', 'POST', { action: 'delete', id: btn.dataset.id });
-        renderTable(data.table || []);
+        if (!confirm('Delete record for ' + btn.dataset.date + '?')) return;
+        setMsg('tableMsg', 'Deleting...', false);
+        try {
+          const data = await api('/api/manual/' + SLUG + '/table', 'POST', { action: 'delete', id: btn.dataset.id });
+          if (data.config) renderPreview(data.config);
+          renderTable(data.table || []);
+          setMsg('tableMsg', 'Deleted record for ' + btn.dataset.date, false);
+        } catch (err) {
+          setMsg('tableMsg', 'Error: ' + err.message, true);
+        }
       }
     });
 
     async function loadData() {
       const data = await api('/api/manual/' + SLUG);
+      renderPreview(data.config);
       $('openTime').value = data.config.openTimeDisplay || '';
       $('closeTime').value = data.config.closeTimeDisplay || '';
       $('tradingDays').value = data.config.tradingDays || '';
       $('status').value = data.config.status || 'waiting';
-      $('resDate').value = new Date(Date.now() + 5.5*3600*1000).toISOString().slice(0,10);
+      if (!editingRowId) $('resDate').value = getTodayIST();
       $('resOpen').value = data.config.open || '***';
       $('resJodi').value = data.config.jodi || '**';
       $('resClose').value = data.config.close || '***';
       renderTable(data.table || []);
     }
 
-    $('unlockBtn').onclick = async () => {
+    function showDashboard() {
+      $('pinGate').classList.add('hidden');
+      $('dashboard').classList.remove('hidden');
+      $('lockBtn').classList.remove('hidden');
+    }
+
+    function lockDashboard() {
+      localStorage.removeItem(PIN_KEY);
+      $('pinInput').value = '';
+      $('pinGate').classList.remove('hidden');
+      $('dashboard').classList.add('hidden');
+      $('lockBtn').classList.add('hidden');
+      exitEditMode();
+    }
+
+    $('lockBtn').onclick = lockDashboard;
+
+    $('pinForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
       const pin = $('pinInput').value.trim();
       if (pin.length !== 4) { $('pinErr').textContent = 'Enter 4-digit PIN'; return; }
       localStorage.setItem(PIN_KEY, pin);
+      $('unlockBtn').disabled = true;
       try {
         await api('/api/manual/' + SLUG + '/verify', 'POST', {});
-        $('pinGate').classList.add('hidden');
-        $('dashboard').classList.remove('hidden');
+        showDashboard();
         $('pinErr').textContent = '';
         await loadData();
-      } catch (e) {
+      } catch {
         localStorage.removeItem(PIN_KEY);
         $('pinErr').textContent = 'Invalid PIN';
+      } finally {
+        $('unlockBtn').disabled = false;
       }
-    };
+    });
 
     $('saveTimingsBtn').onclick = async () => {
-      $('timingsMsg').textContent = 'Saving...';
+      const btn = $('saveTimingsBtn');
+      btn.disabled = true;
+      setMsg('timingsMsg', 'Saving...', false);
       try {
-        await api('/api/manual/' + SLUG + '/update', 'POST', {
+        const data = await api('/api/manual/' + SLUG + '/update', 'POST', {
           openTimeDisplay: $('openTime').value,
           closeTimeDisplay: $('closeTime').value,
           tradingDays: $('tradingDays').value,
           status: $('status').value,
-          saveToTable: false
+          saveToTable: false,
+          updateLive: true
         });
-        $('timingsMsg').textContent = 'Saved!';
-      } catch (e) {
-        $('timingsMsg').textContent = 'Error: ' + e.message;
+        renderPreview(data.config);
+        setMsg('timingsMsg', 'Saved!', false);
+      } catch (err) {
+        setMsg('timingsMsg', 'Error: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
       }
     };
 
     $('saveResultBtn').onclick = async () => {
-      $('resultMsg').textContent = 'Saving...';
+      const btn = $('saveResultBtn');
+      btn.disabled = true;
+      setMsg('resultMsg', 'Saving...', false);
+      const date = $('resDate').value.trim();
+      const open = $('resOpen').value.trim() || '***';
+      const jodi = $('resJodi').value.trim() || '**';
+      const close = $('resClose').value.trim() || '***';
+      try {
+        let data;
+        if (editingRowId) {
+          data = await api('/api/manual/' + SLUG + '/table', 'POST', {
+            action: 'edit', id: editingRowId, date, open, jodi, close
+          });
+          exitEditMode();
+          setMsg('resultMsg', 'Updated row for ' + date + '!', false);
+        } else {
+          data = await api('/api/manual/' + SLUG + '/update', 'POST', {
+            date, open, jodi, close,
+            status: $('status').value,
+            saveToTable: true
+          });
+          const isBackfill = date < getTodayIST();
+          setMsg('resultMsg', isBackfill ? 'Added to table for ' + date + '!' : 'Saved live & updated charts!', false);
+        }
+        if (data.config) renderPreview(data.config);
+        renderTable(data.table || []);
+      } catch (err) {
+        setMsg('resultMsg', 'Error: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    $('resetTodayBtn').onclick = async () => {
+      if (!confirm('Reset live homepage card to ***-**-*** (WAITING)? Your history table will NOT be deleted.')) return;
+      const btn = $('resetTodayBtn');
+      btn.disabled = true;
+      setMsg('resultMsg', 'Resetting...', false);
       try {
         const data = await api('/api/manual/' + SLUG + '/update', 'POST', {
-          date: $('resDate').value,
-          open: $('resOpen').value,
-          jodi: $('resJodi').value,
-          close: $('resClose').value,
-          status: $('status').value,
-          saveToTable: true
+          open: '***', jodi: '**', close: '***', status: 'waiting',
+          saveToTable: false, updateLive: true
         });
-        renderTable(data.table || []);
-        $('resultMsg').textContent = 'Saved & added to table!';
-      } catch (e) {
-        $('resultMsg').textContent = 'Error: ' + e.message;
+        renderPreview(data.config);
+        $('status').value = 'waiting';
+        $('resOpen').value = '***';
+        $('resJodi').value = '**';
+        $('resClose').value = '***';
+        setMsg('resultMsg', 'Live card reset to ***-**-***', false);
+      } catch (err) {
+        setMsg('resultMsg', 'Error: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
       }
     };
 
     if (getPin()) {
       api('/api/manual/' + SLUG + '/verify', 'POST', {}).then(() => {
-        $('pinGate').classList.add('hidden');
-        $('dashboard').classList.remove('hidden');
+        showDashboard();
         loadData();
       }).catch(() => localStorage.removeItem(PIN_KEY));
     }

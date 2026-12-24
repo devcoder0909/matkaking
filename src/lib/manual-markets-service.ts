@@ -97,39 +97,104 @@ export async function getManualMarket(
   return { config, table };
 }
 
+const VALID_STATUSES = new Set<ManualMarketConfig['status']>(['waiting', 'live', 'closed']);
+
+export function normalizeOpenClose(val: unknown): string | null {
+  const s = String(val ?? '').trim();
+  if (s === '' || s === '***') return '***';
+  if (/^\d{3}$/.test(s)) return s;
+  return null;
+}
+
+export function normalizeJodi(val: unknown): string | null {
+  const s = String(val ?? '').trim();
+  if (s === '' || s === '**') return '**';
+  if (/^\d\*$/.test(s) || /^\d{2}$/.test(s)) return s;
+  return null;
+}
+
+export function calcAnk(panna: string): string | null {
+  if (!/^\d{3}$/.test(panna)) return null;
+  const sum = Number(panna[0]) + Number(panna[1]) + Number(panna[2]);
+  return String(sum % 10);
+}
+
 export async function updateManualMarket(
   env: ManualMarketEnv,
   slug: string,
-  payload: Partial<ManualMarketConfig> & { saveToTable?: boolean; date?: string }
+  payload: Partial<ManualMarketConfig> & {
+    saveToTable?: boolean;
+    updateLive?: boolean;
+    date?: string;
+  }
 ): Promise<{ config: ManualMarketConfig; table: ManualTableRow[] }> {
   const kv = env.TELEGRAM_STATE_KV;
   const current = await getManualMarket(env, slug);
+  const now = new Date().toISOString();
+  const todayIST = getTodayIST();
+
+  const targetDate = payload.date?.trim() || todayIST;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(targetDate)) {
+    throw new Error('Date must be YYYY-MM-DD');
+  }
+
+  let openVal = current.config.open;
+  let jodiVal = current.config.jodi;
+  let closeVal = current.config.close;
+  const hasResultInput =
+    payload.open !== undefined || payload.jodi !== undefined || payload.close !== undefined;
+
+  if (payload.open !== undefined) {
+    const n = normalizeOpenClose(payload.open);
+    if (!n) throw new Error('Open must be 3 digits (e.g. 989) or ***');
+    openVal = n;
+  }
+  if (payload.jodi !== undefined) {
+    const n = normalizeJodi(payload.jodi);
+    if (!n) throw new Error('Jodi must be 2 digits (e.g. 60), 1 digit + * (e.g. 6*), or **');
+    jodiVal = n;
+  }
+  if (payload.close !== undefined) {
+    const n = normalizeOpenClose(payload.close);
+    if (!n) throw new Error('Close must be 3 digits (e.g. 888) or ***');
+    closeVal = n;
+  }
+
+  const nextStatus: ManualMarketConfig['status'] =
+    payload.status && VALID_STATUSES.has(payload.status)
+      ? payload.status
+      : current.config.status;
+
+  // Backfilling a past date should NOT overwrite today's live homepage card unless updateLive is explicitly true.
+  const shouldUpdateLive =
+    payload.updateLive !== undefined
+      ? payload.updateLive
+      : !hasResultInput || targetDate >= todayIST;
 
   const nextConfig: ManualMarketConfig = {
     ...current.config,
     openTimeDisplay: payload.openTimeDisplay?.trim() || current.config.openTimeDisplay,
     closeTimeDisplay: payload.closeTimeDisplay?.trim() || current.config.closeTimeDisplay,
     tradingDays: payload.tradingDays?.trim() || current.config.tradingDays,
-    open: payload.open !== undefined ? payload.open.trim() || '***' : current.config.open,
-    jodi: payload.jodi !== undefined ? payload.jodi.trim() || '**' : current.config.jodi,
-    close: payload.close !== undefined ? payload.close.trim() || '***' : current.config.close,
-    status: payload.status || current.config.status,
-    updatedAt: new Date().toISOString(),
+    open: shouldUpdateLive ? openVal : current.config.open,
+    jodi: shouldUpdateLive ? jodiVal : current.config.jodi,
+    close: shouldUpdateLive ? closeVal : current.config.close,
+    status: shouldUpdateLive ? nextStatus : current.config.status,
+    updatedAt: now,
   };
 
   let nextTable = [...current.table];
 
-  // Auto-save to table when result fields are updated
-  if (payload.saveToTable !== false && (payload.open !== undefined || payload.jodi !== undefined || payload.close !== undefined)) {
-    const targetDate = payload.date?.trim() || getTodayIST();
+  // Auto-save to table when result fields are updated (skip placeholder-only resets unless saveToTable=true explicitly)
+  if (payload.saveToTable !== false && hasResultInput) {
     const existingIdx = nextTable.findIndex((r) => r.date === targetDate);
     const row: ManualTableRow = {
       id: existingIdx >= 0 ? nextTable[existingIdx].id : `${targetDate}-${Date.now()}`,
       date: targetDate,
-      open: nextConfig.open,
-      jodi: nextConfig.jodi,
-      close: nextConfig.close,
-      updatedAt: nextConfig.updatedAt,
+      open: openVal,
+      jodi: jodiVal,
+      close: closeVal,
+      updatedAt: now,
     };
 
     if (existingIdx >= 0) {
@@ -155,45 +220,75 @@ export async function mutateManualTable(
   slug: string,
   action: 'add' | 'edit' | 'delete',
   rowInput: { id?: string; date?: string; open?: string; jodi?: string; close?: string }
-): Promise<ManualTableRow[]> {
+): Promise<{ config: ManualMarketConfig; table: ManualTableRow[] }> {
   const kv = env.TELEGRAM_STATE_KV;
-  const { table } = await getManualMarket(env, slug);
+  const { config, table } = await getManualMarket(env, slug);
   let nextTable = [...table];
+  let nextConfig = { ...config };
   const now = new Date().toISOString();
+  const todayIST = getTodayIST();
 
   if (action === 'delete' && rowInput.id) {
+    const target = nextTable.find((r) => r.id === rowInput.id);
     nextTable = nextTable.filter((r) => r.id !== rowInput.id);
+    // Keep live card in sync if today's row was deleted
+    if (target && target.date === todayIST) {
+      nextConfig = { ...nextConfig, open: '***', jodi: '**', close: '***', status: 'waiting', updatedAt: now };
+    }
   } else if (action === 'edit' && rowInput.id) {
     const idx = nextTable.findIndex((r) => r.id === rowInput.id);
-    if (idx >= 0) {
-      nextTable[idx] = {
-        ...nextTable[idx],
-        date: rowInput.date?.trim() || nextTable[idx].date,
-        open: rowInput.open?.trim() || '***',
-        jodi: rowInput.jodi?.trim() || '**',
-        close: rowInput.close?.trim() || '***',
-        updatedAt: now,
-      };
+    if (idx < 0) throw new Error('Row not found');
+    const date = rowInput.date?.trim() || nextTable[idx].date;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Date must be YYYY-MM-DD');
+    const open = normalizeOpenClose(rowInput.open ?? nextTable[idx].open);
+    const jodi = normalizeJodi(rowInput.jodi ?? nextTable[idx].jodi);
+    const close = normalizeOpenClose(rowInput.close ?? nextTable[idx].close);
+    if (!open) throw new Error('Open must be 3 digits (e.g. 989) or ***');
+    if (!jodi) throw new Error('Jodi must be 2 digits (e.g. 60), 1 digit + * (e.g. 6*), or **');
+    if (!close) throw new Error('Close must be 3 digits (e.g. 888) or ***');
+
+    nextTable[idx] = { ...nextTable[idx], date, open, jodi, close, updatedAt: now };
+    // Keep live card in sync if today's row was edited
+    if (date === todayIST) {
+      nextConfig = { ...nextConfig, open, jodi, close, updatedAt: now };
     }
   } else if (action === 'add') {
-    const date = rowInput.date?.trim() || getTodayIST();
-    nextTable.unshift({
-      id: `${date}-${Date.now()}`,
+    const date = rowInput.date?.trim() || todayIST;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Date must be YYYY-MM-DD');
+    const open = normalizeOpenClose(rowInput.open);
+    const jodi = normalizeJodi(rowInput.jodi);
+    const close = normalizeOpenClose(rowInput.close);
+    if (!open || !jodi || !close) {
+      throw new Error('Invalid Open/Jodi/Close format');
+    }
+    const existingIdx = nextTable.findIndex((r) => r.date === date);
+    const row: ManualTableRow = {
+      id: existingIdx >= 0 ? nextTable[existingIdx].id : `${date}-${Date.now()}`,
       date,
-      open: rowInput.open?.trim() || '***',
-      jodi: rowInput.jodi?.trim() || '**',
-      close: rowInput.close?.trim() || '***',
+      open,
+      jodi,
+      close,
       updatedAt: now,
-    });
+    };
+    if (existingIdx >= 0) nextTable[existingIdx] = row;
+    else nextTable.unshift(row);
+    if (date === todayIST) {
+      nextConfig = { ...nextConfig, open, jodi, close, updatedAt: now };
+    }
+  } else {
+    throw new Error('Invalid table action');
   }
 
   nextTable.sort((a, b) => b.date.localeCompare(a.date));
 
   if (kv) {
-    await kv.put(tableKey(slug), JSON.stringify(nextTable));
+    await Promise.all([
+      kv.put(configKey(slug), JSON.stringify(nextConfig)),
+      kv.put(tableKey(slug), JSON.stringify(nextTable)),
+    ]);
   }
 
-  return nextTable;
+  return { config: nextConfig, table: nextTable };
 }
 
 function escapeCell(s: string): string {

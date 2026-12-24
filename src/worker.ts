@@ -444,6 +444,7 @@ export default {
         headers: {
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+          'X-Robots-Tag': 'noindex, nofollow',
         },
       });
     }
@@ -454,6 +455,7 @@ export default {
       const jsonHeaders = {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+        'X-Robots-Tag': 'noindex, nofollow',
       };
 
       if (url.pathname === `/api/manual/${slug}` && request.method === 'GET') {
@@ -472,23 +474,28 @@ export default {
         return new Response(JSON.stringify({ ok: true }), { status: 200, headers: jsonHeaders });
       }
 
-      if (url.pathname === `/api/manual/${slug}/update` && request.method === 'POST') {
-        const body = (await request.json()) as Record<string, unknown>;
-        const data = await updateManualMarket(env, slug, body);
-        return new Response(JSON.stringify(data), { status: 200, headers: jsonHeaders });
-      }
+      try {
+        if (url.pathname === `/api/manual/${slug}/update` && request.method === 'POST') {
+          const body = (await request.json()) as Record<string, unknown>;
+          const data = await updateManualMarket(env, slug, body);
+          return new Response(JSON.stringify(data), { status: 200, headers: jsonHeaders });
+        }
 
-      if (url.pathname === `/api/manual/${slug}/table` && request.method === 'POST') {
-        const body = (await request.json()) as {
-          action: 'add' | 'edit' | 'delete';
-          id?: string;
-          date?: string;
-          open?: string;
-          jodi?: string;
-          close?: string;
-        };
-        const table = await mutateManualTable(env, slug, body.action, body);
-        return new Response(JSON.stringify({ table }), { status: 200, headers: jsonHeaders });
+        if (url.pathname === `/api/manual/${slug}/table` && request.method === 'POST') {
+          const body = (await request.json()) as {
+            action: 'add' | 'edit' | 'delete';
+            id?: string;
+            date?: string;
+            open?: string;
+            jodi?: string;
+            close?: string;
+          };
+          const data = await mutateManualTable(env, slug, body.action, body);
+          return new Response(JSON.stringify(data), { status: 200, headers: jsonHeaders });
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Invalid request';
+        return new Response(JSON.stringify({ error: msg }), { status: 400, headers: jsonHeaders });
       }
 
       return new Response(JSON.stringify({ error: 'Not found' }), { status: 404, headers: jsonHeaders });
