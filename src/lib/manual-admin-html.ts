@@ -184,7 +184,6 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
       <div class="card">
         <h2>
           <span>Change / Create New Password (4-Digit PIN)</span>
-          <span class="card-sub">Saved securely in Cloudflare KV</span>
         </h2>
         <form id="pinChangeForm">
           <div class="grid">
