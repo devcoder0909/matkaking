@@ -1,0 +1,153 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PageHeader from '../components/PageHeader.astro';
+import QuickNav from '../components/QuickNav.astro';
+import { CHART_BASE_URLS, PILLAR_URLS, SITE } from '../config';
+import { buildPageSchemaGraph } from '../utils/schema';
+
+const title = 'Jodi Chart vs Panel Chart | Format & Reading Guide';
+const description =
+  'Compare Jodi Chart vs Panel (Patti) Chart side by side with 123-67-456 examples, weekly Mon-Sun layouts, red pair rules, and links to 182+ free charts.';
+const canonical = `${SITE.url}/jodi-chart-vs-panel-chart/`;
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Jodi Charts', href: PILLAR_URLS.jodiHub },
+  { label: 'Jodi Chart vs Panel Chart' },
+];
+
+const faqs = [
+  {
+    question: 'What is the main difference between a Jodi Chart and a Panel Chart?',
+    answer:
+      'A Jodi Chart shows only the 2-digit daily pair (00–99) combining Open Ank and Close Ank. A Panel (Patti) Chart shows the complete 3-digit Open Panna, middle 2-digit Jodi, and 3-digit Close Panna for every trading day.',
+  },
+  {
+    question: 'Which chart is better for checking historical Satta Matka patterns?',
+    answer:
+      'Use the Jodi Chart for fast scanning of repeated pairs, double numbers (00–99), and cut/half pairs across months. Use the Panel Chart whenever you need exact 3-digit Single, Double, or Triple Panna history and modulo-10 verification.',
+  },
+  {
+    question: 'Why are some numbers highlighted in red on both charts?',
+    answer:
+      'Red highlighting marks double Jodis (00, 11, 22, 33, 44, 55, 66, 77, 88, 99) and cut/half pairs whose digits differ by 5 (05, 50, 16, 61, 27, 72, 38, 83, 49, 94).',
+  },
+];
+
+const schemaGraph = buildPageSchemaGraph({
+  title,
+  description,
+  canonical,
+  pageType: 'WebPage',
+  breadcrumbs,
+  faqs,
+});
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} schemas={[schemaGraph]}>
+  <Header />
+
+  <main class="container">
+    <PageHeader
+      breadcrumbs={breadcrumbs}
+      eyebrow="CHART FORMAT COMPARISON"
+      title="Jodi Chart vs Panel (Patti) Chart"
+      description="Clear side-by-side comparison of 2-digit Jodi records and 3-digit Panel Patti archives using real Matka notation."
+      compact={true}
+    >
+      <div class="btn-row" slot="actions" style="margin-top:0;">
+        <a class="btn btn--primary" href={PILLAR_URLS.jodiHub}>Browse Jodi Charts</a>
+        <a class="btn" href={PILLAR_URLS.panelHub}>Browse Panel Charts</a>
+      </div>
+    </PageHeader>
+
+    <QuickNav />
+
+    <section class="info-card" style="margin-bottom:18px;">
+      <h2>Side-by-Side Feature Matrix</h2>
+      <div class="table-wrap">
+        <table class="data-table data-table--wide">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Jodi Chart</th>
+              <th>Panel (Patti) Chart</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Data Shown Per Day</th>
+              <td>2-digit Jodi only (<code>67</code>)</td>
+              <td>Full 8-char record (<code>123 - 67 - 456</code>)</td>
+            </tr>
+            <tr>
+              <th>Weekly Grid Layout</th>
+              <td>5, 6, or 7 day columns (Mon–Sun)</td>
+              <td>Date range + 3 sub-columns per day</td>
+            </tr>
+            <tr>
+              <th>Best Use Case</th>
+              <td>Fast pair frequency, double &amp; cut-pair scanning</td>
+              <td>Panna/Patti lookup &amp; Open–Close sum verification</td>
+            </tr>
+            <tr>
+              <th>Red Pair Highlighting</th>
+              <td>Yes (double &amp; ±5 cut pairs)</td>
+              <td>Yes (entire Open–Jodi–Close cell)</td>
+            </tr>
+            <tr>
+              <th>Mobile Zero-Scroll Fit</th>
+              <td>Yes (fluid column widths)</td>
+              <td>Yes (clamped vertical Panna stacks)</td>
+            </tr>
+            <tr>
+              <th>Archive Span</th>
+              <td>Up to 2012–2026 on flagship draws</td>
+              <td>Up to 2012–2026 on flagship draws</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="prose-section">
+      <h2>Example Walkthrough: <code>123-67-456</code></h2>
+      <p>
+        Suppose a draw declares <strong><code>123-67-456</code></strong>. Using standard modulo-10 arithmetic:
+      </p>
+      <ul>
+        <li><strong>Open Panna:</strong> <code>123</code> → sum <code>1 + 2 + 3 = 6</code> → Open Ank <strong><code>6</code></strong>.</li>
+        <li><strong>Close Panna:</strong> <code>456</code> → sum <code>4 + 5 + 6 = 15</code> → last digit Close Ank <strong><code>5</code></strong> (or <code>7</code> when Close sum ends in <code>7</code>, e.g., <code>269 → 17 → 7</code>).</li>
+        <li><strong>On a Jodi Chart:</strong> only the 2-digit middle pair <strong><code>67</code></strong> appears in that weekday box.</li>
+        <li><strong>On a Panel Chart:</strong> the Open Panna (<code>123</code>) stacks vertically on the left, bold <strong><code>67</code></strong> sits in the center, and the Close Panna stacks vertically on the right.</li>
+      </ul>
+      <p>
+        Learn the complete calculation in <a href={PILLAR_URLS.howToRead}>How to Read Matka Result</a> or browse all 220 Single, Double, and Triple combinations in the <a href={PILLAR_URLS.pannaGuide}>220 Matka Panna Patti Chart</a>.
+      </p>
+
+      <h2>Jump to Top Jodi &amp; Panel Charts</h2>
+      <div class="link-grid" style="margin-top:0.75rem;">
+        <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/kalyan/`}>Kalyan Jodi Chart <span>6-day archive &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart <span>Since 2012 &rarr;</span></a>
+        <a class="link-pill" href="/jodi-chart/mh13-main-bazar/">MH13 MAIN BAZAR Jodi Chart <span>7-day record &rarr;</span></a>
+        <a class="link-pill" href="/panel-chart/mh13-main-bazar/">MH13 MAIN BAZAR Panel Chart <span>Weekly Patti &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/main-bazar/`}>Main Bazar Jodi Chart <span>5-day night &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Night Panel Chart <span>5-day night &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/sridevi/`}>Sridevi Panel Chart <span>7-day morning &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/milan-day/`}>Milan Day Panel Chart <span>6-day day &rarr;</span></a>
+      </div>
+
+      <h2>Frequently Asked Questions</h2>
+      {faqs.map((faq) => (
+        <div style="margin-top:0.75rem;">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>

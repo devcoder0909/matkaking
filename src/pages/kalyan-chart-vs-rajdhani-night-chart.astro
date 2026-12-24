@@ -1,0 +1,148 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PageHeader from '../components/PageHeader.astro';
+import QuickNav from '../components/QuickNav.astro';
+import { CHART_BASE_URLS, PILLAR_URLS, SITE } from '../config';
+import { getMarketBySlug, getMarketUrl, getScheduleDaysLabel } from '../data/markets';
+import { buildPageSchemaGraph } from '../utils/schema';
+
+const title = 'Kalyan Chart vs Rajdhani Night Chart | Timings & Days';
+const description =
+  'Side-by-side Kalyan Chart vs Rajdhani Night Chart comparison covering IST open-close timings, 6-day vs 5-day schedules, archive depth, and live links.';
+const canonical = `${SITE.url}/kalyan-chart-vs-rajdhani-night-chart/`;
+
+const kalyan = getMarketBySlug('kalyan');
+const rajdhaniNight = getMarketBySlug('rajdhani-night');
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Panel Charts', href: PILLAR_URLS.panelHub },
+  { label: 'Kalyan vs Rajdhani Night Chart' },
+];
+
+const faqs = [
+  {
+    question: 'What is the schedule difference between Kalyan and Rajdhani Night?',
+    answer: `Kalyan runs in the Day session (${kalyan?.openTimeDisplay || '3:45 PM'} – ${kalyan?.closeTimeDisplay || '5:45 PM'} IST, ${getScheduleDaysLabel(kalyan?.tradingDays ?? 6)}), while Rajdhani Night runs in the Night session (${rajdhaniNight?.openTimeDisplay || '9:35 PM'} – ${rajdhaniNight?.closeTimeDisplay || '11:45 PM'} IST, ${getScheduleDaysLabel(rajdhaniNight?.tradingDays ?? 5)}).`,
+  },
+  {
+    question: 'Why do readers compare Kalyan Chart and Rajdhani Night Chart together?',
+    answer:
+      'Both are flagship weekday-structured draws with multi-year Jodi and Panel archives. Viewing Day (Kalyan) and Night (Rajdhani Night) records side by side helps verify weekday rhythms, gaps, and Cut/Final Ank transitions cleanly.',
+  },
+  {
+    question: 'Are both charts free without login?',
+    answer:
+      'Yes. Full Jodi and Panel Patti records for Kalyan, Rajdhani Night, Main Bazar, and 180+ other draws are 100% free with no account required.',
+  },
+];
+
+const schemaGraph = buildPageSchemaGraph({
+  title,
+  description,
+  canonical,
+  pageType: 'WebPage',
+  breadcrumbs,
+  faqs,
+});
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} schemas={[schemaGraph]}>
+  <Header />
+
+  <main class="container">
+    <PageHeader
+      breadcrumbs={breadcrumbs}
+      eyebrow="FLAGSHIP MARKET COMPARISON"
+      title="Kalyan Chart vs Rajdhani Night Chart"
+      description="Compare IST open–close windows, weekly trading days, chart layouts, and direct archive links for two of India's most tracked Matka draws."
+      compact={true}
+    >
+      <div class="btn-row" slot="actions" style="margin-top:0;">
+        <a class="btn btn--primary" href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart</a>
+        <a class="btn" href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Night Chart</a>
+      </div>
+    </PageHeader>
+
+    <QuickNav />
+
+    <section class="info-card" style="margin-bottom:18px;">
+      <h2>Schedule &amp; Archive Comparison</h2>
+      <div class="table-wrap">
+        <table class="data-table data-table--wide">
+          <thead>
+            <tr>
+              <th>Attribute</th>
+              <th>Kalyan</th>
+              <th>Rajdhani Night</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Daily Session</th>
+              <td>Day Market</td>
+              <td>Night Market</td>
+            </tr>
+            <tr>
+              <th>Open – Close (IST)</th>
+              <td>{kalyan?.openTimeDisplay || '3:45 PM'} – {kalyan?.closeTimeDisplay || '5:45 PM'}</td>
+              <td>{rajdhaniNight?.openTimeDisplay || '9:35 PM'} – {rajdhaniNight?.closeTimeDisplay || '11:45 PM'}</td>
+            </tr>
+            <tr>
+              <th>Weekly Schedule</th>
+              <td>{getScheduleDaysLabel(kalyan?.tradingDays ?? 6)}</td>
+              <td>{getScheduleDaysLabel(rajdhaniNight?.tradingDays ?? 5)}</td>
+            </tr>
+            <tr>
+              <th>Draw Duration</th>
+              <td>2 hr</td>
+              <td>2 hr 10 min</td>
+            </tr>
+            <tr>
+              <th>Chart Coverage</th>
+              <td>Jodi &amp; Panel{kalyan?.chartSince ? ` (since ${kalyan.chartSince})` : ''}</td>
+              <td>Jodi &amp; Panel{rajdhaniNight?.chartSince ? ` (since ${rajdhaniNight.chartSince})` : ''}</td>
+            </tr>
+            <tr>
+              <th>Live Result Page</th>
+              <td><a href={getMarketUrl('kalyan')}>Kalyan Result Today</a></td>
+              <td><a href={getMarketUrl('rajdhani-night')}>Rajdhani Night Result</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="prose-section">
+      <h2>How to Use Kalyan &amp; Rajdhani Night Together</h2>
+      <p>
+        Notice that <strong>Kalyan</strong> runs on <strong>6 days</strong> (Monday–Saturday) while <strong>Rajdhani Night</strong> runs on <strong>5 days</strong> (Monday–Friday). When comparing weekly rows, align Monday through Friday directly and account for Kalyan's extra Saturday column so you never misread date ranges across weeks.
+      </p>
+      <p>
+        New to reading 3-digit Pannas and 2-digit Jodis? Start with <a href="/jodi-chart-vs-panel-chart/">Jodi Chart vs Panel Chart</a>, check today's statistical OTC forecast on <a href={PILLAR_URLS.guessing}>Matka Guessing Today 143</a>, or view all 188+ IST slots on the <a href={PILLAR_URLS.timetable}>Satta Matka Time Table</a>.
+      </p>
+
+      <h2>Direct Links</h2>
+      <div class="link-grid" style="margin-top:0.75rem;">
+        <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/kalyan/`}>Kalyan Jodi Chart <span>6-day record &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart <span>Full Patti archive &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/rajdhani-night/`}>Rajdhani Night Jodi Chart <span>5-day record &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Night Panel Chart <span>Full Patti archive &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/main-bazar/`}>Main Bazar Panel Chart <span>Night comparison &rarr;</span></a>
+        <a class="link-pill" href="/mh13-main-bazar-result/">MH13 MAIN BAZAR <span>4:00 PM – 6:00 PM &amp; Lottery</span></a>
+      </div>
+
+      <h2>Frequently Asked Questions</h2>
+      {faqs.map((faq) => (
+        <div style="margin-top:0.75rem;">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>

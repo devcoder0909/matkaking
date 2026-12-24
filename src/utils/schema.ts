@@ -1,4 +1,4 @@
-import { SITE } from '../config';
+import { SITE, TELEGRAM_CHANNEL_URL } from '../config';
 
 export interface BreadcrumbItem {
   label: string;
@@ -56,6 +56,13 @@ export function generateOrganizationNode() {
       url: `${SITE.url}/og-default.png`,
       width: 1200,
       height: 630,
+    },
+    sameAs: [TELEGRAM_CHANNEL_URL, 'https://t.me/MRTS777'],
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      url: 'https://t.me/MRTS777',
+      availableLanguage: ['English', 'Hindi', 'Gujarati', 'Telugu'],
     },
   };
 }

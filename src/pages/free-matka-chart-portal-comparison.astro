@@ -1,0 +1,149 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PageHeader from '../components/PageHeader.astro';
+import QuickNav from '../components/QuickNav.astro';
+import { PILLAR_URLS, SITE, TELEGRAM_CHANNEL_URL } from '../config';
+import { buildPageSchemaGraph } from '../utils/schema';
+
+const title = 'Free DPBoss Alternative | Matka Chart Portal Comparison';
+const description =
+  'Objective comparison of what makes a fast, free Matka result & DPBoss alternative: zero-login charts, mobile fit, edge SSR speed, and transparent guides.';
+const canonical = `${SITE.url}/free-matka-chart-portal-comparison/`;
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'All Markets', href: PILLAR_URLS.markets },
+  { label: 'Free DPBoss Alternative Comparison' },
+];
+
+const faqs = [
+  {
+    question: 'What makes a reliable free alternative to ad-heavy DPBoss portals?',
+    answer:
+      'Look for fast HTTPS delivery, live IST results visible immediately without waiting on popups, mobile-friendly Jodi and Panel tables with zero horizontal scrolling, clear waiting vs declared statuses, and zero login or paid fix-game demands.',
+  },
+  {
+    question: 'Is SattaMatkaResult.online completely free with no login?',
+    answer:
+      'Yes. All 189 live market boards, historical Jodi and Panel charts, the 220 Panna reference, and daily statistical OTC/143 summaries are 100% free with no account registration required.',
+  },
+  {
+    question: 'Does SattaMatkaResult.online sell paid leaks or fix numbers?',
+    answer:
+      'No. All Final Ank and OTC summaries on this site are transparent statistical observations calculated from historical weekday chart archives strictly for informational reference.',
+  },
+];
+
+const schemaGraph = buildPageSchemaGraph({
+  title,
+  description,
+  canonical,
+  pageType: 'WebPage',
+  breadcrumbs,
+  faqs,
+});
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} schemas={[schemaGraph]}>
+  <Header />
+
+  <main class="container">
+    <PageHeader
+      breadcrumbs={breadcrumbs}
+      eyebrow="PORTAL FEATURE CHECKLIST · AS OF DECEMBER 2026"
+      title="Free DPBoss Alternative & Matka Portal Comparison"
+      description="Compare objective usability, speed, security, and chart-formatting criteria when choosing a free live Satta Matka result and chart portal."
+      compact={true}
+    >
+      <div class="btn-row" slot="actions" style="margin-top:0;">
+        <a class="btn btn--primary" href="/">View Live Results</a>
+        <a class="btn" href={PILLAR_URLS.panelHub}>Browse Panel Charts</a>
+      </div>
+    </PageHeader>
+
+    <QuickNav />
+
+    <section class="info-card" style="margin-bottom:18px;">
+      <h2>Objective Feature Matrix (As of December 2026)</h2>
+      <div class="table-wrap">
+        <table class="data-table data-table--wide">
+          <thead>
+            <tr>
+              <th>Criterion</th>
+              <th>SattaMatkaResult.online</th>
+              <th>Typical Legacy Ad-Heavy Portals</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Account / Login Required</th>
+              <td>No — 100% free</td>
+              <td>Often prompts Telegram/WhatsApp sign-ups</td>
+            </tr>
+            <tr>
+              <th>Live HTML Delivery</th>
+              <td>Edge SSR hydrated (visible in initial HTML)</td>
+              <td>Frequently delayed client scripts or static reloads</td>
+            </tr>
+            <tr>
+              <th>Mobile Jodi &amp; Panel Fit</th>
+              <td>Zero horizontal scroll (5, 6, &amp; 7-day normalized headers)</td>
+              <td>Wide fixed tables requiring pinch-zoom or side scroll</td>
+            </tr>
+            <tr>
+              <th>Pending Market Status</th>
+              <td>Clear <code>WAITING</code> (<code>***-**-***</code>) vs <code>LIVE</code> vs <code>DECLARED</code></td>
+              <td>Often leaves stale previous-day values unlabelled</td>
+            </tr>
+            <tr>
+              <th>Security &amp; Transport</th>
+              <td>HTTPS, HSTS, strict CSP, no third-party ad popups</td>
+              <td>Often aggressive pop-unders or external redirects</td>
+            </tr>
+            <tr>
+              <th>Guessing Transparency</th>
+              <td>Statistical weekday frequency — zero paid "fix" promises</td>
+              <td>Often advertises paid VIP guessing groups</td>
+            </tr>
+            <tr>
+              <th>Regional Language FAQs</th>
+              <td>English, Hindi, Gujarati &amp; Telugu summaries</td>
+              <td>Usually English-only</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:8px;">
+        <em>Note:</em> This matrix compares verified features of SattaMatkaResult.online against common patterns observed across legacy result portals as of December 2026 — it makes no claims about any single named third-party website.
+      </p>
+    </section>
+
+    <section class="prose-section">
+      <h2>What to Verify Before Bookmarking Any Matka Chart Portal</h2>
+      <ul>
+        <li><strong>Header &amp; Column Alignment:</strong> Confirm 5-day (e.g., Rajdhani Night), 6-day (e.g., Kalyan), and 7-day (e.g., Sridevi, MH13 MAIN BAZAR) tables display accurate <code>Mon–Sun</code> columns without phantom blank days.</li>
+        <li><strong>Honest Waiting Indicators:</strong> Always verify the timestamp and status pill so yesterday's result is never mistaken for today's live draw.</li>
+        <li><strong>Zero Paid Promises:</strong> Avoid any portal promising guaranteed paid "100% fix leak" numbers.</li>
+      </ul>
+
+      <div class="link-grid" style="margin-top:0.75rem;">
+        <a class="link-pill" href="/jodi-chart-vs-panel-chart/">Jodi Chart vs Panel Chart <span>Format guide &rarr;</span></a>
+        <a class="link-pill" href="/kalyan-chart-vs-rajdhani-night-chart/">Kalyan vs Rajdhani Chart <span>Schedule comparison &rarr;</span></a>
+        <a class="link-pill" href={PILLAR_URLS.timetable}>Full IST Time Table <span>188+ slots &rarr;</span></a>
+        <a class="link-pill" href={TELEGRAM_CHANNEL_URL} target="_blank" rel="noopener noreferrer">Official Telegram Channel <span>Free alerts &rarr;</span></a>
+      </div>
+
+      <h2>Frequently Asked Questions</h2>
+      {faqs.map((faq) => (
+        <div style="margin-top:0.75rem;">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>

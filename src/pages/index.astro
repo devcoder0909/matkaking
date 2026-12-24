@@ -229,8 +229,15 @@ const schemaGraph = buildPageSchemaGraph({
           <span class="lucky-col-title">Final Ank</span>
           <div class="final-ank-viewport" tabindex="0" aria-label="Auto-scrolling Final Ank predictions">
             <div class="final-ank-track" id="final-ank-track">
-              {[...homePredictions.predictions, ...homePredictions.predictions].map((p) => (
+              {homePredictions.predictions.map((p) => (
                 <a class="final-ank-item" href={getMarketUrl(p.slug)}>
+                  <span>{p.name.toUpperCase()}</span>
+                  <span>-</span>
+                  <span class="final-ank-digit">{p.lockedOpenAnk ? (p.closeAnks[0] || p.otc[0]) : p.otc[0]}</span>
+                </a>
+              ))}
+              {homePredictions.predictions.map((p) => (
+                <a class="final-ank-item" href={getMarketUrl(p.slug)} aria-hidden="true" tabindex="-1">
                   <span>{p.name.toUpperCase()}</span>
                   <span>-</span>
                   <span class="final-ank-digit">{p.lockedOpenAnk ? (p.closeAnks[0] || p.otc[0]) : p.otc[0]}</span>
@@ -289,8 +296,25 @@ const schemaGraph = buildPageSchemaGraph({
 
       <div class="pred-marquee-viewport" tabindex="0" aria-label="Auto-scrolling market predictions">
         <div class="pred-marquee-track" id="home-pred-marquee">
-          {[...homePredictions.predictions, ...homePredictions.predictions].map((p) => (
+          {homePredictions.predictions.map((p) => (
             <a class="pred-scroll-card" href={PILLAR_URLS.guessing} data-scroll-pred={p.slug}>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span class="pred-scroll-card__title">{p.name}</span>
+                <span class="status-indicator" data-spred-status={p.slug} data-status={p.status}>
+                  <span class="status-text">OTC</span>
+                </span>
+              </div>
+              <span class="pred-scroll-card__time">{p.openTimeDisplay} – {p.closeTimeDisplay} IST</span>
+              <div class="pred-pills" data-spred-otc={p.slug}>
+                {p.otc.map((d) => <span class="pred-pill pred-pill--otc pred-pill--sm">{d}</span>)}
+              </div>
+              <div class="pred-pills" data-spred-jodis={p.slug}>
+                {p.jodis.slice(0, 4).map((j) => <span class="pred-pill pred-pill--sm">{j}</span>)}
+              </div>
+            </a>
+          ))}
+          {homePredictions.predictions.map((p) => (
+            <a class="pred-scroll-card" href={PILLAR_URLS.guessing} data-scroll-pred={p.slug} aria-hidden="true" tabindex="-1">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
                 <span class="pred-scroll-card__title">{p.name}</span>
                 <span class="status-indicator" data-spred-status={p.slug} data-status={p.status}>
@@ -351,6 +375,9 @@ const schemaGraph = buildPageSchemaGraph({
         <a class="link-pill" href="/mh13-main-bazar-result/">MH13 MAIN BAZAR <span>4:00 PM – 6:00 PM &amp; Lottery</span></a>
         <a class="link-pill" href="/jodi-chart/mh13-main-bazar/">MH13 MAIN BAZAR Jodi Chart <span>7-day record &rarr;</span></a>
         <a class="link-pill" href="/panel-chart/mh13-main-bazar/">MH13 MAIN BAZAR Panel Chart <span>Patti archive &rarr;</span></a>
+        <a class="link-pill" href="/jodi-chart-vs-panel-chart/">Jodi Chart vs Panel Chart <span>Side-by-side guide &rarr;</span></a>
+        <a class="link-pill" href="/kalyan-chart-vs-rajdhani-night-chart/">Kalyan vs Rajdhani Chart <span>Timing &amp; days &rarr;</span></a>
+        <a class="link-pill" href="/free-matka-chart-portal-comparison/">Free DPBoss Alternative <span>Portal comparison &rarr;</span></a>
       </div>
     </section>
 
