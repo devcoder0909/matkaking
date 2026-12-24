@@ -330,6 +330,12 @@ export async function publishMorningPredictionsDigest(
               { text: '🌐 Live Results', url: `${SITE_URL}/` },
               { text: '📊 Jodi & Panel Charts', url: `${SITE_URL}/jodi-chart/` },
             ],
+            [
+              {
+                text: '🔍 Find Us on Google',
+                url: 'https://www.google.com/search?q=site%3Asattamatkaresult.online+kalyan+guessing',
+              },
+            ],
           ],
         },
       }),

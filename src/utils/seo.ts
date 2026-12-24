@@ -293,8 +293,8 @@ export function getChartTitle(market: Market, type: 'jodi' | 'panel'): string {
             `${market.name} Panel Chart`,
           ],
           [
-            `${market.name} Patti Chart | ${market.tradingDays}-Day Panel History`,
-            `${market.name} Patti Chart | Weekly Panel History`,
+            `${market.name} Panel Chart | ${market.tradingDays}-Day Patti History`,
+            `${market.name} Panel Chart | Weekly Patti History`,
             `${market.name} Panel Chart | Weekly Archive`,
             `${market.name} Panel Table`,
             `${market.name} Panel Chart`,
