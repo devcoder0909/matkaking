@@ -250,6 +250,53 @@ export async function restoreManualBackup(
   return { config: nextConfig, table: validatedTable };
 }
 
+function deriveStatusFromResult(
+  open: string,
+  close: string,
+  fallback: ManualMarketConfig['status'] = 'waiting'
+): ManualMarketConfig['status'] {
+  const hasOpen = /^\d{3}$/.test(open);
+  const hasClose = /^\d{3}$/.test(close);
+  if (hasOpen && hasClose) return 'closed';
+  if (hasOpen) return 'live';
+  return fallback;
+}
+
+function isEmptyResult(r: { open: string; jodi: string; close: string }): boolean {
+  return r.open === '***' && r.jodi === '**' && r.close === '***';
+}
+
+function dedupeAndSortTable(rows: ManualTableRow[]): ManualTableRow[] {
+  const byDate = new Map<string, ManualTableRow>();
+  for (const r of rows) {
+    if (!r || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) continue;
+    const prev = byDate.get(r.date);
+    if (!prev || (r.updatedAt || '') >= (prev.updatedAt || '')) {
+      byDate.set(r.date, r);
+    }
+  }
+  return Array.from(byDate.values()).sort((a, b) => b.date.localeCompare(a.date));
+}
+
+function syncConfigWithLatestRow(
+  config: ManualMarketConfig,
+  table: ManualTableRow[],
+  now: string
+): ManualMarketConfig {
+  const latest = table.find((r) => !isEmptyResult(r));
+  if (!latest) {
+    return { ...config, open: '***', jodi: '**', close: '***', status: 'waiting', updatedAt: now };
+  }
+  return {
+    ...config,
+    open: latest.open,
+    jodi: latest.jodi,
+    close: latest.close,
+    status: deriveStatusFromResult(latest.open, latest.close, config.status),
+    updatedAt: now,
+  };
+}
+
 export async function getManualMarket(
   env: ManualMarketEnv,
   slug = 'mh13-main-bazar'
@@ -280,9 +327,23 @@ export async function getManualMarket(
   if (typeof rawTable === 'string' && rawTable) {
     try {
       const parsed = JSON.parse(rawTable);
-      if (Array.isArray(parsed)) table = parsed;
+      if (Array.isArray(parsed)) table = dedupeAndSortTable(parsed);
     } catch {
       // fallback to empty
+    }
+  }
+
+  // Keep declared result visible on homepage, market, jodi, and panel pages until updated or deleted.
+  if (isEmptyResult(config) && table.length > 0) {
+    const latest = table.find((r) => !isEmptyResult(r));
+    if (latest) {
+      config = {
+        ...config,
+        open: latest.open,
+        jodi: latest.jodi,
+        close: latest.close,
+        status: deriveStatusFromResult(latest.open, latest.close, 'closed'),
+      };
     }
   }
 
@@ -396,21 +457,12 @@ export async function updateManualMarket(
     nextLotteryStatus = 'waiting';
   }
 
-  // Backfilling a past date should NOT overwrite today's live homepage card unless updateLive is explicitly true.
-  const shouldUpdateLive =
-    payload.updateLive !== undefined
-      ? payload.updateLive
-      : !hasResultInput || targetDate >= todayIST;
-
-  const nextConfig: ManualMarketConfig = {
+  let nextTable = dedupeAndSortTable(current.table);
+  let nextConfig: ManualMarketConfig = {
     ...current.config,
     openTimeDisplay: payload.openTimeDisplay?.trim() || current.config.openTimeDisplay,
     closeTimeDisplay: payload.closeTimeDisplay?.trim() || current.config.closeTimeDisplay,
     tradingDays: payload.tradingDays?.trim() || current.config.tradingDays,
-    open: shouldUpdateLive ? openVal : current.config.open,
-    jodi: shouldUpdateLive ? jodiVal : current.config.jodi,
-    close: shouldUpdateLive ? closeVal : current.config.close,
-    status: shouldUpdateLive ? nextStatus : current.config.status,
     lotteryNumber: nextLotteryNumber,
     lotteryTimeDisplay: nextLotteryTime,
     lotteryDate: nextLotteryDate,
@@ -418,9 +470,6 @@ export async function updateManualMarket(
     updatedAt: now,
   };
 
-  let nextTable = [...current.table];
-
-  // Auto-save to table when result fields are updated (skip placeholder-only resets unless saveToTable=true explicitly)
   if (payload.saveToTable !== false && hasResultInput) {
     const existingIdx = nextTable.findIndex((r) => r.date === targetDate);
     const row: ManualTableRow = {
@@ -431,13 +480,26 @@ export async function updateManualMarket(
       close: closeVal,
       updatedAt: now,
     };
-
     if (existingIdx >= 0) {
       nextTable[existingIdx] = row;
     } else {
       nextTable.unshift(row);
     }
-    nextTable.sort((a, b) => b.date.localeCompare(a.date));
+    nextTable = dedupeAndSortTable(nextTable);
+    // Single source of truth: always show the latest declared row from the table on all pages.
+    nextConfig = syncConfigWithLatestRow(nextConfig, nextTable, now);
+    if (payload.status && VALID_STATUSES.has(payload.status) && targetDate === nextTable[0]?.date) {
+      nextConfig.status = payload.status;
+    }
+  } else if (payload.updateLive !== false && (hasResultInput || payload.status !== undefined)) {
+    nextConfig = {
+      ...nextConfig,
+      open: hasResultInput ? openVal : nextConfig.open,
+      jodi: hasResultInput ? jodiVal : nextConfig.jodi,
+      close: hasResultInput ? closeVal : nextConfig.close,
+      status: payload.status && VALID_STATUSES.has(payload.status) ? payload.status : nextConfig.status,
+      updatedAt: now,
+    };
   }
 
   if (kv) {
@@ -460,23 +522,17 @@ export async function mutateManualTable(
   const kv = env.TELEGRAM_STATE_KV;
   const current = await getManualMarket(env, slug);
   const { config, table } = current;
-  let nextTable = [...table];
+  let nextTable = dedupeAndSortTable(table);
   let nextConfig = { ...config };
   const now = new Date().toISOString();
   const todayIST = getTodayIST();
 
   if (action === 'delete' && rowInput.id) {
-    const target = nextTable.find((r) => r.id === rowInput.id);
     nextTable = nextTable.filter((r) => r.id !== rowInput.id);
-    // Keep live card in sync if today's row was deleted
-    if (target && target.date === todayIST) {
-      nextConfig = { ...nextConfig, open: '***', jodi: '**', close: '***', status: 'waiting', updatedAt: now };
-    }
   } else if (action === 'edit' && rowInput.id) {
     const idx = nextTable.findIndex((r) => r.id === rowInput.id);
     if (idx < 0) throw new Error('Row not found');
-    const prevDate = nextTable[idx].date;
-    const date = rowInput.date?.trim() || prevDate;
+    const date = rowInput.date?.trim() || nextTable[idx].date;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Date must be YYYY-MM-DD');
     const open = normalizeOpenClose(rowInput.open ?? nextTable[idx].open);
     const jodi = normalizeJodi(rowInput.jodi ?? nextTable[idx].jodi);
@@ -485,13 +541,10 @@ export async function mutateManualTable(
     if (!jodi) throw new Error('Jodi must be 2 digits (e.g. 60), 1 digit + * (e.g. 6*), or **');
     if (!close) throw new Error('Close must be 3 digits (e.g. 888) or ***');
 
-    nextTable[idx] = { ...nextTable[idx], date, open, jodi, close, updatedAt: now };
-    // Keep live card in sync across all pages if today's row was edited or moved away from today
-    if (date === todayIST) {
-      nextConfig = { ...nextConfig, open, jodi, close, updatedAt: now };
-    } else if (prevDate === todayIST) {
-      nextConfig = { ...nextConfig, open: '***', jodi: '**', close: '***', status: 'waiting', updatedAt: now };
-    }
+    // Prevent duplicate date rows if edited date matches another existing row
+    const editedRow: ManualTableRow = { ...nextTable[idx], date, open, jodi, close, updatedAt: now };
+    nextTable = nextTable.filter((r, i) => i !== idx && r.date !== date);
+    nextTable.unshift(editedRow);
   } else if (action === 'add') {
     const date = rowInput.date?.trim() || todayIST;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Date must be YYYY-MM-DD');
@@ -510,16 +563,15 @@ export async function mutateManualTable(
       close,
       updatedAt: now,
     };
-    if (existingIdx >= 0) nextTable[existingIdx] = row;
-    else nextTable.unshift(row);
-    if (date === todayIST) {
-      nextConfig = { ...nextConfig, open, jodi, close, updatedAt: now };
-    }
+    nextTable = nextTable.filter((r) => r.date !== date);
+    nextTable.unshift(row);
   } else {
     throw new Error('Invalid table action');
   }
 
-  nextTable.sort((a, b) => b.date.localeCompare(a.date));
+  nextTable = dedupeAndSortTable(nextTable);
+  // Single source of truth: keep live card synced to latest declared row across all pages.
+  nextConfig = syncConfigWithLatestRow(nextConfig, nextTable, now);
 
   if (kv) {
     await saveAutoBackup(env, slug, current);
