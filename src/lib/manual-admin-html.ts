@@ -12,10 +12,11 @@ export function buildManualHomeCardHtml(config: ManualMarketConfig): string {
   const statusLabel =
     config.status === 'live' ? 'LIVE' : config.status === 'closed' ? 'DECLARED' : 'WAITING';
   const liveClass = config.status === 'live' ? ' rc--live' : '';
-  return `<article class="rc${liveClass}" data-market="${esc(config.slug)}" data-manual="true">
+  return `<article class="rc${liveClass}" data-market="${esc(config.slug)}" data-category="day" data-manual="true">
   <div class="rc-head">
     <div class="rc-title-col">
       <a class="rc-name" href="/${esc(config.slug)}-result/">${esc(config.name)}</a>
+      <span class="badge-featured">FEATURED</span>
       <span class="rc-time">${esc(config.openTimeDisplay)} – ${esc(config.closeTimeDisplay)}</span>
     </div>
     <span class="status-indicator" data-status="${esc(config.status)}">
