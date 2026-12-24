@@ -330,15 +330,23 @@ export function sanitizeChartTableHtml(
     }
   }
 
-  const headerThCount = (theadRaw.match(/<th\b/gi) || []).length;
-  const headerDaysCount = type === 'panel' ? headerThCount - 1 : headerThCount;
+  // Parse individual <tr> rows inside <thead> so a banner/title row (e.g. "Kalyan Panel Chart – Complete Historical Records")
+  // never inflates daysCount or merges into the day header columns.
+  const theadRows = theadRaw ? theadRaw.match(/<tr\b[\s\S]*?<\/tr>/gi) || [theadRaw] : [];
+  let bestHeaderThCount = 0;
+  for (const tr of theadRows) {
+    const cnt = (tr.match(/<th\b/gi) || []).length;
+    if (cnt > bestHeaderThCount) bestHeaderThCount = cnt;
+  }
+  const headerDaysCount = type === 'panel' ? bestHeaderThCount - 1 : bestHeaderThCount;
   const validHeaderDays = headerDaysCount >= 5 && headerDaysCount <= 7 ? headerDaysCount : 0;
 
   let bodyDaysCount = type === 'panel' ? Math.round((maxTds - 1) / 3) : maxTds;
   if (bodyDaysCount < 5 || bodyDaysCount > 7) {
     bodyDaysCount = validHeaderDays || 6;
   }
-  const daysCount = Math.max(5, Math.min(7, Math.max(bodyDaysCount, validHeaderDays)));
+  // Trust tbody cell count so a broken upstream <thead> cannot add phantom columns.
+  const daysCount = Math.max(5, Math.min(7, bodyDaysCount));
 
   const expectedColCount = type === 'panel' ? 1 + daysCount * 3 : daysCount;
   const rowsToRender = cleanedRows.map((cr) => {
@@ -349,11 +357,8 @@ export function sanitizeChartTableHtml(
     return cr.html;
   });
 
-  const expectedThCount = type === 'panel' ? daysCount + 1 : daysCount;
-  const cleanThead =
-    theadRaw && headerThCount === expectedThCount
-      ? `<thead>${cleanRowMarkup(theadRaw.replace(/<\/?thead[^>]*>/gi, '')).html}</thead>`
-      : buildNormalizedThead(type, daysCount);
+  // Always emit a clean normalized <thead> matching <colgroup> and body daysCount.
+  const cleanThead = buildNormalizedThead(type, daysCount);
   const colgroupHtml = buildNormalizedColgroup(type, daysCount);
 
   const shownRows = rowsToRender.length;
@@ -433,10 +438,10 @@ export async function getNativeChartHtml(
 
   const modeKey = full ? 'full' : 'recent';
   const cache = getCacheApi();
-  const primaryKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-v5.json`, {
+  const primaryKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-v6.json`, {
     method: 'GET',
   });
-  const fallbackKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-fb-v5.json`, {
+  const fallbackKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-fb-v6.json`, {
     method: 'GET',
   });
 
