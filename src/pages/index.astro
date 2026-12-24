@@ -174,6 +174,16 @@ const homeFaqs = [
     answer:
       'ఈ పోర్టల్‌లో కళ్యాణ్, మెయిన్ బజార్, శ్రీదేవి, మిలన్, మధుర్ మరియు MH13 MAIN BAZAR లైవ్ మట్కా రిజల్ట్, ఫైనల్ అంక్, ఓపెన్–క్లోజ్ టైమింగ్స్ మరియు పూర్తి జోడీ/ప్యానెల్ చార్టులు ప్రతి నిమిషం అప్‌డేట్ అవుతాయి.',
   },
+  {
+    question: 'What does Matka Guessing 143 and Final Ank mean?',
+    answer:
+      'Matka Guessing 143 refers to statistical Open-to-Close (OTC) digit and Jodi candidate tracking built from same-weekday historical chart frequencies, while Final Ank summarizes the closing single digit (0–9) across major markets. Both are published strictly as informational references—never guaranteed or paid “fix game” tips.',
+  },
+  {
+    question: 'गोल्डन मटका 143, बालाजी फास्ट रिजल्ट और MH13 MAIN BAZAR टाइमिंग कहाँ देखें?',
+    answer:
+      'आप SattaMatkaResult.online पर गोल्डन मटका 143 (Today Lucky Number और Matka Guessing पेज), बालाजी फास्ट रिजल्ट (11:20 AM – 12:20 PM IST), कल्याण, मेन बाजार और MH13 MAIN BAZAR (04:00 PM – 06:00 PM IST, लॉटरी 08:00 PM IST) के लाइव रिजल्ट और फ्री जोड़ी व पैनल चार्ट एक ही जगह देख सकते हैं।',
+  },
 ];
 
 const schemaGraph = buildPageSchemaGraph({
@@ -442,7 +452,100 @@ const schemaGraph = buildPageSchemaGraph({
 
       <h3>Browse by Daily Session (IST)</h3>
       <p>
-        Filter the live board above or open dedicated session hubs: <a href={SESSION_URLS.morning}>{morningStats.label} ({morningStats.earliestOpen} – {morningStats.latestClose})</a>, <a href={SESSION_URLS.day}>{dayStats.label} ({dayStats.earliestOpen} – {dayStats.latestClose})</a>, and <a href={SESSION_URLS.night}>{nightStats.label} ({nightStats.earliestOpen} – {nightStats.latestClose})</a>. Learn the full modulo-10 calculation in <a href={PILLAR_URLS.howToRead}>How to Read Matka Result</a>.
+        Filter the live board above for a <strong>fast matka result</strong>, track <strong>matka live results</strong> and <strong>satta matta matka live result</strong> updates throughout the day, or open dedicated session hubs:
+      </p>
+      <div class="table-scroll" style="margin:0.65rem 0 1rem;">
+        <table class="data-table data-table--wide">
+          <thead>
+            <tr>
+              <th>Session</th>
+              <th>Markets</th>
+              <th>IST Window</th>
+              <th>Key Markets</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href={SESSION_URLS.morning}><strong>Morning Markets</strong></a></td>
+              <td>{morningStats.total}</td>
+              <td>{morningStats.earliestOpen} – {morningStats.latestClose}</td>
+              <td><a href={getMarketUrl('kalyan-morning')}>Kalyan Morning</a> · <a href={getMarketUrl('sridevi')}>Sridevi</a> · <a href={getMarketUrl('madhur-morning')}>Madhur Morning</a></td>
+            </tr>
+            <tr>
+              <td><a href={SESSION_URLS.day}><strong>Day Markets</strong></a></td>
+              <td>{dayStats.total + 1}</td>
+              <td>{dayStats.earliestOpen} – {dayStats.latestClose}</td>
+              <td><a href="/mh13-main-bazar-result/">MH13 MAIN BAZAR</a> · <a href={getMarketUrl('kalyan')}>Kalyan</a> · <a href={getMarketUrl('milan-day')}>Milan Day</a></td>
+            </tr>
+            <tr>
+              <td><a href={SESSION_URLS.night}><strong>Night Markets</strong></a></td>
+              <td>{nightStats.total}</td>
+              <td>{nightStats.earliestOpen} – {nightStats.latestClose}</td>
+              <td><a href={getMarketUrl('main-bazar')}>Main Bazar</a> · <a href={getMarketUrl('rajdhani-night')}>Rajdhani Night</a> · <a href={getMarketUrl('milan-night')}>Milan Night</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>How to Read a Live Matka Result (Quick Decode: <code>225-98-369</code>)</h3>
+      <p>
+        Every declared line pairs two 3-digit Pannas (Pattis) with a 2-digit Jodi calculated using modulo-10 addition (single digit sum). Learn every combination inside our <a href={PILLAR_URLS.howToRead}>How to Read Matka Result guide</a> and <a href={PILLAR_URLS.pannaGuide}>220 Panna Patti Chart</a>:
+      </p>
+      <div class="table-scroll" style="margin:0.65rem 0 1rem;">
+        <table class="data-table data-table--wide">
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Example</th>
+              <th>Calculation &amp; Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Open Panna &rarr; Open Ank</strong></td>
+              <td><code>225</code> &rarr; <code>9</code></td>
+              <td>Add 3 digits (<code>2 + 2 + 5 = 9</code>); last digit gives the Open Ank.</td>
+            </tr>
+            <tr>
+              <td><strong>Close Panna &rarr; Close Ank</strong></td>
+              <td><code>369</code> &rarr; <code>8</code></td>
+              <td>Add 3 digits (<code>3 + 6 + 9 = 18</code>); last digit (<code>8</code>) gives the Close Ank.</td>
+            </tr>
+            <tr>
+              <td><strong>Jodi (Pair)</strong></td>
+              <td><code>98</code></td>
+              <td>Joins Open Ank (<code>9</code>) + Close Ank (<code>8</code>) into a <code>00–99</code> pair; Cut Ank pairs are <code>0↔5, 1↔6, 2↔7, 3↔8, 4↔9</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Panna Types &amp; Lottery</strong></td>
+              <td><code>Single / Double / Triple</code></td>
+              <td>3 distinct digits = Single, 1 repeat = Double (<code>225</code>), 3 identical = Triple. Separate <a href="/mh13-main-bazar-result/">MH13 MAIN BAZAR</a> <code>000–999</code> Lottery draws post independently at <code>8:00 PM IST</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Popular Final Ank, 143 Guessing &amp; Regional Chart Shortcuts</h3>
+      <p>
+        Jump straight to high-demand market pages and statistical OTC references—including <strong>Indian Kalyan Matka</strong> / <strong>Kalyan Open Matka Satta</strong> timings, <strong>Day Milan Chart</strong> archives, <strong>Rose Bazar Day Final Ank</strong>, and <strong>Andhra Night Guessing 143</strong>:
+      </p>
+      <div class="link-grid" style="margin:0.65rem 0 1rem;">
+        <a class="link-pill" href={getMarketUrl('kalyan')}>Indian Kalyan Matka <span>Kalyan open matka satta &rarr;</span></a>
+        <a class="link-pill" href={getMarketUrl('milan-day')}>Day Milan Chart <span>Milan chart day &amp; live &rarr;</span></a>
+        <a class="link-pill" href={getMarketUrl('rose-bazar-day')}>Rose Bazar Day Final Ank <span>Live result &amp; charts &rarr;</span></a>
+        <a class="link-pill" href={getMarketUrl('balaji')}>Balaji Fast Result <span>11:20 AM – 12:20 PM IST &rarr;</span></a>
+        <a class="link-pill" href={getMarketUrl('andhra-night')}>Andhra Night Guessing 143 <span>Result &amp; OTC bridge &rarr;</span></a>
+        <a class="link-pill" href={PILLAR_URLS.guessing}>Matka Guessing 143 Hub <span>Free weekday OTC &rarr;</span></a>
+      </div>
+
+      <h3>Data Verification, Transparency &amp; Corrections</h3>
+      <ul>
+        <li><strong>Live Sync &amp; Clean States:</strong> {markets.length} automated markets refresh on a short <code>45s</code> TTL with multi-source fallback; pending draws show <code>***-**-***</code> instead of stale results.</li>
+        <li><strong>Manual Market Separation:</strong> <a href="/mh13-main-bazar-result/">MH13 MAIN BAZAR</a> and its <code>08:00 PM</code> Lottery result are published separately from automated feeds to avoid cross-market mismatches.</li>
+        <li><strong>Editorial Policy &amp; Corrections:</strong> 100% free, zero login, zero popups, and zero paid “fix game” tips. Report any chart or timing discrepancy via Telegram <a href="https://t.me/MRTS777" target="_blank" rel="noopener noreferrer">@MRTS777</a> and read our full methodology on <a href="/about/">About Satta Matka Result</a>.</li>
+      </ul>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:1rem;">
+        <strong>Last Updated:</strong> December 25, 2026
       </p>
 
       <h2>Frequently Asked Questions</h2>
