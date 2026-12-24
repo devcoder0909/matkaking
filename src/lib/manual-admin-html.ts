@@ -178,25 +178,30 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
 
       <div class="card">
         <h2>
-          <span>Lottery Result (000–999)</span>
+          <span>Lottery Result</span>
           <span class="card-sub">Shown on Market, Jodi &amp; Panel pages</span>
         </h2>
         <div class="grid">
           <div><label for="lotDate">Date</label><input id="lotDate" type="date" /></div>
-          <div><label for="lotNumber">Ticket Number (000–999)</label><input id="lotNumber" placeholder="472" maxlength="3" inputmode="numeric" /></div>
+          <div><label for="lotNumber">Number (000–999)</label><input id="lotNumber" placeholder="878" maxlength="3" inputmode="numeric" /></div>
           <div><label for="lotTime">Draw Time</label><input id="lotTime" placeholder="08:00 PM" /></div>
           <div>
-            <label for="lotStatus">Lottery Status</label>
+            <label for="lotStatus">Status</label>
             <select id="lotStatus">
-              <option value="declared">DECLARED (Visible)</option>
-              <option value="waiting">WAITING (Hidden)</option>
+              <option value="declared">DECLARED (Show)</option>
+              <option value="waiting">WAITING (Hide)</option>
             </select>
           </div>
         </div>
         <div class="row-actions">
           <button id="saveLotteryBtn" type="button">Publish / Update Lottery</button>
-          <button id="clearLotteryBtn" type="button" class="del">Delete Lottery</button>
           <span id="lotteryMsg" class="msg"></span>
+        </div>
+        <div class="table-wrap" style="margin-top:12px;">
+          <table>
+            <thead><tr><th>Date</th><th>Number</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="lotteryTableBody"></tbody>
+          </table>
         </div>
       </div>
 
@@ -307,10 +312,26 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
       st.textContent = cfg.status === 'live' ? 'LIVE' : cfg.status === 'closed' ? 'DECLARED' : 'WAITING';
       $('prevTime').textContent = (cfg.openTimeDisplay || '') + ' – ' + (cfg.closeTimeDisplay || '') + ' · ' + (cfg.tradingDays || '');
       $('prevNum').innerHTML = escHtml(cfg.open || '***') + '-<span class="j">' + escHtml(cfg.jodi || '**') + '</span>-' + escHtml(cfg.close || '***');
-      const lotShown = cfg.lotteryStatus === 'declared' && /^\\d{3}$/.test(cfg.lotteryNumber || '');
+      const lotShown = /^\\d{3}$/.test(cfg.lotteryNumber || '');
       $('prevLottery').textContent = lotShown
         ? 'Lottery: ' + cfg.lotteryNumber + ' (' + (cfg.lotteryTimeDisplay || '08:00 PM') + (cfg.lotteryDate ? ' · ' + cfg.lotteryDate : '') + ')'
         : 'Lottery: Not published';
+      const ltb = $('lotteryTableBody');
+      if (lotShown) {
+        const lSt = cfg.lotteryStatus === 'waiting' ? 'HIDDEN' : 'LIVE';
+        ltb.innerHTML = '<tr>'
+          + '<td>' + escHtml(cfg.lotteryDate || getTodayIST()) + '</td>'
+          + '<td class="r"><strong>' + escHtml(cfg.lotteryNumber) + '</strong></td>'
+          + '<td>' + escHtml(cfg.lotteryTimeDisplay || '08:00 PM') + '</td>'
+          + '<td>' + lSt + '</td>'
+          + '<td><div class="tbl-actions">'
+          + '<button type="button" class="edit sm" data-lot-action="edit">Edit</button>'
+          + '<button type="button" class="del sm" data-lot-action="delete">Delete</button>'
+          + '</div></td>'
+          + '</tr>';
+      } else {
+        ltb.innerHTML = '<tr><td colspan="5" style="color:#686865;padding:12px;">No lottery result published.</td></tr>';
+      }
     }
 
     async function api(path, method = 'GET', body = null) {
@@ -405,7 +426,7 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
       $('lotDate').value = data.config.lotteryDate || getTodayIST();
       $('lotNumber').value = data.config.lotteryNumber && data.config.lotteryNumber !== '***' ? data.config.lotteryNumber : '';
       $('lotTime').value = data.config.lotteryTimeDisplay || '08:00 PM';
-      $('lotStatus').value = data.config.lotteryStatus === 'declared' ? 'declared' : 'waiting';
+      $('lotStatus').value = data.config.lotteryStatus === 'waiting' && !/^\\d{3}$/.test(data.config.lotteryNumber || '') ? 'waiting' : (data.config.lotteryStatus === 'waiting' ? 'waiting' : 'declared');
       renderTable(data.table || []);
     }
 
@@ -528,10 +549,10 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
       const btn = $('saveLotteryBtn');
       const num = $('lotNumber').value.trim();
       if (!/^\\d{3}$/.test(num)) {
-        setMsg('lotteryMsg', 'Enter a 3-digit ticket number (000–999)', true);
+        setMsg('lotteryMsg', 'Enter a 3-digit number (000–999)', true);
         return;
       }
-      const nextStatus = $('lotStatus').value === 'waiting' ? 'waiting' : 'declared';
+      // Publishing a 3-digit lottery number always sets DECLARED (visible on all pages).
       btn.disabled = true;
       setMsg('lotteryMsg', 'Saving lottery...', false);
       try {
@@ -539,12 +560,13 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
           lotteryNumber: num,
           lotteryDate: $('lotDate').value.trim() || getTodayIST(),
           lotteryTimeDisplay: $('lotTime').value.trim() || '08:00 PM',
-          lotteryStatus: nextStatus,
+          lotteryStatus: 'declared',
           saveToTable: false,
           updateLive: false
         });
+        $('lotStatus').value = 'declared';
         if (data.config) renderPreview(data.config);
-        setMsg('lotteryMsg', nextStatus === 'declared' ? 'Lottery ' + num + ' published to all pages!' : 'Lottery saved (hidden).', false);
+        setMsg('lotteryMsg', 'Lottery ' + num + ' published to all pages!', false);
       } catch (err) {
         setMsg('lotteryMsg', 'Error: ' + err.message, true);
       } finally {
@@ -552,29 +574,37 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
       }
     };
 
-    $('clearLotteryBtn').onclick = async () => {
-      if (!confirm('Delete the published lottery result from Market, Jodi, and Panel pages?')) return;
-      const btn = $('clearLotteryBtn');
-      btn.disabled = true;
-      setMsg('lotteryMsg', 'Deleting...', false);
-      try {
-        const data = await api('/api/manual/' + SLUG + '/update', 'POST', {
-          lotteryNumber: '***',
-          lotteryDate: '',
-          lotteryStatus: 'waiting',
-          saveToTable: false,
-          updateLive: false
-        });
-        $('lotNumber').value = '';
-        $('lotStatus').value = 'waiting';
-        if (data.config) renderPreview(data.config);
-        setMsg('lotteryMsg', 'Lottery deleted from all pages.', false);
-      } catch (err) {
-        setMsg('lotteryMsg', 'Error: ' + err.message, true);
-      } finally {
-        btn.disabled = false;
+    $('lotteryTableBody').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-lot-action]');
+      if (!btn) return;
+      const action = btn.dataset.lotAction;
+      if (action === 'edit') {
+        $('lotNumber').focus();
+        $('lotNumber').select();
+        setMsg('lotteryMsg', 'Edit number/time above and click Publish / Update Lottery.', false);
+      } else if (action === 'delete') {
+        if (!confirm('Delete the published lottery result from Market, Jodi, and Panel pages?')) return;
+        btn.disabled = true;
+        setMsg('lotteryMsg', 'Deleting...', false);
+        try {
+          const data = await api('/api/manual/' + SLUG + '/update', 'POST', {
+            lotteryNumber: '***',
+            lotteryDate: '',
+            lotteryStatus: 'waiting',
+            saveToTable: false,
+            updateLive: false
+          });
+          $('lotNumber').value = '';
+          $('lotStatus').value = 'declared';
+          if (data.config) renderPreview(data.config);
+          setMsg('lotteryMsg', 'Lottery deleted from all pages.', false);
+        } catch (err) {
+          setMsg('lotteryMsg', 'Error: ' + err.message, true);
+        } finally {
+          btn.disabled = false;
+        }
       }
-    };
+    });
 
     $('pinChangeForm').addEventListener('submit', async (e) => {
       e.preventDefault();

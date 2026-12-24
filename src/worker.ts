@@ -141,7 +141,7 @@ function hydrateHtmlResponse(
     const rangeLabel = `${config.openTimeDisplay} – ${config.closeTimeDisplay} IST`;
     const resHtml = `<span class="res-open">${escapeHtml(config.open)}</span><span>-</span><span class="res-jodi">${escapeHtml(config.jodi)}</span><span>-</span><span class="res-close">${escapeHtml(config.close)}</span>`;
     const lotNum = (config.lotteryNumber || '***').trim();
-    const showLottery = config.lotteryStatus === 'declared' && /^\d{3}$/.test(lotNum);
+    const showLottery = /^\d{3}$/.test(lotNum);
     const lotMeta = `${config.lotteryTimeDisplay || '08:00 PM'} IST${config.lotteryDate ? ` · ${config.lotteryDate}` : ''}`;
 
     rewriter = rewriter
@@ -163,7 +163,12 @@ function hydrateHtmlResponse(
       .on('#manual-lottery-status', {
         element(el) {
           el.setAttribute('data-status', showLottery ? 'closed' : 'waiting');
-          el.setInnerContent(`<span class="status-text">${showLottery ? 'DECLARED' : 'WAITING'}</span>`, { html: true });
+          el.setInnerContent(
+            showLottery
+              ? '<span class="lottery-bar__dot" aria-hidden="true"></span><span class="status-text">DECLARED</span>'
+              : '<span class="status-text">WAITING</span>',
+            { html: true }
+          );
         },
       })
       .on('#manual-subtitle', {
