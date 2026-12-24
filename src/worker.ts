@@ -93,7 +93,8 @@ function hydrateHtmlResponse(
   payload: Awaited<ReturnType<typeof getLiveResultsPayload>>['payload'],
   nativeChart?: ChartResponse | null,
   manualCardHtml?: string | null,
-  manualDetail?: { config: ManualMarketConfig; table: ManualTableRow[] } | null
+  manualDetail?: { config: ManualMarketConfig; table: ManualTableRow[] } | null,
+  manualLiveCardHtml?: string | null
 ): Response {
   const headers = new Headers(assetRes.headers);
   headers.set('Cache-Control', 'private, no-cache, must-revalidate');
@@ -321,23 +322,29 @@ function hydrateHtmlResponse(
           const scoped = filterCat
             ? liveItems.filter((item) => catalogBySlug.get(item.slug)?.category === filterCat)
             : liveItems;
+          const includeManualLive = Boolean(manualLiveCardHtml) && (!filterCat || filterCat === 'day');
+          const liveHtml =
+            (includeManualLive ? manualLiveCardHtml! : '') +
+            scoped.map(buildLiveCardHtml).join('');
 
-          if (scoped.length === 0) {
+          if (!liveHtml) {
             el.setInnerContent(
               '<p class="live-empty">No mid-draw LIVE markets right now. Active Morning, Day &amp; Night markets appear below.</p>',
               { html: true }
             );
           } else {
-            el.setInnerContent(scoped.map(buildLiveCardHtml).join(''), { html: true });
+            el.setInnerContent(liveHtml, { html: true });
           }
         },
       })
       .on('#live-count-badge', {
         element(el) {
           const filterCat = el.getAttribute('data-live-cat');
-          const count = filterCat
+          const baseCount = filterCat
             ? liveItems.filter((item) => catalogBySlug.get(item.slug)?.category === filterCat).length
             : liveItems.length;
+          const includeManualLive = Boolean(manualLiveCardHtml) && (!filterCat || filterCat === 'day');
+          const count = baseCount + (includeManualLive ? 1 : 0);
           if (count > 0) {
             el.setAttribute('class', 'live-badge');
             el.setInnerContent(`${count} LIVE`);
@@ -629,7 +636,9 @@ export default {
     ]);
 
     const manualCardHtml = manual ? buildManualHomeCardHtml(manual.config) : null;
-    return hydrateHtmlResponse(assetRes, payload, null, manualCardHtml);
+    const manualLiveCardHtml =
+      manual && manual.config.status === 'live' ? manualCardHtml : null;
+    return hydrateHtmlResponse(assetRes, payload, null, manualCardHtml, null, manualLiveCardHtml);
   },
 
   async scheduled(_event: unknown, env: WorkerEnv, ctx: ExecutionCtx): Promise<void> {

@@ -156,13 +156,45 @@ const { singleMarketSlug = '' } = Astro.props;
 
       try {
         var reqUrl = isManual ? API_URL + '?r=' + Date.now() : API_URL;
+        var hasLiveGrid = Boolean(document.getElementById('live-results-grid'));
+        var manualFetch = hasLiveGrid
+          ? fetch('/api/manual/mh13-main-bazar' + (isManual ? '?r=' + Date.now() : ''), {
+              headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' },
+              cache: 'no-store',
+            })
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .catch(function () { return null; })
+          : Promise.resolve(null);
         var res = await fetch(reqUrl, {
           headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' },
           cache: 'no-store',
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         var data = await res.json();
+        var manualData = await manualFetch;
         if (!data || !Array.isArray(data.results)) return;
+
+        var combinedResults = data.results.slice();
+        if (manualData && manualData.config) {
+          var mc = manualData.config;
+          var manualCard = document.querySelector('#all-categories-wrapper [data-market="' + mc.slug + '"]');
+          if (manualCard) {
+            manualCard.classList.toggle('rc--live', mc.status === 'live');
+            applyResultToNode(manualCard, mc);
+            var manualTimeEl = manualCard.querySelector('.rc-time');
+            if (manualTimeEl) manualTimeEl.textContent = mc.openTimeDisplay + ' – ' + mc.closeTimeDisplay;
+          }
+          if (mc.status === 'live') {
+            combinedResults.unshift({
+              slug: mc.slug,
+              name: mc.name,
+              open: mc.open,
+              jodi: mc.jodi,
+              close: mc.close,
+              status: 'live',
+            });
+          }
+        }
 
         var map = Object.create(null);
         for (var i = 0; i < data.results.length; i++) {
@@ -231,7 +263,7 @@ const { singleMarketSlug = '' } = Astro.props;
           }
         }
 
-        renderLiveGrid(data.results);
+        renderLiveGrid(combinedResults);
       } catch (e) {
         // Retry quietly on next interval
       } finally {
