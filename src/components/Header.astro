@@ -228,8 +228,9 @@ function isActive(href: string): boolean {
         if ((activeFilter === 'morning' || activeFilter === 'day' || activeFilter === 'night') && cat !== activeFilter) continue;
 
         if (q) {
-          var hay = (name + ' ' + slug + ' ' + cat + ' ' + time).toLowerCase();
-          if (hay.indexOf(q) === -1) continue;
+          var hay = (name + ' ' + slug + ' ' + cat + ' ' + time).toLowerCase().replace(/-/g, ' ');
+          var qNorm = q.replace(/-/g, ' ');
+          if (hay.indexOf(qNorm) === -1) continue;
         }
         matched.push({ slug: slug, name: name, time: time, cat: cat, chartSlug: chartSlug, days: days });
       }
@@ -312,7 +313,35 @@ function isActive(href: string): boolean {
           })
           .catch(function () {})
       );
-      Promise.all(reqs).then(renderResults);
+      var manualCfg = null;
+      reqs.push(
+        fetch('/api/manual/mh13-main-bazar', { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (d && d.config) manualCfg = d.config;
+          })
+          .catch(function () {})
+      );
+      Promise.all(reqs).then(function () {
+        if (manualCfg) {
+          liveMap[manualCfg.slug] = {
+            slug: manualCfg.slug,
+            open: manualCfg.open,
+            jodi: manualCfg.jodi,
+            close: manualCfg.close,
+            status: manualCfg.status,
+          };
+          if (Array.isArray(indexData)) {
+            for (var i = 0; i < indexData.length; i++) {
+              if (indexData[i].s === manualCfg.slug) {
+                indexData[i].t = manualCfg.openTimeDisplay + ' – ' + manualCfg.closeTimeDisplay;
+                break;
+              }
+            }
+          }
+        }
+        renderResults();
+      });
     }
 
     function openSearch(presetQuery) {
