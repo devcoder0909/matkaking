@@ -34,13 +34,17 @@ const spotlightSlugs = [
   'kalyan',
   'main-bazar',
   'sridevi',
+  'sridevi-night',
   'time-bazar',
   'milan-day',
   'milan-night',
   'rajdhani-night',
+  'madhur-morning',
   'madhur-day',
   'madhur-night',
   'kalyan-morning',
+  'andhra-night',
+  'sitara-bazar',
 ];
 const spotlightMarkets = spotlightSlugs
   .map((slug) => markets.find((m) => m.slug === slug))
@@ -153,7 +157,22 @@ const homeFaqs = [
   {
     question: 'Where to find old Kalyan Panel Chart, Kalyan Morning Panel Chart & regional Matka charts?',
     answer:
-      'Open our 100% free chart book archive (no login, no payment) covering Kalyan Panel Chart (2012–2026), old Kalyan Morning Panel Chart, Kalyan Night (2019–2026), Sridevi Chart, Milan Chart Day & Night, Main Bazar Chart, and 220patti lists—serving searches across English, Hindi (कल्याण मटका रिझल्ट, डीपी बॉस, गोल्डन अंक कल्याण, सट्टा मटका जोड़ी चार्ट), Gujarati (સટકા મટકા ફાઈનલ અંક, ચટકા મટકા), and Telugu (మట్కా రిజల్ట్, సత్తా మట్కా రిజల్ట్).',
+      'Open our 100% free chart book archive (no login, no payment) covering Kalyan Panel Chart (2012–2026), old Kalyan Morning Panel Chart, Kalyan Night (2019–2026), Sridevi Chart, Milan Night Chart, Milan Chart Night, Day Milan Matka Chart, Main Bazar Chart, Kalyan Matka Satta Chart, and 220patti lists across all 188+ IST draws.',
+  },
+  {
+    question: 'कल्याण मटका रिझल्ट, डीपी बॉस, गोल्डन अंक कल्याण और सट्टा मटका जोड़ी चार्ट कहाँ देखें?',
+    answer:
+      'SattaMatkaResult.online पर आप लाइव कल्याण मटका रिझल्ट (3:45 PM – 5:45 PM IST), मेन बाजार, श्रीदेवी, मधुर डे/नाइट, मिलन और MH13 MAIN BAZAR के ओपन–क्लोज़ रिजल्ट, गोल्डन अंक कल्याण, फाइनल अंक और पूरा सट्टा मटका जोड़ी व पैनल चार्ट बिना लॉगिन बिल्कुल फ्री देख सकते हैं।',
+  },
+  {
+    question: 'સટકા મટકા ફાઈનલ અંક, ચટકા મટકા અને કલ્યાણ રિઝલ્ટ લાઈવ ક્યાં જોવું?',
+    answer:
+      'અહીં તમે રોજિંદા કલ્યાણ, મિલન, શ્રીદેવી, મેન બજાર અને MH13 MAIN BAZAR ના લાઈવ ઓપન-ક્લોઝ રિઝલ્ટ, સટકા મટકા ફાઈનલ અંક, ગોલ્ડન અંક અને સાપ્તાહિક જોડી/પેનલ ચાર્ટ બિલકુલ ફ્રી અને ઝડપી રીતે જોઈ શકો છો.',
+  },
+  {
+    question: 'మట్కా రిజల్ట్ మరియు సత్తా మట్కా చార్ట్ లైవ్‌లో ఎక్కడ చూడాలి?',
+    answer:
+      'ఈ పోర్టల్‌లో కళ్యాణ్, మెయిన్ బజార్, శ్రీదేవి, మిలన్, మధుర్ మరియు MH13 MAIN BAZAR లైవ్ మట్కా రిజల్ట్, ఫైనల్ అంక్, ఓపెన్–క్లోజ్ టైమింగ్స్ మరియు పూర్తి జోడీ/ప్యానెల్ చార్టులు ప్రతి నిమిషం అప్‌డేట్ అవుతాయి.',
   },
 ];
 
@@ -167,11 +186,18 @@ const schemaGraph = buildPageSchemaGraph({
   faqs: homeFaqs,
   itemList: {
     name: 'Live Satta Matka Markets Chronological List',
-    items: marketsChronological.slice(0, 50).map((m, idx) => ({
-      name: `${m.name} Result (${m.openTimeDisplay} – ${m.closeTimeDisplay})`,
-      url: getMarketUrl(m.slug),
-      position: idx + 1,
-    })),
+    items: [
+      {
+        name: 'MH13 MAIN BAZAR Result (04:00 PM – 06:00 PM)',
+        url: '/mh13-main-bazar-result/',
+        position: 1,
+      },
+      ...marketsChronological.slice(0, 49).map((m, idx) => ({
+        name: `${m.name} Result (${m.openTimeDisplay} – ${m.closeTimeDisplay})`,
+        url: getMarketUrl(m.slug),
+        position: idx + 2,
+      })),
+    ],
     maxItems: 50,
   },
 });
@@ -182,9 +208,9 @@ const schemaGraph = buildPageSchemaGraph({
 
   <main class="container">
     <PageHeader
-      eyebrow={`LIVE DPBOSS SATTA MATKA · ${markets.length} MARKETS`}
-      title="DPBoss Satta Matka Result"
-      description="Fastest DPBoss result, DPBoss Kalyan live result & Kalyan Chart — Kalyan Fix Jodi, Open Close Pana, Final Ank, Night Result & Rajdhani Chart."
+      eyebrow={`LIVE MATKA RESULT · DPBOSS SATTA MATKA · ${markets.length + 1} MARKETS`}
+      title="Matka Result Live — DPBoss Satta Matka & Kalyan"
+      description="Fastest Matka Result live, DPBoss Satta Matka, Kalyan Satta Matka result, Final Ank, 143 guessing, MH13 MAIN BAZAR & free Jodi/Panel charts updated every minute in IST."
     />
 
     <section class="lucky-box" id="today-lucky-section" aria-labelledby="home-pred-heading">
@@ -309,17 +335,22 @@ const schemaGraph = buildPageSchemaGraph({
         <a class="link-pill" href={PILLAR_URLS.panelHub}>All Panel Patti Charts <span>{panelChartCount} markets</span></a>
         <a class="link-pill" href={PILLAR_URLS.timetable}>DPBoss Time Table (IST) <span>{markets.length} market slots</span></a>
         <a class="link-pill" href={PILLAR_URLS.pannaGuide}>220 Matka Panna List <span>Single/Double/Triple</span></a>
-        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/main-bazar/`}>Main Bazar Panel Chart <span>5-day archive &rarr;</span></a>
-        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/milan-night/`}>Milan Night Panel Chart <span>6-day archive &rarr;</span></a>
-        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/milan-day/`}>Day Milan Chart <span>Milan chart day &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/main-bazar/`}>Main Bazar Chart <span>5-day panel archive &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/milan-night/`}>Milan Night Chart <span>Milan chart night &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/milan-day/`}>Day Milan Matka Chart <span>Milan chart day &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Matka Chart <span>Kalyan satta chart &rarr;</span></a>
         <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/sridevi/`}>Sridevi Chart <span>Daily Jodi record &rarr;</span></a>
         <a class="link-pill" href={`${CHART_BASE_URLS.panel}/sridevi-day/`}>Sridevi Day Chart <span>Panel Patti history &rarr;</span></a>
         <a class="link-pill" href={`${CHART_BASE_URLS.panel}/sridevi-night/`}>Sridevi Night Chart <span>Night Patti archive &rarr;</span></a>
-        <a class="link-pill" href={getMarketUrl('madhur-morning')}>Madhur Morning Result <span>Madhur satta matka</span></a>
-        <a class="link-pill" href={getMarketUrl('madhur-day')}>Madhur Day Result <span>Madhur matka live</span></a>
-        <a class="link-pill" href={getMarketUrl('andhra-night')}>Andhra Night Result <span>Guessing 143 &amp; live</span></a>
-        <a class="link-pill" href={getMarketUrl('sitara-bazar')}>Sitara Bazar Result <span>Final Ank &amp; chart</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/time-bazar/`}>Time Bazar Chart <span>Day Patti archive &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/madhur-day/`}>Madhur Day Chart <span>Madhur satta matka &rarr;</span></a>
+        <a class="link-pill" href={getMarketUrl('madhur-morning')}>Madhur Morning Result <span>Madhur matka live</span></a>
+        <a class="link-pill" href={getMarketUrl('madhur-day')}>Madhur Day Result <span>Live open &amp; close</span></a>
+        <a class="link-pill" href={getMarketUrl('andhra-night')}>Andhra Night Guessing 143 <span>Live result &amp; OTC</span></a>
+        <a class="link-pill" href={getMarketUrl('sitara-bazar')}>Sitara Final Ank <span>Live result &amp; chart</span></a>
         <a class="link-pill" href="/mh13-main-bazar-result/">MH13 MAIN BAZAR <span>4:00 PM – 6:00 PM &amp; Lottery</span></a>
+        <a class="link-pill" href="/jodi-chart/mh13-main-bazar/">MH13 MAIN BAZAR Jodi Chart <span>7-day record &rarr;</span></a>
+        <a class="link-pill" href="/panel-chart/mh13-main-bazar/">MH13 MAIN BAZAR Panel Chart <span>Patti archive &rarr;</span></a>
       </div>
     </section>
 
@@ -340,6 +371,17 @@ const schemaGraph = buildPageSchemaGraph({
             </tr>
           </thead>
           <tbody>
+            <tr>
+              <td><a href="/mh13-main-bazar-result/"><strong>MH13 MAIN BAZAR</strong></a></td>
+              <td>Day</td>
+              <td>04:00 PM – 06:00 PM (Lottery 8 PM)</td>
+              <td>Mon–Sun (7d)</td>
+              <td>
+                <a href="/jodi-chart/mh13-main-bazar/">Jodi</a>
+                {' · '}
+                <a href="/panel-chart/mh13-main-bazar/">Panel</a>
+              </td>
+            </tr>
             {spotlightMarkets.map((m) => (
               <tr>
                 <td><a href={getMarketUrl(m.slug)}><strong>{m.name}</strong></a></td>
@@ -365,8 +407,8 @@ const schemaGraph = buildPageSchemaGraph({
       </p>
       <ul>
         <li><strong>DPBoss Live Result &amp; Open–Close Speed:</strong> Flagship markets like <a href={getMarketUrl('kalyan')}>DPBoss Kalyan Matka live</a> (<code>3:45 PM – 5:45 PM IST</code>), Main Bazar, Sridevi, Time Bazar, Madhur Day, and Milan Day announce Open Panna first (<code>479-0*-***</code>) followed by confirmed Close Panna and final Jodi—serving core <strong>satta matka</strong>, <strong>satta result</strong>, <strong>matka satta</strong>, <strong>satta matta matka</strong>, <strong>satta market</strong>, <strong>satta batta</strong>, <strong>satta game</strong>, and <strong>dpboss matka</strong> searches cleanly.</li>
-        <li><strong>Kalyan Chart &amp; Rajdhani Chart Reference:</strong> Cross-check weekday rows across the <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>DPBoss Kalyan Chart</a> (Mon–Sat) and <a href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Chart</a> (Mon–Fri), or view dedicated <a href={PILLAR_URLS.jodiHub}>DPBoss Jodi Charts</a> and <a href={PILLAR_URLS.panelHub}>DPBoss Result Charts</a>.</li>
-        <li><strong>Kalyan Fix Jodi Daily, Fix Open &amp; Guessing 143:</strong> <a href="#today-lucky-section">Today Lucky Number</a> tracks Golden Ank &amp; <strong>Kalyan Final Ank today</strong> across 25 draws, while <a href={PILLAR_URLS.guessing}>DPBoss Guessing 143 / Matka Guessing 143</a> calculates free <strong>Kalyan Fix Open daily</strong>, <strong>Kalyan Fix Jodi daily</strong>, <strong>Kalyan Fix Pana daily</strong>, and <strong>DPBoss Kalyan Patti results</strong> from historical weekday cycles.</li>
+        <li><strong>Kalyan Chart &amp; Rajdhani Chart Reference:</strong> Cross-check weekday rows across the <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>DP Boss Kalyan Chart</a> (Mon–Sat, <strong>kalyan dp boss</strong> &amp; <strong>indian matka</strong> reference) and <a href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Chart</a> (Mon–Fri), or browse dedicated <a href={PILLAR_URLS.jodiHub}>DPBoss Jodi Charts</a> and <a href={PILLAR_URLS.panelHub}>DPBoss Result Charts</a> for <strong>sattamatka result</strong> and <strong>satta matka dp boss</strong> tracking.</li>
+        <li><strong>Kalyan Fix Jodi Daily, Fix Open &amp; Satta 143 Guessing:</strong> <a href="#today-lucky-section">Today Lucky Number</a> tracks <strong>Golden Matka</strong> / Golden Ank &amp; <strong>Kalyan Final Ank today</strong> across 25 draws, while <a href={PILLAR_URLS.guessing}>DPBoss Guessing 143 / Satta 143</a> calculates free <strong>kalyan satta matka</strong>, <strong>kalyan satta</strong>, Fix Open, Fix Jodi, and Fix Pana insights from historical weekday cycles.</li>
         <li><strong>Clean Market Status &amp; DPBoss Today Sync:</strong> Draws awaiting scheduled IST openings cleanly display <code>***-**-***</code> (<code>WAIT</code>) rather than showing old outcomes as live updates.</li>
         <li><strong>Matka Guessing Forum, Date Fix &amp; Hindi Chart Access (No Login · Always Free):</strong> Explore {markets.length}+ bazars and {panelChartCount}+ chart archives—from <strong>DPBoss 143 guessing</strong> and <strong>Matka Number Guessing Formula</strong> guides to <strong>old Kalyan Morning Panel Chart</strong> books, <strong>Date Fix Matka</strong> pattern notes, and Hindi search equivalents like <strong>डीपी बॉस</strong>, <strong>सट्टा चार्ट</strong>, <strong>सट्टा मटका जोड़ी चार्ट</strong>, and <strong>मटका जोड़ी चार्ट</strong>—100% free with zero registration.</li>
       </ul>
