@@ -11,7 +11,8 @@
     "SECONDARY_SOURCE_URL": "https://dpbossss.net/",
     "TERTIARY_SOURCE_URL": "https://dpbosssattamatka.com/",
     "CACHE_TTL": "45",
-    "TELEGRAM_CHANNEL_ID": "@dpboss_sattaresult_kalyanresult"
+    "TELEGRAM_CHANNEL_ID": "@dpboss_sattaresult_kalyanresult",
+    "MANUAL_ADMIN_PIN": "1313"
   },
   "triggers": {
     "crons": ["*/1 * * * *"]

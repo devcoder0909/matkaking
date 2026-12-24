@@ -16,12 +16,24 @@ import {
 } from './lib/chart-service.ts';
 import type { MarketResult } from './lib/results-parser.ts';
 import { MARKETS_CATALOG } from './data/markets-catalog.ts';
+import {
+  getManualMarket,
+  mutateManualTable,
+  updateManualMarket,
+  verifyAdminPin,
+  type ManualMarketEnv,
+} from './lib/manual-markets-service.ts';
+import {
+  buildManualHomeCardHtml,
+  renderManualAdminPage,
+  renderManualResultPage,
+} from './lib/manual-admin-html.ts';
 
 interface AssetsFetcher {
   fetch(request: Request): Promise<Response>;
 }
 
-interface WorkerEnv extends LiveResultsEnv {
+interface WorkerEnv extends LiveResultsEnv, ManualMarketEnv {
   ASSETS: AssetsFetcher;
 }
 
@@ -74,7 +86,8 @@ function buildLiveCardHtml(item: MarketResult): string {
 function hydrateHtmlResponse(
   assetRes: Response,
   payload: Awaited<ReturnType<typeof getLiveResultsPayload>>['payload'],
-  nativeChart?: ChartResponse | null
+  nativeChart?: ChartResponse | null,
+  manualCardHtml?: string | null
 ): Response {
   const headers = new Headers(assetRes.headers);
   headers.set('Cache-Control', 'private, no-cache, must-revalidate');
@@ -101,6 +114,15 @@ function hydrateHtmlResponse(
 
   let rewriter = new HTMLRewriter();
   let modified = false;
+
+  if (manualCardHtml) {
+    rewriter = rewriter.on('#manual-markets-slot', {
+      element(el) {
+        el.setInnerContent(manualCardHtml, { html: true });
+      },
+    });
+    modified = true;
+  }
 
   if (nativeChart && nativeChart.available && nativeChart.html) {
     headers.set('X-Chart-SSR', '1');
@@ -329,6 +351,75 @@ export default {
       });
     }
 
+    // Manual market admin page
+    if (url.pathname === '/admin/mh13-main-bazar' || url.pathname === '/admin/mh13-main-bazar/') {
+      return new Response(renderManualAdminPage('mh13-main-bazar', 'MH13-MAIN-BAZAR'), {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+        },
+      });
+    }
+
+    // Manual market public result + table page
+    if (url.pathname === '/mh13-main-bazar-result' || url.pathname === '/mh13-main-bazar-result/') {
+      const manual = await getManualMarket(env, 'mh13-main-bazar');
+      return new Response(renderManualResultPage(manual.config, manual.table), {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+        },
+      });
+    }
+
+    // Manual market APIs
+    if (url.pathname.startsWith('/api/manual/mh13-main-bazar')) {
+      const slug = 'mh13-main-bazar';
+      const jsonHeaders = {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+      };
+
+      if (url.pathname === `/api/manual/${slug}` && request.method === 'GET') {
+        const data = await getManualMarket(env, slug);
+        return new Response(JSON.stringify(data), { status: 200, headers: jsonHeaders });
+      }
+
+      if (!verifyAdminPin(request, env)) {
+        return new Response(JSON.stringify({ error: 'Invalid or missing 4-digit PIN' }), {
+          status: 401,
+          headers: jsonHeaders,
+        });
+      }
+
+      if (url.pathname === `/api/manual/${slug}/verify` && request.method === 'POST') {
+        return new Response(JSON.stringify({ ok: true }), { status: 200, headers: jsonHeaders });
+      }
+
+      if (url.pathname === `/api/manual/${slug}/update` && request.method === 'POST') {
+        const body = (await request.json()) as Record<string, unknown>;
+        const data = await updateManualMarket(env, slug, body);
+        return new Response(JSON.stringify(data), { status: 200, headers: jsonHeaders });
+      }
+
+      if (url.pathname === `/api/manual/${slug}/table` && request.method === 'POST') {
+        const body = (await request.json()) as {
+          action: 'add' | 'edit' | 'delete';
+          id?: string;
+          date?: string;
+          open?: string;
+          jodi?: string;
+          close?: string;
+        };
+        const table = await mutateManualTable(env, slug, body.action, body);
+        return new Response(JSON.stringify({ table }), { status: 200, headers: jsonHeaders });
+      }
+
+      return new Response(JSON.stringify({ error: 'Not found' }), { status: 404, headers: jsonHeaders });
+    }
+
     const assetRes = await env.ASSETS.fetch(request);
     const contentType = assetRes.headers.get('content-type') || '';
 
@@ -374,14 +465,18 @@ export default {
       return hydrateHtmlResponse(assetRes, null, null);
     }
 
-    const { payload } = await getLiveResultsPayload(
-      url.origin,
-      env,
-      (p) => ctx.waitUntil(p),
-      { maxWaitMs: 2000 }
-    );
+    const [{ payload }, manual] = await Promise.all([
+      getLiveResultsPayload(
+        url.origin,
+        env,
+        (p) => ctx.waitUntil(p),
+        { maxWaitMs: 2000 }
+      ),
+      url.pathname === '/' ? getManualMarket(env, 'mh13-main-bazar') : Promise.resolve(null),
+    ]);
 
-    return hydrateHtmlResponse(assetRes, payload, null);
+    const manualCardHtml = manual ? buildManualHomeCardHtml(manual.config) : null;
+    return hydrateHtmlResponse(assetRes, payload, null, manualCardHtml);
   },
 
   async scheduled(_event: unknown, env: WorkerEnv, ctx: ExecutionCtx): Promise<void> {
