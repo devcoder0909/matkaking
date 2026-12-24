@@ -69,14 +69,43 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
     .msg{font-size:13px;font-weight:600;color:var(--ok);}
     .msg.err{color:var(--err);}
     .hint{font-size:12px;color:var(--muted);margin-top:8px;}
-    .table-wrap{overflow-x:auto;}
+    .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
     table{width:100%;border-collapse:collapse;margin-top:6px;min-width:440px;}
     th,td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:center;font-size:13.5px;}
     th{background:#f7f7f5;color:var(--muted);font-weight:700;font-size:12px;text-transform:uppercase;}
     td.r{color:var(--brand);font-weight:800;}
-    .editing-banner{background:#fef3c7;border:1px solid #fde68a;color:#92400e;padding:8px 12px;border-radius:8px;font-size:12.5px;font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;}
+    .tbl-actions{display:inline-flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;}
+    button.edit{margin-right:0;}
+    .editing-banner{background:#fef3c7;border:1px solid #fde68a;color:#92400e;padding:8px 12px;border-radius:8px;font-size:12.5px;font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
     .hidden{display:none !important;}
     .err-text{color:var(--err);font-size:13px;font-weight:600;}
+    @media (max-width: 600px){
+      body{padding:10px;}
+      .top{flex-direction:column;align-items:stretch;gap:8px;margin-bottom:12px;}
+      .top-brand{justify-content:space-between;}
+      h1{font-size:17px;}
+      .links{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+      .links a,.btn-link{text-align:center;padding:8px 10px;font-size:12.5px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;}
+      #lockBtn{grid-column:1 / -1;}
+      .card{padding:14px;border-radius:10px;margin-bottom:12px;}
+      .card h2{flex-direction:column;align-items:flex-start;gap:2px;font-size:13px;margin-bottom:10px;}
+      .preview{flex-direction:column;align-items:flex-start;gap:8px;padding:12px;}
+      .preview-num{font-size:24px;letter-spacing:1.2px;}
+      .grid{grid-template-columns:repeat(2,1fr);gap:8px;}
+      #pinForm .grid,#pinChangeForm .grid{grid-template-columns:1fr;max-width:none !important;}
+      input,select{font-size:16px;min-height:44px;padding:9px 11px;}
+      button{min-height:44px;font-size:14px;}
+      .row-actions{flex-direction:column;align-items:stretch;gap:8px;}
+      .row-actions button{width:100%;}
+      .row-actions .msg,.row-actions .err-text{text-align:center;}
+      .editing-banner button{width:auto;min-height:34px;}
+      table{min-width:0;font-size:12.5px;}
+      th,td{padding:8px 4px;font-size:12px;}
+      th{font-size:10.5px;}
+      td:first-child{white-space:nowrap;font-size:11px;}
+      .tbl-actions{flex-direction:column;gap:4px;}
+      button.sm{min-height:32px;padding:4px 8px;font-size:11.5px;width:100%;}
+    }
   </style>
 </head>
 <body>
@@ -280,8 +309,10 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
           <td class="\${isRedJodi(r.jodi) ? 'r' : ''}"><strong>\${escHtml(r.jodi)}</strong></td>
           <td>\${escHtml(r.close)}</td>
           <td>
-            <button type="button" class="edit sm" data-action="edit" data-id="\${escHtml(r.id)}" data-date="\${escHtml(r.date)}" data-open="\${escHtml(r.open)}" data-jodi="\${escHtml(r.jodi)}" data-close="\${escHtml(r.close)}">Edit</button>
-            <button type="button" class="del sm" data-action="delete" data-id="\${escHtml(r.id)}" data-date="\${escHtml(r.date)}">Delete</button>
+            <div class="tbl-actions">
+              <button type="button" class="edit sm" data-action="edit" data-id="\${escHtml(r.id)}" data-date="\${escHtml(r.date)}" data-open="\${escHtml(r.open)}" data-jodi="\${escHtml(r.jodi)}" data-close="\${escHtml(r.close)}">Edit</button>
+              <button type="button" class="del sm" data-action="delete" data-id="\${escHtml(r.id)}" data-date="\${escHtml(r.date)}">Delete</button>
+            </div>
           </td>
         </tr>
       \`).join('');
