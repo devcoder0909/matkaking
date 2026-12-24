@@ -9,9 +9,9 @@ import { getMarketUrl, getScheduleShortLabel } from '../data/markets';
 import { buildStaticBaselinePredictions } from '../lib/prediction-service';
 import { buildPageSchemaGraph } from '../utils/schema';
 
-const title = 'Matka Guessing Today 143 | Kalyan Fix Jodi, Open Pana';
+const title = 'Matka Guessing Today 143 | Kalyan Final Ank & Fix Jodi';
 const description =
-  'Free Satta Matka guessing today 143, Kalyan Fix Jodi daily, Open Pana, Golden Ank & Final Ank chart analysis for Kalyan, Andhra Night, Sridevi & Milan.';
+  'Free Matka guessing today 143, Kalyan Final Ank, Fix Jodi & Open Pana for Andhra Night, Kalyan, Sitara, Main Bazar, Sridevi & Milan. Updated daily in IST.';
 const canonical = `${SITE.url}${PILLAR_URLS.guessing}`;
 
 const baseline = buildStaticBaselinePredictions();
@@ -204,6 +204,19 @@ const schemaGraph = buildPageSchemaGraph({
         <li><strong>Kalyan Fix Jodi Daily &amp; Cut / Final Ank (15%):</strong> Pairs top Open Anks with Cut/Mirror digits (<code>(Ank + 5) mod 10</code>) and Final Ank momentum to shortlist candidate 2-digit Jodis.</li>
         <li><strong>Kalyan Fix Pana Daily Selection &amp; Guessing Formula:</strong> Applies a transparent <strong>Matka Number Guessing Formula</strong> selecting valid Single and Double Patti patterns directly from our <a href={PILLAR_URLS.pannaGuide}>220 Matka Panna Chart</a>, serving visitors looking for <strong>Matka Guessing Forum</strong> references, <strong>Date Fix Matka</strong> weekday checks, and <strong>DPBoss 143 guessing</strong>—always 100% free with no login or payment.</li>
       </ul>
+
+      <h3 id="market-guessing-links">Popular Final Ank &amp; 143 Guessing Markets</h3>
+      <p>
+        Explore daily Final Ank, Open-to-Close (OTC), and historical weekday chart references across top searched draws:
+      </p>
+      <div class="link-grid" style="margin-top:0.65rem;margin-bottom:1rem;">
+        <a class="link-pill" href={getMarketUrl('andhra-night')}>Andhra Night Guessing 143 <span>Live result &amp; OTC &rarr;</span></a>
+        <a class="link-pill" href={getMarketUrl('kalyan')}>Kalyan Final Ank 143 <span>Open, Jodi &amp; Pana &rarr;</span></a>
+        <a class="link-pill" href={getMarketUrl('main-bazar')}>Main Bazar Final Ank <span>Night draw &amp; chart &rarr;</span></a>
+        <a class="link-pill" href={getMarketUrl('sitara-bazar')}>Sitara Final Ank <span>Live result &amp; chart &rarr;</span></a>
+        <a class="link-pill" href={getMarketUrl('sridevi')}>Sridevi Guessing &amp; Result <span>11:35 AM – 12:35 PM &rarr;</span></a>
+        <a class="link-pill" href={getMarketUrl('milan-night')}>Milan Night Chart &amp; OTC <span>9:05 PM – 11:05 PM &rarr;</span></a>
+      </div>
 
       <h2>Frequently Asked Questions</h2>
       {guessingFaqs.map((faq) => (
