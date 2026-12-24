@@ -61,6 +61,17 @@ function isActive(href: string): boolean {
         <kbd class="nav-search-btn__kbd" aria-hidden="true">/</kbd>
       </button>
 
+      <a
+        href="https://t.me/MRTS777"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="nav-contact-btn"
+        aria-label="Contact @MRTS777 on Telegram"
+        title="Contact @MRTS777 on Telegram"
+      >
+        <img src="/contact.svg" width="20" height="20" alt="" decoding="async" />
+      </a>
+
       <button
         class="nav-toggle"
         type="button"
@@ -409,3 +420,28 @@ function isActive(href: string): boolean {
     });
   })();
 </script>
+
+<style>
+  .nav-contact-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--fg);
+    flex-shrink: 0;
+    transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+  }
+  .nav-contact-btn:hover {
+    border-color: var(--brand);
+    background: #fff5f5;
+  }
+  .nav-contact-btn img {
+    width: 20px;
+    height: 20px;
+    display: block;
+  }
+</style>
