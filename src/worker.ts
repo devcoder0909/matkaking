@@ -26,8 +26,8 @@ import {
 import {
   buildManualHomeCardHtml,
   renderManualAdminPage,
-  renderManualResultPage,
 } from './lib/manual-admin-html.ts';
+import type { ManualMarketConfig, ManualTableRow } from './lib/manual-markets-service.ts';
 
 interface AssetsFetcher {
   fetch(request: Request): Promise<Response>;
@@ -87,7 +87,8 @@ function hydrateHtmlResponse(
   assetRes: Response,
   payload: Awaited<ReturnType<typeof getLiveResultsPayload>>['payload'],
   nativeChart?: ChartResponse | null,
-  manualCardHtml?: string | null
+  manualCardHtml?: string | null,
+  manualDetail?: { config: ManualMarketConfig; table: ManualTableRow[] } | null
 ): Response {
   const headers = new Headers(assetRes.headers);
   headers.set('Cache-Control', 'private, no-cache, must-revalidate');
@@ -121,6 +122,48 @@ function hydrateHtmlResponse(
         el.setInnerContent(manualCardHtml, { html: true });
       },
     });
+    modified = true;
+  }
+
+  if (manualDetail) {
+    const { config, table } = manualDetail;
+    const statusLabel =
+      config.status === 'live' ? 'LIVE' : config.status === 'closed' ? 'DECLARED' : 'WAITING';
+    const rowsHtml =
+      table.length === 0
+        ? '<tr><td colspan="4" style="text-align:center;padding:16px;">No records yet.</td></tr>'
+        : table
+            .map(
+              (r) =>
+                `<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.open)}</td><td><strong>${escapeHtml(r.jodi)}</strong></td><td>${escapeHtml(r.close)}</td></tr>`
+            )
+            .join('');
+
+    rewriter = rewriter
+      .on('#manual-live-time', {
+        element(el) {
+          el.setInnerContent(`${config.openTimeDisplay} – ${config.closeTimeDisplay} · ${config.tradingDays}`);
+        },
+      })
+      .on('#manual-live-status', {
+        element(el) {
+          el.setAttribute('data-status', config.status);
+          el.setInnerContent(`<span class="status-dot" aria-hidden="true"></span><span class="status-text">${statusLabel}</span>`, { html: true });
+        },
+      })
+      .on('#manual-live-res', {
+        element(el) {
+          el.setInnerContent(
+            `<span class="res-open">${escapeHtml(config.open)}</span><span>-</span><span class="res-jodi">${escapeHtml(config.jodi)}</span><span>-</span><span class="res-close">${escapeHtml(config.close)}</span>`,
+            { html: true }
+          );
+        },
+      })
+      .on('#manual-table-body', {
+        element(el) {
+          el.setInnerContent(rowsHtml, { html: true });
+        },
+      });
     modified = true;
   }
 
@@ -362,18 +405,6 @@ export default {
       });
     }
 
-    // Manual market public result + table page
-    if (url.pathname === '/mh13-main-bazar-result' || url.pathname === '/mh13-main-bazar-result/') {
-      const manual = await getManualMarket(env, 'mh13-main-bazar');
-      return new Response(renderManualResultPage(manual.config, manual.table), {
-        status: 200,
-        headers: {
-          'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
-        },
-      });
-    }
-
     // Manual market APIs
     if (url.pathname.startsWith('/api/manual/mh13-main-bazar')) {
       const slug = 'mh13-main-bazar';
@@ -463,6 +494,11 @@ export default {
 
     if (!needsResults) {
       return hydrateHtmlResponse(assetRes, null, null);
+    }
+
+    if (url.pathname === '/mh13-main-bazar-result/' || url.pathname === '/mh13-main-bazar-result') {
+      const manualDetail = await getManualMarket(env, 'mh13-main-bazar');
+      return hydrateHtmlResponse(assetRes, null, null, null, manualDetail);
     }
 
     const [{ payload }, manual] = await Promise.all([
