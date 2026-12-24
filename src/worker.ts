@@ -17,6 +17,7 @@ import {
 import type { MarketResult } from './lib/results-parser.ts';
 import { MARKETS_CATALOG } from './data/markets-catalog.ts';
 import {
+  buildManualChartResponse,
   getManualMarket,
   mutateManualTable,
   updateManualMarket,
@@ -129,20 +130,13 @@ function hydrateHtmlResponse(
   }
 
   if (manualDetail) {
-    const { config, table } = manualDetail;
+    const { config } = manualDetail;
     const statusLabel =
       config.status === 'live' ? 'LIVE' : config.status === 'closed' ? 'DECLARED' : 'WAITING';
     const statusDot =
       config.status === 'live' ? '<span class="status-dot" aria-hidden="true"></span>' : '';
-    const rowsHtml =
-      table.length === 0
-        ? '<tr><td colspan="4" style="text-align:center;padding:16px;">No records yet.</td></tr>'
-        : table
-            .map(
-              (r) =>
-                `<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.open)}</td><td><strong>${escapeHtml(r.jodi)}</strong></td><td>${escapeHtml(r.close)}</td></tr>`
-            )
-            .join('');
+    const rangeLabel = `${config.openTimeDisplay} – ${config.closeTimeDisplay} IST`;
+    const resHtml = `<span class="res-open">${escapeHtml(config.open)}</span><span>-</span><span class="res-jodi">${escapeHtml(config.jodi)}</span><span>-</span><span class="res-close">${escapeHtml(config.close)}</span>`;
 
     rewriter = rewriter
       .on('#manual-subtitle', {
@@ -160,28 +154,40 @@ function hydrateHtmlResponse(
           el.setInnerContent(`${config.closeTimeDisplay} IST`);
         },
       })
+      .on('#manual-open-short', {
+        element(el) {
+          el.setInnerContent(config.openTimeDisplay);
+        },
+      })
+      .on('#manual-close-short', {
+        element(el) {
+          el.setInnerContent(config.closeTimeDisplay);
+        },
+      })
       .on('#manual-days-cell', {
         element(el) {
           el.setInnerContent(config.tradingDays);
         },
       })
-      .on('#manual-live-status', {
+      .on('#manual-time-range, #manual-spec-time', {
+        element(el) {
+          el.setInnerContent(rangeLabel);
+        },
+      })
+      .on(`[data-chart-live-card="${config.slug}"]`, {
+        element(el) {
+          el.setAttribute('class', config.status === 'live' ? 'chart-live-bar rc--live' : 'chart-live-bar');
+        },
+      })
+      .on(`[data-sm="${config.slug}"]`, {
         element(el) {
           el.setAttribute('data-status', config.status);
           el.setInnerContent(`${statusDot}<span class="status-text">${statusLabel}</span>`, { html: true });
         },
       })
-      .on('#manual-live-res', {
+      .on(`[data-rv="${config.slug}"]`, {
         element(el) {
-          el.setInnerContent(
-            `<span class="res-open">${escapeHtml(config.open)}</span><span>-</span><span class="res-jodi">${escapeHtml(config.jodi)}</span><span>-</span><span class="res-close">${escapeHtml(config.close)}</span>`,
-            { html: true }
-          );
-        },
-      })
-      .on('#manual-table-body', {
-        element(el) {
-          el.setInnerContent(rowsHtml, { html: true });
+          el.setInnerContent(resHtml, { html: true });
         },
       });
     modified = true;
@@ -389,6 +395,19 @@ export default {
     }
 
     if (url.pathname === '/api/chart.html') {
+      const chartSlug = url.searchParams.get('slug') || '';
+      const chartType = url.searchParams.get('type') === 'panel' ? 'panel' : 'jodi';
+      if (chartSlug === 'mh13-main-bazar') {
+        const manual = await getManualMarket(env, 'mh13-main-bazar');
+        const chart = buildManualChartResponse(chartType, manual.table);
+        return new Response(chart.html, {
+          status: 200,
+          headers: {
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+          },
+        });
+      }
       return handleChartApiRequest(request, env, (p) => ctx.waitUntil(p));
     }
 
@@ -486,6 +505,13 @@ export default {
     if (chartMatch) {
       const chartType = chartMatch[1] as 'jodi' | 'panel';
       const chartSlug = chartMatch[2];
+
+      if (chartSlug === 'mh13-main-bazar') {
+        const manual = await getManualMarket(env, 'mh13-main-bazar');
+        const manualChart = buildManualChartResponse(chartType, manual.table);
+        return hydrateHtmlResponse(assetRes, null, manualChart, null, manual);
+      }
+
       const fullMode = url.searchParams.get('full') === '1';
 
       const [nativeChart, resultsOutcome] = await Promise.all([

@@ -1,0 +1,157 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ChartEmbed from '../../components/ChartEmbed.astro';
+import { CHART_BASE_URLS, PILLAR_URLS, SITE } from '../../config';
+import {
+  categoryLabels,
+  getMarketUrl,
+  getPanelChartMarkets,
+  type Market,
+} from '../../data/markets';
+import { buildPageSchemaGraph } from '../../utils/schema';
+
+const market: Market = {
+  name: 'MH13-MAIN-BAZAR',
+  sourceName: 'MH13-MAIN-BAZAR',
+  slug: 'mh13-main-bazar',
+  openTime: '16:00',
+  closeTime: '18:00',
+  openTimeDisplay: '04:00 PM',
+  closeTimeDisplay: '06:00 PM',
+  durationMinutes: 120,
+  overnight: false,
+  category: 'day',
+  featured: true,
+  hasJodiChart: true,
+  hasPanelChart: true,
+  chartSlug: 'mh13-main-bazar',
+  sourceOrder: 0,
+  tradingDays: 7,
+  chartSince: 2026,
+};
+
+const title = `${market.name} Panel Chart Record | Weekly Patti & Panna Table`;
+const description = `${market.name} Panel & Patti Chart (Monday – Sunday (7 Days), 04:00 PM – 06:00 PM IST): weekly 3-digit Open Panna, Jodi & Close Panna archive.`;
+const canonical = `${SITE.url}${CHART_BASE_URLS.panel}/${market.chartSlug}/`;
+const related = getPanelChartMarkets()
+  .filter((m) => m.category === 'day')
+  .slice(0, 8);
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Panel Charts', href: '/panel-chart/' },
+  { label: `${market.name} Result`, href: getMarketUrl(market.slug) },
+  { label: `${market.name} Panel Chart` },
+];
+
+const faqs = [
+  {
+    question: `How often is the ${market.name} Panel Chart updated?`,
+    answer: `Every daily ${market.name} result (04:00 PM – 06:00 PM IST) is automatically saved into this weekly Mon–Sun Panel & Patti Chart right after declaration.`,
+  },
+  {
+    question: `How do I read the 3-column daily cell in the ${market.name} Panel Chart?`,
+    answer:
+      'Each day shows three parts: the vertical 3-digit Open Panna on the left, the bold 2-digit Jodi in the center, and the vertical 3-digit Close Panna on the right.',
+  },
+  {
+    question: `What are the ${market.name} lottery and weekly schedule timings?`,
+    answer: `${market.name} operates Monday – Sunday (7 Days) as a DAY market (4:00 PM Open, 6:00 PM Close), with daily Lottery Tickets (000 to 999 Number) at 8:00 PM IST.`,
+  },
+];
+
+const schemaGraph = buildPageSchemaGraph({
+  title,
+  description,
+  canonical,
+  pageType: 'WebPage',
+  breadcrumbs,
+  faqs,
+});
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} schemas={[schemaGraph]}>
+  <Header />
+
+  <main class="container">
+    <PageHeader
+      eyebrow={`${categoryLabels.day} · 04:00 PM – 06:00 PM IST`}
+      title={`${market.name} Panel Chart Record`}
+      description={`${market.name} Panel & Patti Chart (Monday – Sunday (7 Days), 04:00 PM – 06:00 PM IST): weekly 3-digit Open Panna, Jodi & Close Panna archive.`}
+      breadcrumbs={breadcrumbs}
+      compact={true}
+    >
+      <div class="btn-row" slot="actions" style="margin-top:0;">
+        <a class="btn btn--primary" href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}>
+          {market.name} Jodi Chart
+        </a>
+        <a class="btn" href={PILLAR_URLS.pannaGuide}>220 Panna List</a>
+      </div>
+    </PageHeader>
+
+    <section
+      class="chart-live-bar"
+      data-chart-top-market={market.slug}
+      data-chart-live-card={market.slug}
+      aria-label={`${market.name} live result`}
+    >
+      <div class="chart-live-bar__meta">
+        <div class="chart-live-bar__head">
+          <a class="chart-live-bar__name" href={getMarketUrl(market.slug)}>{market.name} Result</a>
+          <span class="status-indicator" data-sm={market.slug} data-status="waiting">
+            <span class="status-text">WAITING</span>
+          </span>
+        </div>
+        <span class="chart-live-bar__time" id="manual-time-range">04:00 PM – 06:00 PM IST</span>
+      </div>
+      <a class="chart-live-bar__num" href={getMarketUrl(market.slug)} data-rv={market.slug} aria-live="polite">
+        <span class="res-open">***</span><span>-</span><span class="res-jodi">**</span><span>-</span><span class="res-close">***</span>
+      </a>
+    </section>
+
+    <ChartEmbed market={market} type="panel" />
+
+    <section class="prose-section">
+      <h2>How to Read {market.name} Panel &amp; Patti Chart</h2>
+      <p>
+        <strong>Draw Specs:</strong> <span id="manual-spec-time">04:00 PM – 06:00 PM IST</span> · <strong>Weekly Schedule:</strong> Monday – Sunday (7 Days) · <strong>Market Type:</strong> DAY · <strong>Lottery Tickets:</strong> 000 to 999 Number (8:00 PM IST)
+      </p>
+      <p>
+        Each weekly row starts on Monday and ends on Sunday. For every day, the left vertical stack shows the 3-digit <strong>Open Panna</strong>, the center bold digits show the <strong>Jodi</strong>, and the right vertical stack shows the 3-digit <strong>Close Panna</strong>. Red cells highlight double and cut/half pairs. Switch to the <a href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}>{market.name} Jodi Chart</a>, browse all 220 combinations in the <a href={PILLAR_URLS.pannaGuide}>Matka Panna Patti Chart</a>, or view <a href={getMarketUrl(market.slug)}>{market.name} Result Today</a>.
+      </p>
+
+      <h2>Frequently Asked Questions About {market.name} Panel Chart</h2>
+      {faqs.map((faq) => (
+        <div style="margin-top:0.85rem;">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+
+    <section style="margin-bottom:28px;">
+      <div class="section-header">
+        <h2 class="section-heading">Related {categoryLabels.day} Panel Charts</h2>
+        <a href="/panel-chart/" style="font-size:0.85rem;font-weight:600;">All Panel Charts &rarr;</a>
+      </div>
+      <div class="link-grid">
+        {related.map((rel) => (
+          <a class="link-pill" href={`${CHART_BASE_URLS.panel}/${rel.chartSlug}/`}>
+            {rel.name} Panel Chart <span>{rel.openTimeDisplay}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+  <script is:inline>
+    (function () {
+      var b = document.getElementById('btn-refresh-results');
+      if (b) b.addEventListener('click', function () { location.reload(); });
+    })();
+  </script>
+</BaseLayout>

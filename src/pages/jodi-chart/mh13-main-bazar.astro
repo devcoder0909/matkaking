@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ChartEmbed from '../../components/ChartEmbed.astro';
+import { CHART_BASE_URLS, PILLAR_URLS, SITE } from '../../config';
+import {
+  categoryLabels,
+  getJodiChartMarkets,
+  getMarketUrl,
+  getSessionPath,
+  type Market,
+} from '../../data/markets';
+import { buildPageSchemaGraph } from '../../utils/schema';
+
+const market: Market = {
+  name: 'MH13-MAIN-BAZAR',
+  sourceName: 'MH13-MAIN-BAZAR',
+  slug: 'mh13-main-bazar',
+  openTime: '16:00',
+  closeTime: '18:00',
+  openTimeDisplay: '04:00 PM',
+  closeTimeDisplay: '06:00 PM',
+  durationMinutes: 120,
+  overnight: false,
+  category: 'day',
+  featured: true,
+  hasJodiChart: true,
+  hasPanelChart: true,
+  chartSlug: 'mh13-main-bazar',
+  sourceOrder: 0,
+  tradingDays: 7,
+  chartSince: 2026,
+};
+
+const title = `${market.name} Jodi Chart Record | Live Weekly 00–99 Table`;
+const description = `${market.name} Jodi Chart (Monday – Sunday (7 Days), 04:00 PM – 06:00 PM IST): verified 2-digit Open–Close Jodi pairs (00–99) and live draw links.`;
+const canonical = `${SITE.url}${CHART_BASE_URLS.jodi}/${market.chartSlug}/`;
+const related = getJodiChartMarkets()
+  .filter((m) => m.category === 'day')
+  .slice(0, 8);
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Jodi Charts', href: '/jodi-chart/' },
+  { label: `${market.name} Result`, href: getMarketUrl(market.slug) },
+  { label: `${market.name} Jodi Chart` },
+];
+
+const faqs = [
+  {
+    question: `How often is the ${market.name} Jodi Chart updated?`,
+    answer: `Every daily ${market.name} result (04:00 PM – 06:00 PM IST) is automatically added to this weekly Mon–Sun Jodi Chart right after declaration.`,
+  },
+  {
+    question: `Why are some ${market.name} Jodi numbers shown in red?`,
+    answer:
+      'Red highlights indicate double pairs (00, 11, 22, 33, 44, 55, 66, 77, 88, 99) and cut/half pairs whose digits differ by 5 (05, 16, 27, 38, 49 and reverses).',
+  },
+  {
+    question: `What are the ${market.name} weekly schedule and lottery timings?`,
+    answer: `${market.name} runs Monday – Sunday (7 Days) as a DAY market (4:00 PM Open, 6:00 PM Close), with Lottery Tickets (000 to 999 Number) at 8:00 PM IST.`,
+  },
+];
+
+const schemaGraph = buildPageSchemaGraph({
+  title,
+  description,
+  canonical,
+  pageType: 'WebPage',
+  breadcrumbs,
+  faqs,
+});
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} schemas={[schemaGraph]}>
+  <Header />
+
+  <main class="container">
+    <PageHeader
+      eyebrow={`${categoryLabels.day} · 04:00 PM – 06:00 PM IST`}
+      title={`${market.name} Jodi Chart Record`}
+      description={`${market.name} Jodi Chart (Monday – Sunday (7 Days), 04:00 PM – 06:00 PM IST): verified 2-digit Open–Close Jodi pairs (00–99) and live draw links.`}
+      breadcrumbs={breadcrumbs}
+      compact={true}
+    >
+      <div class="btn-row" slot="actions" style="margin-top:0;">
+        <a class="btn btn--primary" href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}>
+          {market.name} Panel Chart
+        </a>
+        <a class="btn" href={getSessionPath('day')}>{categoryLabels.day}</a>
+      </div>
+    </PageHeader>
+
+    <section
+      class="chart-live-bar"
+      data-chart-top-market={market.slug}
+      data-chart-live-card={market.slug}
+      aria-label={`${market.name} live result`}
+    >
+      <div class="chart-live-bar__meta">
+        <div class="chart-live-bar__head">
+          <a class="chart-live-bar__name" href={getMarketUrl(market.slug)}>{market.name} Result</a>
+          <span class="status-indicator" data-sm={market.slug} data-status="waiting">
+            <span class="status-text">WAITING</span>
+          </span>
+        </div>
+        <span class="chart-live-bar__time" id="manual-time-range">04:00 PM – 06:00 PM IST</span>
+      </div>
+      <a class="chart-live-bar__num" href={getMarketUrl(market.slug)} data-rv={market.slug} aria-live="polite">
+        <span class="res-open">***</span><span>-</span><span class="res-jodi">**</span><span>-</span><span class="res-close">***</span>
+      </a>
+    </section>
+
+    <ChartEmbed market={market} type="jodi" />
+
+    <section class="prose-section">
+      <h2>How to Read {market.name} Jodi Chart</h2>
+      <p>
+        <strong>Draw Specs:</strong> <span id="manual-spec-time">04:00 PM – 06:00 PM IST</span> · <strong>Weekly Schedule:</strong> Monday – Sunday (7 Days) · <strong>Market Type:</strong> DAY · <strong>Lottery Tickets:</strong> 000 to 999 Number (8:00 PM IST)
+      </p>
+      <p>
+        Each cell in the weekly Monday–Sunday grid displays the 2-digit <strong>Jodi</strong> pair (<code>00–99</code>) formed by combining the Open Ank and Close Ank. Switch to the <a href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}>{market.name} Panel Chart</a> to view full 3-digit Open and Close Pannas, browse the <a href={PILLAR_URLS.pannaGuide}>220 Matka Panna List</a>, or return to <a href={getMarketUrl(market.slug)}>{market.name} Result Today</a>.
+      </p>
+
+      <h2>Frequently Asked Questions About {market.name} Jodi Chart</h2>
+      {faqs.map((faq) => (
+        <div style="margin-top:0.85rem;">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+
+    <section style="margin-bottom:28px;">
+      <div class="section-header">
+        <h2 class="section-heading">Related {categoryLabels.day} Jodi Charts</h2>
+        <a href={PILLAR_URLS.panelHub} style="font-size:0.85rem;font-weight:600;">All Panel Charts &rarr;</a>
+      </div>
+      <div class="link-grid">
+        {related.map((rel) => (
+          <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/${rel.chartSlug}/`}>
+            {rel.name} Jodi Chart <span>{rel.openTimeDisplay}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+  <script is:inline>
+    (function () {
+      var b = document.getElementById('btn-refresh-results');
+      if (b) b.addEventListener('click', function () { location.reload(); });
+    })();
+  </script>
+</BaseLayout>

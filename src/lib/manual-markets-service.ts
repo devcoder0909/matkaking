@@ -1,4 +1,5 @@
 import type { LiveResultsEnv } from './results-service.ts';
+import type { ChartResponse } from './chart-service.ts';
 
 export interface ManualMarketConfig {
   slug: string;
@@ -193,4 +194,139 @@ export async function mutateManualTable(
   }
 
   return nextTable;
+}
+
+function escapeCell(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function isRedJodi(jodi: string): boolean {
+  if (!/^\d{2}$/.test(jodi)) return false;
+  const a = Number(jodi[0]);
+  const b = Number(jodi[1]);
+  return a === b || Math.abs(a - b) === 5;
+}
+
+function formatVerticalPanna(panna: string): string {
+  const clean = (panna || '***').trim() || '***';
+  return clean.split('').map(escapeCell).join('<br>');
+}
+
+function getMondayKey(dateStr: string): string | null {
+  const m = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  const day = d.getUTCDay(); // 0=Sun..6=Sat
+  const diffToMonday = day === 0 ? -6 : 1 - day;
+  d.setUTCDate(d.getUTCDate() + diffToMonday);
+  return d.toISOString().slice(0, 10);
+}
+
+function getDayIndexMon0(dateStr: string): number {
+  const m = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return 0;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  const day = d.getUTCDay();
+  return day === 0 ? 6 : day - 1;
+}
+
+function formatDateDMY(isoDate: string): string {
+  const m = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return escapeCell(isoDate);
+  return `${m[3]}/${m[2]}/${m[1]}`;
+}
+
+function addDaysISO(isoDate: string, days: number): string {
+  const m = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return isoDate;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + days));
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Generates native-chart-table HTML matching chart-service.ts exactly
+ * so manual market Jodi & Panel charts share the universal site styling.
+ */
+export function buildManualChartResponse(
+  type: 'jodi' | 'panel',
+  table: ManualTableRow[]
+): ChartResponse {
+  const daysCount = 7;
+  const colgroupHtml =
+    type === 'jodi'
+      ? `<colgroup>${`<col style="width:${(100 / daysCount).toFixed(2)}%">`.repeat(daysCount)}</colgroup>`
+      : `<colgroup><col style="width:14%">${'<col style="width:3.19%"><col style="width:5.89%"><col style="width:3.19%">'.repeat(daysCount)}</colgroup>`;
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const theadHtml =
+    type === 'panel'
+      ? `<thead><tr><th>Date</th>${days.map((d) => `<th colspan="3">${d}</th>`).join('')}</tr></thead>`
+      : `<thead><tr>${days.map((d) => `<th>${d}</th>`).join('')}</tr></thead>`;
+
+  const weeks = new Map<string, (ManualTableRow | null)[]>();
+  for (const row of table) {
+    const monKey = getMondayKey(row.date);
+    if (!monKey) continue;
+    let slots = weeks.get(monKey);
+    if (!slots) {
+      slots = new Array<ManualTableRow | null>(daysCount).fill(null);
+      weeks.set(monKey, slots);
+    }
+    const idx = getDayIndexMon0(row.date);
+    if (idx >= 0 && idx < daysCount) {
+      slots[idx] = row;
+    }
+  }
+
+  const sortedWeekKeys = Array.from(weeks.keys()).sort((a, b) => a.localeCompare(b));
+  const bodyRows: string[] = [];
+
+  if (sortedWeekKeys.length === 0) {
+    const colspan = type === 'panel' ? 1 + daysCount * 3 : daysCount;
+    bodyRows.push(
+      `<tr><td colspan="${colspan}" style="padding:18px;font-size:13px;font-weight:500;color:var(--muted);">No records saved yet. Results updated in admin appear here automatically.</td></tr>`
+    );
+  } else {
+    for (const monKey of sortedWeekKeys) {
+      const slots = weeks.get(monKey)!;
+      if (type === 'jodi') {
+        const cells = slots
+          .map((r) => {
+            if (!r) return '<td></td>';
+            const cls = isRedJodi(r.jodi) ? ' class="r"' : '';
+            return `<td${cls}>${escapeCell(r.jodi || '**')}</td>`;
+          })
+          .join('');
+        bodyRows.push(`<tr>${cells}</tr>`);
+      } else {
+        const sunKey = addDaysISO(monKey, 6);
+        const dateCell = `<td>${formatDateDMY(monKey)}<br>to<br>${formatDateDMY(sunKey)}</td>`;
+        const cells = slots
+          .map((r) => {
+            if (!r) return '<td></td><td></td><td></td>';
+            const cls = isRedJodi(r.jodi) ? ' class="r"' : '';
+            return `<td${cls}>${formatVerticalPanna(r.open)}</td><td${cls}>${escapeCell(r.jodi || '**')}</td><td${cls}>${formatVerticalPanna(r.close)}</td>`;
+          })
+          .join('');
+        bodyRows.push(`<tr>${dateCell}${cells}</tr>`);
+      }
+    }
+  }
+
+  const totalRows = sortedWeekKeys.length;
+  const tableHtml = `<table class="native-chart-table native-chart--${type} native-chart--${daysCount}d" data-days="${daysCount}" data-has-more="0" data-is-full="0" data-total-rows="${totalRows}" data-shown-rows="${totalRows}">${colgroupHtml}${theadHtml}<tbody>${bodyRows.join('')}</tbody></table>`;
+
+  return {
+    html: tableHtml,
+    cached: false,
+    available: true,
+    hasMoreArchive: false,
+    isFull: false,
+    totalRows,
+    shownRows: totalRows,
+    daysCount,
+  };
 }
