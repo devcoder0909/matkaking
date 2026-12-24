@@ -230,6 +230,11 @@ const schemaGraph = buildPageSchemaGraph({
           <strong>DPBoss Kalyan &amp; Rajdhani Chart Hub:</strong> Track live Open &amp; Close Pana updates alongside historical <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Chart</a>, <a href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Night Chart</a>, and daily <a href={PILLAR_URLS.guessing}>Kalyan Fix Jodi, Open &amp; Pana Guessing</a>.
         </p>
       )}
+      {(market.slug === 'andhra-night' || market.slug === 'sitara-bazar') && (
+        <p>
+          <strong>{market.name} Guessing Today 143 &amp; Final Ank:</strong> Check free statistical Open-to-Close (OTC), Final Ank, and weekday frequency candidates on <a href={PILLAR_URLS.guessing}>Matka Guessing Today 143</a>, compare historical formats in <a href="/jodi-chart-vs-panel-chart/">Jodi Chart vs Panel Chart</a>, or verify all draw slots on the <a href={PILLAR_URLS.timetable}>IST Time Table</a>.
+        </p>
+      )}
 
       {analysis.faqs.map((faq) => (
         <div style="margin-top:0.85rem;">
