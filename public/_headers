@@ -14,6 +14,12 @@
 /hero-banner.webp
   Cache-Control: public, max-age=604800
 
+/ads-banner.jpg
+  Cache-Control: public, max-age=604800
+
+/contact.svg
+  Cache-Control: public, max-age=604800
+
 /favicon.ico
   Cache-Control: public, max-age=604800
 
@@ -33,6 +39,21 @@
   Cache-Control: public, max-age=86400
 
 /search-index.json
+  Cache-Control: public, max-age=3600
+
+/robots.txt
+  Cache-Control: public, max-age=3600
+
+/llms.txt
+  Cache-Control: public, max-age=3600
+
+/sitemap.xml
+  Cache-Control: public, max-age=3600
+
+/sitemap-index.xml
+  Cache-Control: public, max-age=3600
+
+/sitemap-0.xml
   Cache-Control: public, max-age=3600
 
 /api/*

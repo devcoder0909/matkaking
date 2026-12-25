@@ -569,6 +569,12 @@ export default {
     }
 
     const assetRes = await env.ASSETS.fetch(request);
+    if (assetRes.status === 307) {
+      const loc = assetRes.headers.get('location');
+      if (loc === `${url.pathname}/` || loc === `${url.pathname}/${url.search}`) {
+        return Response.redirect(`${url.origin}${url.pathname}/${url.search}`, 301);
+      }
+    }
     const contentType = assetRes.headers.get('content-type') || '';
 
     if (!contentType.includes('text/html') || (request.method !== 'GET' && request.method !== 'HEAD')) {

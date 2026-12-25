@@ -80,12 +80,27 @@ export function generateBreadcrumbNode(items: BreadcrumbItem[], currentUrl: stri
   };
 }
 
+const SITE_ORG_REF = {
+  '@type': 'Organization',
+  '@id': `${SITE.url}/#organization`,
+  name: SITE.title,
+  url: `${SITE.url}/`,
+};
+
+const SITE_WEB_REF = {
+  '@type': 'WebSite',
+  '@id': `${SITE.url}/#website`,
+  name: SITE.title,
+  url: `${SITE.url}/`,
+};
+
 export function generateWebPageNode(options: {
   title: string;
   description: string;
   canonical: string;
   pageType?: 'WebPage' | 'CollectionPage' | 'AboutPage';
   hasBreadcrumb?: boolean;
+  hasSiteEntities?: boolean;
   mainEntityId?: string;
   datePublished?: string;
   dateModified?: string;
@@ -96,6 +111,7 @@ export function generateWebPageNode(options: {
     canonical,
     pageType = 'WebPage',
     hasBreadcrumb = true,
+    hasSiteEntities = false,
     mainEntityId,
     datePublished,
     dateModified,
@@ -108,8 +124,8 @@ export function generateWebPageNode(options: {
     name: title,
     description,
     inLanguage: 'en-IN',
-    isPartOf: { '@id': `${SITE.url}/#website` },
-    about: { '@id': `${SITE.url}/#organization` },
+    isPartOf: hasSiteEntities ? { '@id': `${SITE.url}/#website` } : SITE_WEB_REF,
+    about: hasSiteEntities ? { '@id': `${SITE.url}/#organization` } : SITE_ORG_REF,
     ...(hasBreadcrumb ? { breadcrumb: { '@id': `${canonical}#breadcrumb` } } : {}),
     ...(mainEntityId ? { mainEntity: { '@id': mainEntityId } } : {}),
     ...(datePublished ? { datePublished } : {}),
@@ -155,6 +171,7 @@ export function generateFAQNode(canonical: string, items: { question: string; an
 export interface DatasetSchemaOptions {
   name: string;
   description: string;
+  license?: string;
   temporalCoverage?: string;
   keywords?: string[];
   variableMeasured?: string[];
@@ -169,8 +186,9 @@ export function generateDatasetNode(canonical: string, dataset: DatasetSchemaOpt
     url: canonical,
     inLanguage: 'en-IN',
     isAccessibleForFree: true,
-    creator: { '@id': `${SITE.url}/#organization` },
-    publisher: { '@id': `${SITE.url}/#organization` },
+    license: dataset.license ?? `${SITE.url}/terms/`,
+    creator: SITE_ORG_REF,
+    publisher: SITE_ORG_REF,
     ...(dataset.temporalCoverage ? { temporalCoverage: dataset.temporalCoverage } : {}),
     ...(dataset.keywords && dataset.keywords.length > 0 ? { keywords: dataset.keywords } : {}),
     ...(dataset.variableMeasured && dataset.variableMeasured.length > 0
@@ -225,6 +243,7 @@ export function buildPageSchemaGraph(options: {
       canonical,
       pageType,
       hasBreadcrumb: Boolean(breadcrumbs && breadcrumbs.length > 0),
+      hasSiteEntities: includeSiteEntities,
       mainEntityId: datasetNodeId || listNodeId,
       datePublished,
       dateModified,
