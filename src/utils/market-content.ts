@@ -112,9 +112,9 @@ export function buildMarketUniqueAnalysis(market: Market): MarketUniqueAnalysis 
       : `Within the ${catLabel.toLowerCase()} bracket (which spans from ${formatDuration(catStats.shortestDuration)} up to ${formatDuration(catStats.longestDuration)}), ${market.name} sits at ${dur}.`;
 
   const sessionNoteByVariant = [
-    `${market.name} is a ${tierDesc} ranked #${chrono.rankCategory} of ${chrono.categoryTotal} in ${catLabel} (#${chrono.rankAll} across all 188 IST slots), opening daily at ${market.openTimeDisplay} IST and closing at ${market.closeTimeDisplay} IST.`,
+    `${market.name} is a ${tierDesc} ranked #${chrono.rankCategory} of ${chrono.categoryTotal} in ${catLabel} (#${chrono.rankAll} of 188 automated IST slots), opening daily at ${market.openTimeDisplay} IST and closing at ${market.closeTimeDisplay} IST.`,
     `Occupying position #${chrono.rankCategory} out of ${chrono.categoryTotal} ${market.category} draws (#${chrono.rankAll} overall daily rank), ${market.name} announces Open results at ${market.openTimeDisplay} IST before wrapping up at ${market.closeTimeDisplay} IST${market.overnight ? ' past midnight on the next IST calendar day' : ''}.`,
-    `In the daily 188-market IST sequence, ${market.name} enters at slot #${chrono.rankAll} (#${chrono.rankCategory} in the ${market.category} group). Opening declarations post at ${market.openTimeDisplay} IST and finalize ${dur} later at ${market.closeTimeDisplay} IST.`,
+    `In the daily 188-automated-market IST sequence, ${market.name} enters at slot #${chrono.rankAll} (#${chrono.rankCategory} in the ${market.category} group). Opening declarations post at ${market.openTimeDisplay} IST and finalize ${dur} later at ${market.closeTimeDisplay} IST.`,
     `Tracked continuously across ${catStats.total} ${market.category} bazars, ${market.name} declares its Opening number around ${market.openTimeDisplay} IST and Closing result at ${market.closeTimeDisplay} IST (${durationProfile}).`,
   ];
 

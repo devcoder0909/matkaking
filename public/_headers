@@ -9,54 +9,104 @@
   CDN-Cache-Control: no-store
 
 /brand-logo.png
+  ! Cache-Control
+  ! CDN-Cache-Control
   Cache-Control: public, max-age=604800
+  CDN-Cache-Control: public, max-age=604800
 
 /hero-banner.webp
+  ! Cache-Control
+  ! CDN-Cache-Control
   Cache-Control: public, max-age=604800
+  CDN-Cache-Control: public, max-age=604800
 
 /ads-banner.jpg
+  ! Cache-Control
+  ! CDN-Cache-Control
   Cache-Control: public, max-age=604800
+  CDN-Cache-Control: public, max-age=604800
 
 /contact.svg
+  ! Cache-Control
+  ! CDN-Cache-Control
   Cache-Control: public, max-age=604800
+  CDN-Cache-Control: public, max-age=604800
 
 /favicon.ico
+  ! Cache-Control
+  ! CDN-Cache-Control
   Cache-Control: public, max-age=604800
+  CDN-Cache-Control: public, max-age=604800
 
 /favicon.png
+  ! Cache-Control
+  ! CDN-Cache-Control
   Cache-Control: public, max-age=604800
+  CDN-Cache-Control: public, max-age=604800
 
 /apple-touch-icon.png
+  ! Cache-Control
+  ! CDN-Cache-Control
   Cache-Control: public, max-age=604800
+  CDN-Cache-Control: public, max-age=604800
 
 /favicon.svg
+  ! Cache-Control
+  ! CDN-Cache-Control
   Cache-Control: public, max-age=604800
+  CDN-Cache-Control: public, max-age=604800
 
 /og-default.png
+  ! Cache-Control
+  ! CDN-Cache-Control
   Cache-Control: public, max-age=604800
+  CDN-Cache-Control: public, max-age=604800
 
 /manifest.json
+  ! Cache-Control
+  ! CDN-Cache-Control
   Cache-Control: public, max-age=86400
+  CDN-Cache-Control: public, max-age=86400
 
 /search-index.json
+  ! Cache-Control
+  ! CDN-Cache-Control
   Cache-Control: public, max-age=3600
+  CDN-Cache-Control: public, max-age=3600
 
 /robots.txt
+  ! Cache-Control
+  ! CDN-Cache-Control
   Cache-Control: public, max-age=3600
+  CDN-Cache-Control: public, max-age=3600
 
 /llms.txt
+  ! Cache-Control
+  ! CDN-Cache-Control
   Cache-Control: public, max-age=3600
+  CDN-Cache-Control: public, max-age=3600
 
 /sitemap.xml
+  ! Cache-Control
+  ! CDN-Cache-Control
   Cache-Control: public, max-age=3600
+  CDN-Cache-Control: public, max-age=3600
 
 /sitemap-index.xml
+  ! Cache-Control
+  ! CDN-Cache-Control
   Cache-Control: public, max-age=3600
+  CDN-Cache-Control: public, max-age=3600
 
 /sitemap-0.xml
+  ! Cache-Control
+  ! CDN-Cache-Control
   Cache-Control: public, max-age=3600
+  CDN-Cache-Control: public, max-age=3600
 
 /api/*
+  ! Cache-Control
+  ! CDN-Cache-Control
   Access-Control-Allow-Origin: https://sattamatkaresult.online
   Cache-Control: no-store, no-cache, must-revalidate, max-age=0
   CDN-Cache-Control: no-store
