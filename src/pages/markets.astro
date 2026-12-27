@@ -10,9 +10,9 @@ import { SITE } from '../config';
 import { getMarketUrl, getSessionStats, markets, marketsChronological } from '../data/markets';
 import { buildPageSchemaGraph } from '../utils/schema';
 
-const title = 'All 189 Satta Matka Markets | Timings & Live Results';
+const title = 'All 42 Satta Matka Markets | Timings & Live Results';
 const description =
-  'Browse 189 Satta Matka markets (188 automated + MH13 MAIN BAZAR) sorted across morning, day, and night sessions with IST timings and chart links.';
+  'Browse 42 Satta Matka markets (41 automated + MH13 MAIN BAZAR) sorted across morning, day, and night sessions with IST timings and chart links.';
 const canonical = `${SITE.url}/markets/`;
 
 const breadcrumbs = [
@@ -105,13 +105,13 @@ const schemaGraph = buildPageSchemaGraph({
     <section class="prose-section">
       <h2>Chronological Satta Matka Market Directory Guide</h2>
       <p>
-        This directory covers {markets.length + 1} active IST markets: {markets.length} automated feeds ordered from {morningStats.earliestOpen} IST through {nightStats.latestClose} IST, plus our featured manual Day market <a href="/mh13-main-bazar-result/">MH13 MAIN BAZAR</a> (04:00 PM – 06:00 PM IST, 08:00 PM Lottery). Track <strong>DP Boss</strong>, <strong>Indian Matka</strong>, <strong>Mumbai Matka result</strong>, <strong>Kalyan fast result</strong>, <strong>satta live result</strong>, and <strong>satta fast result</strong> updates—including <a href={getMarketUrl('madhuri')}>Madhuri</a>, <a href={getMarketUrl('madhuri-night')}>Madhuri Night</a>, <a href={getMarketUrl('new-time-bazar')}>New Time Bazar</a>, <a href={getMarketUrl('bombay-day')}>Bombay Day</a>, <a href={getMarketUrl('sunday-bazar')}>Sunday Bazar</a>, and <a href={getMarketUrl('delhi-bazar')}>Delhi Bazar</a>—all paired with <strong>updated Matka charts</strong>.
+        This directory covers {markets.length + 1} active IST markets: {markets.length} automated feeds ordered from {morningStats.earliestOpen} IST through {nightStats.latestClose} IST, plus our featured manual Day market <a href="/mh13-main-bazar-result/">MH13 MAIN BAZAR</a> (04:00 PM – 06:00 PM IST, 08:00 PM Lottery). Track <strong>DP Boss</strong>, <strong>Indian Matka</strong>, <strong>Mumbai Matka result</strong>, <strong>Kalyan fast result</strong>, <strong>satta live result</strong>, and <strong>satta fast result</strong> updates—including <a href={getMarketUrl('madhuri')}>Madhuri</a>, <a href={getMarketUrl('madhuri-night')}>Madhuri Night</a>, <a href={getMarketUrl('time-bazar-day')}>Time Bazar Day</a>, <a href={getMarketUrl('bombay-day')}>Bombay Day</a>, <a href={getMarketUrl('old-main-mumbai')}>Old Main Mumbai</a>, and <a href={getMarketUrl('delhi-bazar')}>Delhi Bazar</a>—all paired with <strong>updated Matka charts</strong>.
       </p>
       <p>
         Use the session filter chips above or the header search button anytime to jump directly to a market’s live Open-Close ticker, weekly <a href="/jodi-chart/">Jodi Chart</a>, or 3-digit <a href="/panel-chart/">Panel Chart</a>. Every automated feed refreshes on a short <code>45s</code> cache window and shows waiting placeholders (<code>***-**-***</code>) until official declarations arrive.
       </p>
       <p>
-        Need side-by-side timing checks? Open <a href="/morning-markets/">Morning Matka Results</a>, <a href="/day-markets/">Day Matka Results</a>, <a href="/night-markets/">Night Matka Results</a>, the <a href="/satta-matka-time-table/">189-Market Time Table</a>, or our <a href="/matka-panna-patti-chart/">220 Panna Guide</a>.
+        Need side-by-side timing checks? Open <a href="/morning-markets/">Morning Matka Results</a>, <a href="/day-markets/">Day Matka Results</a>, <a href="/night-markets/">Night Matka Results</a>, the <a href="/satta-matka-time-table/">42-Market Time Table</a>, or our <a href="/matka-panna-patti-chart/">220 Panna Guide</a>.
       </p>
       {faqs.map((faq) => (
         <div style="margin-top:0.85rem;">

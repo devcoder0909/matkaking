@@ -69,7 +69,7 @@ const sampleHtml = `
 <div class="lv-mc">
   <span class="h8">RAJDHANI NIGHT</span>
   <span class="h9">479-0</span>
-  <span class="h8">KALYAN RANI</span>
+  <span class="h8">KALYAN NIGHT</span>
   <span class="h9">loading...</span>
 </div>
 <div class="tkt-val">
@@ -93,7 +93,7 @@ const sampleHtml = `
 
 const parsedSample = parseSourceHtml(sampleHtml, '2026-11-27T18:30:00.000Z');
 assert.equal(parsedSample.matchedCount, 4);
-assert.equal(parsedSample.results.length, 188);
+assert.equal(parsedSample.results.length, 41);
 assert.equal(validateResultsPayload(parsedSample.results), true);
 
 const km = parsedSample.results.find((r) => r.slug === 'kalyan-morning');
@@ -119,7 +119,7 @@ if (fs.existsSync(scratchPath)) {
   const realHtml = fs.readFileSync(scratchPath, 'utf8');
   const realParsed = parseSourceHtml(realHtml, '2026-11-27T18:30:00.000Z');
   console.log(`Real source snapshot matched ${realParsed.matchedCount}/${realParsed.results.length} markets.`);
-  assert.ok(realParsed.matchedCount >= 180, `Expected >=180 matched markets, got ${realParsed.matchedCount}`);
+  assert.ok(realParsed.matchedCount >= 35, `Expected >=35 matched markets, got ${realParsed.matchedCount}`);
   assert.equal(validateResultsPayload(realParsed.results), true);
 }
 
@@ -192,22 +192,22 @@ assert.strictEqual(madhurActive?.status, 'live', 'In-window partial NNN-N must b
 // Explicit .lv-mc live ticker must stay scoped to .lv-mc without leaking into lower board
 const scopedTickerHtml = `
   <div class="lv-mc"><span class="h8">MADHUR NIGHT</span><span class="h9">166-3</span></div>
-  <div class="tkt-val"><h4>RATAN DAY</h4><span>240-6</span><p>04:10 PM &nbsp;&nbsp; 06:10 PM</p></div>
+  <div class="tkt-val"><h4>SUPREME DAY</h4><span>240-6</span><p>03:35 PM &nbsp;&nbsp; 05:35 PM</p></div>
 `;
 const parsedScoped = parseHtml(scopedTickerHtml, '2026-11-27T21:05:00.000Z');
 assert.strictEqual(parsedScoped.results.find((r) => r.slug === 'madhur-night')?.status, 'live');
-assert.strictEqual(parsedScoped.results.find((r) => r.slug === 'ratan-day')?.status, 'closed');
+assert.strictEqual(parsedScoped.results.find((r) => r.slug === 'supreme-day')?.status, 'closed');
 
-// Verify ratan-day timing and Mon-Sat vs Mon-Sun Sunday window behavior
-const ratanDay = catalogList.find((m) => m.slug === 'ratan-day');
-assert.ok(ratanDay && ratanDay.openTime === '16:10' && ratanDay.closeTime === '18:10');
-assert.strictEqual(ratanDay.openTimeDisplay, '4:10 PM');
-assert.strictEqual(ratanDay.closeTimeDisplay, '6:10 PM');
+// Verify supreme-day timing and Mon-Sat vs Mon-Sun Sunday window behavior
+const supremeDay = catalogList.find((m) => m.slug === 'supreme-day');
+assert.ok(supremeDay && supremeDay.openTime === '15:35' && supremeDay.closeTime === '17:35');
+assert.strictEqual(supremeDay.openTimeDisplay, '3:35 PM');
+assert.strictEqual(supremeDay.closeTimeDisplay, '5:35 PM');
 
 const timeBazar = catalogList.find((m) => m.slug === 'time-bazar');
-const mainBazarMorning = catalogList.find((m) => m.slug === 'main-bazar-morning');
+const srideviMorning = catalogList.find((m) => m.slug === 'sridevi-morning');
 assert.strictEqual(checkLiveWindow(timeBazar, '2026-11-29T08:00:00.000Z'), false, 'time-bazar (6d) must not be live on Sunday 1:30 PM IST');
-assert.strictEqual(checkLiveWindow(mainBazarMorning, '2026-11-29T06:45:00.000Z'), true, 'main-bazar-morning (7d) must be live on Sunday 12:15 PM IST');
+assert.strictEqual(checkLiveWindow(srideviMorning, '2026-11-29T05:10:00.000Z'), true, 'sridevi-morning (7d) must be live on Sunday 10:40 AM IST');
 
 // Stray mid-table </tbody> must not truncate rows after it (sridevi-jodi regression)
 const strayTbodyHtml = `

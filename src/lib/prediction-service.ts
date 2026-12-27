@@ -7,7 +7,7 @@ export const PREDICTION_SLUGS = [
   'kalyan-morning',
   'milan-morning',
   'sridevi',
-  'main-bazar-morning',
+  'madhur-morning',
   'madhuri',
   'sridevi-morning',
   'maharani',

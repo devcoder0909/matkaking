@@ -1,9 +1,9 @@
 # Satta Matka Result (`https://sattamatkaresult.online/`)
 
-> Free, mobile-first portal providing live IST Satta Matka results, open–close schedules, statistical 143/OTC guessing guides, and zero-scroll Jodi & Panel (Patti) historical charts across 189 Morning, Day, and Night markets — with zero login and zero paid-tip claims.
+> Free, mobile-first portal providing live IST Satta Matka results, open–close schedules, statistical 143/OTC guessing guides, and zero-scroll Jodi & Panel (Patti) historical charts across 42 top Morning, Day, and Night markets — with zero login and zero paid-tip claims.
 
 ## Core Hubs
-- [Live Results Homepage](https://sattamatkaresult.online/): All 189 markets, live IST status, Today Lucky Number (Golden Ank & Final Ank), and multilingual FAQs (English, Hindi, Gujarati, Telugu).
+- [Live Results Homepage](https://sattamatkaresult.online/): All 42 markets, live IST status, Today Lucky Number (Golden Ank & Final Ank), and multilingual FAQs (English, Hindi, Gujarati, Telugu).
 - [Morning Markets](https://sattamatkaresult.online/morning-markets/): Early IST draw hub.
 - [Day Markets](https://sattamatkaresult.online/day-markets/): Afternoon IST draw hub (includes MH13 MAIN BAZAR).
 - [Night Markets](https://sattamatkaresult.online/night-markets/): Evening & overnight IST draw hub.

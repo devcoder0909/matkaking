@@ -418,14 +418,6 @@ export default {
     if (url.pathname === '/kalyan-day-result' || url.pathname === '/kalyan-day-result/') {
       return Response.redirect(`${url.origin}/kalyan-result/`, 301);
     }
-    if (
-      url.pathname === '/jodi-chart/kalyan-raja' ||
-      url.pathname === '/jodi-chart/kalyan-raja/' ||
-      url.pathname === '/panel-chart/kalyan-raja' ||
-      url.pathname === '/panel-chart/kalyan-raja/'
-    ) {
-      return Response.redirect(`${url.origin}/kalyan-raja-result/`, 301);
-    }
     if (url.pathname.startsWith('/market/')) {
       const slug = url.pathname.replace(/^\/market\//, '').replace(/\/+$/, '');
       if (slug && /^[a-z0-9-]+$/.test(slug)) {

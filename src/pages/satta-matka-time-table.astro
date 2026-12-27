@@ -16,9 +16,9 @@ import {
 import { buildPageSchemaGraph } from '../utils/schema';
 import { clampTitle, generateCanonical, normalizeDescription } from '../utils/seo';
 
-const title = clampTitle('Satta Matka Time Table | 189 Market Open & Close IST');
+const title = clampTitle('Satta Matka Time Table | 42 Market Open & Close IST');
 const description = normalizeDescription(
-  'Chronological Satta Matka time table in IST for 189 markets (incl. MH13 MAIN BAZAR), featuring Kalyan, Main Bazar, Milan, Rajdhani & Sridevi charts.'
+  'Chronological Satta Matka time table in IST for 42 markets (incl. MH13 MAIN BAZAR), featuring Kalyan, Main Bazar, Milan, Rajdhani & Sridevi charts.'
 );
 const canonical = generateCanonical(PILLAR_URLS.timetable);
 
@@ -76,7 +76,7 @@ const schemaGraph = buildPageSchemaGraph({
     <PageHeader
       eyebrow={`IST SCHEDULE · ${marketsChronological.length + 1} MARKETS`}
       title="Satta Matka Time Table"
-      description={`Chronological Satta Matka Time Table in IST across ${marketsChronological.length} automated markets plus MH13 MAIN BAZAR (189 total) — Kalyan Open Close, Main Bazar, Sridevi, Milan & Rajdhani timings.`}
+      description={`Chronological Satta Matka Time Table in IST across ${marketsChronological.length} automated markets plus MH13 MAIN BAZAR (42 total) — Kalyan Open Close, Main Bazar, Sridevi, Milan & Rajdhani timings.`}
       breadcrumbs={breadcrumbs}
       compact={true}
     />
@@ -215,7 +215,7 @@ const schemaGraph = buildPageSchemaGraph({
     <section class="prose-section">
       <h2>How Satta Matka Timings &amp; Sessions Are Organized</h2>
       <p>
-        Every Satta Matka market operates on a structured two-phase IST clock: the Opening Panna posts at the designated Open Time, followed by the Closing Panna and completed 2-digit Jodi at Close Time. Ordering markets chronologically from early Morning ({morningStats.earliestOpen} IST) through Day ({dayStats.earliestOpen} IST) and late Night ({nightStats.latestClose} IST) directly answers <em>kisi bazar ka result kitne baje aata hai</em>—covering <a href={getMarketUrl('kalyan')}>Kalyan</a>, <a href={getMarketUrl('mumbai-morning')}>Mumbai Morning</a>, <a href={getMarketUrl('new-time-bazar')}>New Time Bazar</a>, <a href={getMarketUrl('bombay-day')}>Bombay Day</a>, <a href={getMarketUrl('sunday-bazar')}>Sunday Bazar</a>, <a href={getMarketUrl('madhuri-night')}>Madhuri Night</a>, <a href={getMarketUrl('old-main-mumbai')}>Old Main Mumbai</a>, and <a href={getMarketUrl('delhi-bazar')}>Delhi Bazar</a>.
+        Every Satta Matka market operates on a structured two-phase IST clock: the Opening Panna posts at the designated Open Time, followed by the Closing Panna and completed 2-digit Jodi at Close Time. Ordering markets chronologically from early Morning ({morningStats.earliestOpen} IST) through Day ({dayStats.earliestOpen} IST) and late Night ({nightStats.latestClose} IST) directly answers <em>kisi bazar ka result kitne baje aata hai</em>—covering <a href={getMarketUrl('kalyan')}>Kalyan</a>, <a href={getMarketUrl('time-bazar-morning')}>Time Bazar Morning</a>, <a href={getMarketUrl('time-bazar-day')}>Time Bazar Day</a>, <a href={getMarketUrl('bombay-day')}>Bombay Day</a>, <a href={getMarketUrl('bombay-night')}>Bombay Night</a>, <a href={getMarketUrl('madhuri-night')}>Madhuri Night</a>, <a href={getMarketUrl('old-main-mumbai')}>Old Main Mumbai</a>, and <a href={getMarketUrl('delhi-bazar')}>Delhi Bazar</a>.
       </p>
       {faqs.map((faq) => (
         <div style="margin-top:0.85rem;">

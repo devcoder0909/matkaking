@@ -21,7 +21,7 @@ import { buildPageSchemaGraph } from '../utils/schema';
 
 const title = 'DPBOSS 2027: Fast Satta Matka Results, Jodi & Panel Charts';
 const description =
-  'Check fastest Matka Result live today, DPBoss Satta Matka, Kalyan result, Satta result, Final Ank, 143 guessing & Jodi/Panel charts across 189 IST markets.';
+  'Check fastest Matka Result live today, DPBoss Satta Matka, Kalyan result, Satta result, Final Ank, 143 guessing & Jodi/Panel charts across 42 IST markets.';
 const canonical = `${SITE.url}/`;
 const morningStats = getSessionStats('morning');
 const dayStats = getSessionStats('day');
@@ -33,87 +33,68 @@ const goldenAnkDigits = homePredictions.predictions[0]?.otc || ['1', '6', '0', '
 
 const spotlightSlugs = [
   'kalyan',
+  'kalyan-night',
   'main-bazar',
-  'sridevi',
-  'sridevi-night',
-  'time-bazar',
   'milan-day',
   'milan-night',
+  'rajdhani-day',
   'rajdhani-night',
-  'madhur-morning',
+  'time-bazar',
+  'sridevi',
+  'sridevi-night',
   'madhur-day',
   'madhur-night',
-  'kalyan-morning',
-  'andhra-night',
-  'sitara-bazar',
+  'supreme-day',
+  'supreme-night',
 ];
 const spotlightMarkets = spotlightSlugs
   .map((slug) => markets.find((m) => m.slug === slug))
   .filter((m): m is NonNullable<typeof m> => Boolean(m));
 
 const homePrioritySlugs = [
-  'kalyan-morning',
-  'milan-morning',
-  'sridevi',
-  'main-bazar-morning',
-  'madhuri',
-  'sridevi-morning',
-  'maharani',
-  'karnataka-day',
-  'jio-morning',
-  'time-bazar-morning',
-  'main-sridevi-day',
-  'time-bazar',
-  'tara-mumbai-day',
-  'prabhat',
-  'diamond',
-  'time-bazar-day',
-  'milan-day',
-  'main-bazar-day',
-  'kalyan-express',
-  'puna-bazar',
-  'mumbai-morning',
-  'new-time-bazar',
-  'kalyan-raja',
+  // Top Priority (14)
   'kalyan',
-  'sridevi-night',
-  'diamond-night',
-  'madhuri-night',
-  'night-time-bazar',
-  'tara-mumbai-night',
-  'milan-night',
-  'rajdhani-night',
-  'kalyan-rani',
   'kalyan-night',
-  'rajshree',
-  'main-sridevi',
-  'maharani-day',
-  'parel-day',
-  'bombay-day',
   'main-bazar',
-  'mumbai-night',
-  'supreme-morning',
-  'sridevi-day',
-  'prabhat-night',
-  'mumbai-express',
-  'old-main-mumbai',
-  'madhur-morning',
+  'milan-day',
+  'milan-night',
+  'rajdhani-day',
+  'rajdhani-night',
+  'time-bazar',
+  'sridevi',
+  'sridevi-night',
   'madhur-day',
   'madhur-night',
-  'old-mumbai',
-  'super-day',
-  'shri-day',
-  'shri-night',
+  'supreme-day',
+  'supreme-night',
+  // Important Secondary (27)
+  'kalyan-morning',
+  'milan-morning',
+  'sridevi-morning',
+  'sridevi-day',
+  'madhur-morning',
+  'supreme-morning',
+  'time-bazar-morning',
+  'time-bazar-day',
+  'night-time-bazar',
+  'main-bazar-day',
+  'main-bazar-night',
+  'worli-mumbai',
+  'tara-mumbai-day',
+  'tara-mumbai-night',
+  'karnataka-day',
+  'madhuri',
+  'madhuri-night',
+  'prabhat',
+  'old-main-mumbai',
   'ratan-khatri',
-  'worli-morning',
-  'worli-night',
+  'delhi-bazar',
+  'maharani',
+  'maharani-day',
   'maharani-night',
-  'jay-shree-day',
-  'sri-dhanalaxmi',
-  'bombay-night',
-  'sunday-bazar',
   'padmavathi',
-  'padmavathi-night',
+  'bombay-day',
+  'bombay-night',
 ];
 const homePriorityRank = new Map(homePrioritySlugs.map((slug, idx) => [slug, idx]));
 const homeSortedMarkets = [...marketsChronological].sort((a, b) => {
@@ -158,7 +139,7 @@ const homeFaqs = [
   {
     question: 'Where to find old Kalyan Panel Chart, Kalyan Morning Panel Chart & regional Matka charts?',
     answer:
-      'Open our 100% free chart book archive (no login, no payment) covering Kalyan Panel Chart (2012–2026), old Kalyan Morning Panel Chart, Kalyan Night (2019–2026), Sridevi Chart, Milan Night Chart, Milan Chart Night, Day Milan Matka Chart, Main Bazar Chart, Kalyan Matka Satta Chart, and 220patti lists across all 188+ IST draws.',
+      'Open our 100% free chart book archive (no login, no payment) covering Kalyan Panel Chart (2012–2026), old Kalyan Morning Panel Chart, Kalyan Night (2019–2026), Sridevi Chart, Milan Night Chart, Milan Chart Night, Day Milan Matka Chart, Main Bazar Chart, Kalyan Matka Satta Chart, and 220patti lists across all 42 IST draws.',
   },
   {
     question: 'कल्याण मटका रिझल्ट, डीपी बॉस, गोल्डन अंक कल्याण और सट्टा मटका जोड़ी चार्ट कहाँ देखें?',
@@ -181,9 +162,9 @@ const homeFaqs = [
       'Matka Guessing 143 refers to statistical Open-to-Close (OTC) digit and Jodi candidate tracking built from same-weekday historical chart frequencies, while Final Ank summarizes the closing single digit (0–9) across major markets. Both are published strictly as informational references—never guaranteed or paid “fix game” tips.',
   },
   {
-    question: 'गोल्डन मटका 143, बालाजी फास्ट रिजल्ट और MH13 MAIN BAZAR टाइमिंग कहाँ देखें?',
+    question: 'गोल्डन मटका 143, कल्याण नाइट और MH13 MAIN BAZAR टाइमिंग कहाँ देखें?',
     answer:
-      'आप SattaMatkaResult.online पर गोल्डन मटका 143 (Today Lucky Number और Matka Guessing पेज), बालाजी फास्ट रिजल्ट (11:20 AM – 12:20 PM IST), कल्याण, मेन बाजार और MH13 MAIN BAZAR (04:00 PM – 06:00 PM IST, लॉटरी 08:00 PM IST) के लाइव रिजल्ट और फ्री जोड़ी व पैनल चार्ट एक ही जगह देख सकते हैं।',
+      'आप SattaMatkaResult.online पर गोल्डन मटका 143 (Today Lucky Number और Matka Guessing पेज), कल्याण (3:45 PM – 5:45 PM IST), कल्याण नाइट (9:40 PM – 11:40 PM IST), मेन बाजार और MH13 MAIN BAZAR (04:00 PM – 06:00 PM IST, लॉटरी 08:00 PM IST) के लाइव रिजल्ट और फ्री जोड़ी व पैनल चार्ट एक ही जगह देख सकते हैं।',
   },
   {
     question: 'What is Satta Batta, and what do Satta Matta Matka 143 and 220 Patti mean?',
@@ -399,8 +380,8 @@ const schemaGraph = buildPageSchemaGraph({
         <a class="link-pill" href={`${CHART_BASE_URLS.panel}/madhur-day/`}>Madhur Day Chart <span>Madhur satta matka &rarr;</span></a>
         <a class="link-pill" href={getMarketUrl('madhur-morning')}>Madhur Morning Result <span>Madhur matka live</span></a>
         <a class="link-pill" href={getMarketUrl('madhur-day')}>Madhur Day Result <span>Live open &amp; close</span></a>
-        <a class="link-pill" href={getMarketUrl('andhra-night')}>Andhra Night Guessing 143 <span>Live result &amp; OTC</span></a>
-        <a class="link-pill" href={getMarketUrl('sitara-bazar')}>Sitara Final Ank <span>Live result &amp; chart</span></a>
+        <a class="link-pill" href={getMarketUrl('supreme-day')}>Supreme Day Result <span>3:35 PM – 5:35 PM</span></a>
+        <a class="link-pill" href={getMarketUrl('supreme-night')}>Supreme Night Result <span>8:45 PM – 10:45 PM</span></a>
         <a class="link-pill" href="/mh13-main-bazar-result/">MH13 MAIN BAZAR <span>4:00 PM – 6:00 PM &amp; Lottery</span></a>
         <a class="link-pill" href="/jodi-chart/mh13-main-bazar/">MH13 MAIN BAZAR Jodi Chart <span>7-day record &rarr;</span></a>
         <a class="link-pill" href="/panel-chart/mh13-main-bazar/">MH13 MAIN BAZAR Panel Chart <span>Patti archive &rarr;</span></a>
@@ -509,20 +490,25 @@ const schemaGraph = buildPageSchemaGraph({
           <a href={getMarketUrl('kalyan-morning')}>Kalyan Morning</a>,{' '}
           <a href={getMarketUrl('milan-morning')}>Milan Morning</a>,{' '}
           <a href={getMarketUrl('sridevi-morning')}>Sridevi Morning</a>,{' '}
-          <a href={getMarketUrl('main-bazar-morning')}>Main Bazar Morning</a>,{' '}
+          <a href={getMarketUrl('madhur-morning')}>Madhur Morning</a>,{' '}
           <a href={getMarketUrl('karnataka-day')}>Karnataka Day</a>,{' '}
-          <a href={getMarketUrl('sridevi')}>Sridevi</a>, and{' '}
-          <a href={getMarketUrl('madhuri')}>Madhuri</a>.
+          <a href={getMarketUrl('sridevi')}>Sridevi</a>,{' '}
+          <a href={getMarketUrl('madhuri')}>Madhuri</a>,{' '}
+          <a href={getMarketUrl('time-bazar-morning')}>Time Bazar Morning</a>,{' '}
+          <a href={getMarketUrl('maharani')}>Maharani</a>, and{' '}
+          <a href={getMarketUrl('padmavathi')}>Padmavathi</a>.
         </li>
         <li>
           <strong>Day Markets:</strong>{' '}
           <a href={getMarketUrl('time-bazar')}>Time Bazar</a>,{' '}
-          <a href={getMarketUrl('new-time-bazar')}>New Time Bazar</a>,{' '}
+          <a href={getMarketUrl('time-bazar-day')}>Time Bazar Day</a>,{' '}
           <a href={getMarketUrl('milan-day')}>Milan Day</a>,{' '}
           <a href={getMarketUrl('madhur-day')}>Madhur Day</a>,{' '}
           <a href={getMarketUrl('bombay-day')}>Bombay Day</a>,{' '}
-          <a href={getMarketUrl('mumbai-morning')}>Mumbai Morning</a>,{' '}
-          <a href={getMarketUrl('sunday-bazar')}>Sunday Bazar</a>, and{' '}
+          <a href={getMarketUrl('main-bazar-day')}>Main Bazar Day</a>,{' '}
+          <a href={getMarketUrl('supreme-day')}>Supreme Day</a>,{' '}
+          <a href={getMarketUrl('rajdhani-day')}>Rajdhani Day</a>,{' '}
+          <a href={getMarketUrl('prabhat')}>Prabhat</a>, and{' '}
           <a href={getMarketUrl('kalyan')}>Kalyan</a>.
         </li>
         <li>
@@ -534,14 +520,16 @@ const schemaGraph = buildPageSchemaGraph({
           <a href={getMarketUrl('rajdhani-night')}>Rajdhani Night</a>,{' '}
           <a href={getMarketUrl('kalyan-night')}>Kalyan Night</a>,{' '}
           <a href={getMarketUrl('main-bazar')}>Main Bazar</a>,{' '}
-          <a href={getMarketUrl('old-main-mumbai')}>Old Main Mumbai</a>, and{' '}
+          <a href={getMarketUrl('old-main-mumbai')}>Old Main Mumbai</a>,{' '}
+          <a href={getMarketUrl('ratan-khatri')}>Ratan Khatri</a>,{' '}
+          <a href={getMarketUrl('worli-mumbai')}>Worli Mumbai</a>, and{' '}
           <a href={getMarketUrl('delhi-bazar')}>Delhi Bazar</a> (standard 3-digit open–close panel market, 8:10 PM – 9:10 PM IST, 7 days).
         </li>
       </ul>
 
       <h3>DPBoss Live Result Board &amp; Distinct Market Titles</h3>
       <p>
-        Every market card on the live board displays the official bazar name alongside its scheduled IST open and close times. Always read the full card title before checking a figure: similarly named markets—such as <a href={getMarketUrl('madhur-day')}>Madhur Day</a> vs. <a href={getMarketUrl('madhuri')}>Madhuri</a>, <a href={getMarketUrl('madhur-night')}>Madhur Night</a> vs. <a href={getMarketUrl('madhuri-night')}>Madhuri Night</a>, <a href={getMarketUrl('time-bazar')}>Time Bazar</a> vs. <a href={getMarketUrl('new-time-bazar')}>New Time Bazar</a>, or <a href={getMarketUrl('kalyan')}>Kalyan</a> vs. <a href={getMarketUrl('kalyan-night')}>Kalyan Night</a>—are separate draws running on independent daily schedules.
+        Every market card on the live board displays the official bazar name alongside its scheduled IST open and close times. Always read the full card title before checking a figure: similarly named markets—such as <a href={getMarketUrl('madhur-day')}>Madhur Day</a> vs. <a href={getMarketUrl('madhuri')}>Madhuri</a>, <a href={getMarketUrl('madhur-night')}>Madhur Night</a> vs. <a href={getMarketUrl('madhuri-night')}>Madhuri Night</a>, <a href={getMarketUrl('time-bazar')}>Time Bazar</a> vs. <a href={getMarketUrl('time-bazar-day')}>Time Bazar Day</a>, or <a href={getMarketUrl('kalyan')}>Kalyan</a> vs. <a href={getMarketUrl('kalyan-night')}>Kalyan Night</a>—are separate draws running on independent daily schedules.
       </p>
 
       <h3>Quick Jodi, Panel Chart &amp; 143 Guessing Links</h3>
@@ -647,14 +635,14 @@ const schemaGraph = buildPageSchemaGraph({
 
       <h3>Popular Final Ank, 143 Guessing &amp; Regional Chart Shortcuts</h3>
       <p>
-        Jump straight to high-demand market pages and statistical OTC references—including <strong>Indian Kalyan Matka</strong> / <strong>Kalyan Open Matka Satta</strong> timings, <strong>Day Milan Chart</strong> archives, <strong>Rose Bazar Day Final Ank</strong>, and <strong>Andhra Night Guessing 143</strong>:
+        Jump straight to high-demand market pages and statistical OTC references—including <strong>Indian Kalyan Matka</strong> / <strong>Kalyan Open Matka Satta</strong> timings, <strong>Day Milan Chart</strong> archives, <strong>Supreme Day</strong>, and <strong>Old Main Mumbai</strong>:
       </p>
       <div class="link-grid" style="margin:0.65rem 0 1rem;">
         <a class="link-pill" href={getMarketUrl('kalyan')}>Indian Kalyan Matka <span>Kalyan open matka satta &rarr;</span></a>
         <a class="link-pill" href={getMarketUrl('milan-day')}>Day Milan Chart <span>Milan chart day &amp; live &rarr;</span></a>
-        <a class="link-pill" href={getMarketUrl('rose-bazar-day')}>Rose Bazar Day Final Ank <span>Live result &amp; charts &rarr;</span></a>
-        <a class="link-pill" href={getMarketUrl('balaji')}>Balaji Fast Result <span>11:20 AM – 12:20 PM IST &rarr;</span></a>
-        <a class="link-pill" href={getMarketUrl('andhra-night')}>Andhra Night Guessing 143 <span>Result &amp; OTC bridge &rarr;</span></a>
+        <a class="link-pill" href={getMarketUrl('supreme-day')}>Supreme Day Final Ank <span>3:35 PM – 5:35 PM IST &rarr;</span></a>
+        <a class="link-pill" href={getMarketUrl('old-main-mumbai')}>Old Main Mumbai Result <span>9:35 PM – 11:35 PM IST &rarr;</span></a>
+        <a class="link-pill" href={getMarketUrl('ratan-khatri')}>Ratan Khatri Result <span>9:40 PM – 11:40 PM IST &rarr;</span></a>
         <a class="link-pill" href={PILLAR_URLS.guessing}>Matka Guessing 143 Hub <span>Free weekday OTC &rarr;</span></a>
       </div>
 

@@ -44,7 +44,7 @@ const sessionMetaCopy: Record<
     h1: 'Morning Matka Results',
     subtitle: `Fast Morning Satta Matka results (${stats.earliestOpen}–${stats.latestClose} IST), Kalyan Morning, Sridevi, Guessing OTC & Jodi Panel Charts across ${stats.total} markets.`,
     guideTitle: 'Morning Matka Session Schedule & Coverage',
-    intro: `The Morning Satta Matka session launches the daily IST draw cycle starting from ${stats.earliestOpen} IST. Popular early draws—including Kalyan Morning, Milan Morning, Sridevi, Sridevi Morning, Main Bazar Morning, Karnataka Day, Madhuri, and Time Bazar Morning—announce satta live result and satta fast result outcomes before afternoon markets begin.`,
+    intro: `The Morning Satta Matka session launches the daily IST draw cycle starting from ${stats.earliestOpen} IST. Popular early draws—including Kalyan Morning, Milan Morning, Sridevi, Sridevi Morning, Madhur Morning, Karnataka Day, Madhuri, and Time Bazar Morning—announce satta live result and satta fast result outcomes before afternoon markets begin.`,
     detail: `Across ${stats.total} Morning markets listed on SattaMatkaResult.online, ${stats.withCharts} markets feature weekly Jodi and Panel history charts, with session intervals spanning ${formatDuration(stats.shortestDuration)} to ${formatDuration(stats.longestDuration)}.`,
     hubNote: `Tracking morning opens into afternoon draws? Switch to the `,
     faqs: [
@@ -54,7 +54,7 @@ const sessionMetaCopy: Record<
       },
       {
         question: 'Which Morning Satta Matka markets run earliest?',
-        answer: `Kalyan Morning, Milan Morning, Sridevi, Sridevi Morning, Time Bazar Morning, and Main Bazar Morning rank among the top tracked morning draws, each paired with Jodi and Panel records.`,
+        answer: `Kalyan Morning, Milan Morning, Sridevi, Sridevi Morning, Time Bazar Morning, and Madhur Morning rank among the top tracked morning draws, each paired with Jodi and Panel records.`,
       },
     ],
   },
@@ -62,7 +62,7 @@ const sessionMetaCopy: Record<
     h1: 'Day Matka Results',
     subtitle: `Live Day Satta Matka & Kalyan Matka Open Close results, Time Bazar, Milan Day, Rajdhani Day & Panel Patti Charts across ${stats.total} bazars.`,
     guideTitle: 'Afternoon & Day Session Timing Overview',
-    intro: `Day markets represent the main afternoon block in Indian Satta Matka schedules, spanning ${stats.total} active markets from ${stats.earliestOpen} IST onward. Classic afternoon hubs—such as Kalyan (Kalyan fast result), Time Bazar, New Time Bazar, Milan Day, Madhur Day, Bombay Day, Mumbai Morning, Sunday Bazar, and Rajdhani Day—run in this window.`,
+    intro: `Day markets represent the main afternoon block in Indian Satta Matka schedules, spanning ${stats.total} active markets from ${stats.earliestOpen} IST onward. Classic afternoon hubs—such as Kalyan (Kalyan fast result), Time Bazar, Time Bazar Day, Milan Day, Madhur Day, Bombay Day, Main Bazar Day, Prabhat, Supreme Day, and Rajdhani Day—run in this window.`,
     detail: `Of the ${stats.total} Day draws tracked live here, ${stats.withCharts} carry complete Jodi and Panel historical tables for quick past record lookup.`,
     hubNote: `Looking for afternoon benchmarks plus our manual daily listing? Open `,
     faqs: [
@@ -217,7 +217,7 @@ const schemaGraph = buildPageSchemaGraph({
       </div>
 
       <p>
-        {copy.hubNote}{category === 'morning' ? <><a href="/day-markets/">Day Matka Results</a>, <a href={PILLAR_URLS.timetable}>189-Market IST Time Table</a>, and <a href={PILLAR_URLS.jodiHub}>Morning Jodi Charts</a>.</> : category === 'day' ? <><a href="/mh13-main-bazar-result/">MH13 MAIN BAZAR (4:00 PM – 6:00 PM IST)</a>, <a href={PILLAR_URLS.timetable}>189-Market IST Time Table</a>, and <a href="/kalyan-chart-vs-rajdhani-night-chart/">Kalyan vs Rajdhani Chart</a>.</> : <><a href={PILLAR_URLS.timetable}>189-Market IST Time Table</a>, <a href={PILLAR_URLS.panelHub}>Night Panel Charts</a>, and <a href={PILLAR_URLS.pannaGuide}>220 Matka Panna List</a>.</>}
+        {copy.hubNote}{category === 'morning' ? <><a href="/day-markets/">Day Matka Results</a>, <a href={PILLAR_URLS.timetable}>42-Market IST Time Table</a>, and <a href={PILLAR_URLS.jodiHub}>Morning Jodi Charts</a>.</> : category === 'day' ? <><a href="/mh13-main-bazar-result/">MH13 MAIN BAZAR (4:00 PM – 6:00 PM IST)</a>, <a href={PILLAR_URLS.timetable}>42-Market IST Time Table</a>, and <a href="/kalyan-chart-vs-rajdhani-night-chart/">Kalyan vs Rajdhani Chart</a>.</> : <><a href={PILLAR_URLS.timetable}>42-Market IST Time Table</a>, <a href={PILLAR_URLS.panelHub}>Night Panel Charts</a>, and <a href={PILLAR_URLS.pannaGuide}>220 Matka Panna List</a>.</>}
       </p>
       {copy.faqs.map((faq) => (
         <div style="margin-top:0.75rem;">
