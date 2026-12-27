@@ -20,6 +20,18 @@
   Cache-Control: public, max-age=604800
   CDN-Cache-Control: public, max-age=604800
 
+/satta-matka-kalyan-result.webp
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: public, max-age=604800
+  CDN-Cache-Control: public, max-age=604800
+
+/satta-matka-kalyan-result-640.webp
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: public, max-age=604800
+  CDN-Cache-Control: public, max-age=604800
+
 /ads-banner.jpg
   ! Cache-Control
   ! CDN-Cache-Control
