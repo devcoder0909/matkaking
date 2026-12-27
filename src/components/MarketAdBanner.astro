@@ -45,11 +45,11 @@ import { CONTACT_WHATSAPP_DISPLAY, CONTACT_WHATSAPP_URL } from '../config';
     position: relative;
     overflow: hidden;
     box-sizing: border-box;
-    border: 1.5px solid rgba(212, 160, 48, 0.72);
+    border: 1.5px solid #FF8733;
     border-radius: var(--r-sm);
     margin-bottom: 10px;
-    background: #0b0805;
-    box-shadow: 0 4px 14px rgba(10, 6, 3, 0.24);
+    background: #000000;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
   }
   .ad-banner__bg {
     position: absolute;
@@ -98,12 +98,12 @@ import { CONTACT_WHATSAPP_DISPLAY, CONTACT_WHATSAPP_URL } from '../config';
     opacity: 0.92;
   }
   .ad-banner__title-link:focus-visible {
-    outline: 2px solid #f8cf68;
+    outline: 2px solid #FF8733;
     outline-offset: 4px;
     border-radius: 4px;
   }
   .ad-banner__accent {
-    color: #f8cf68;
+    color: #FF8733;
   }
   .ad-banner__cta {
     display: inline-flex;
@@ -114,8 +114,8 @@ import { CONTACT_WHATSAPP_DISPLAY, CONTACT_WHATSAPP_URL } from '../config';
     height: 40px;
     padding: 0;
     border-radius: 999px;
-    background: linear-gradient(135deg, #f8cf68 0%, #d89a1c 100%);
-    color: #1a1004;
+    background: #FF8733;
+    color: #000000;
     font-size: 13.5px;
     font-weight: 800;
     letter-spacing: 0.015em;
@@ -123,23 +123,22 @@ import { CONTACT_WHATSAPP_DISPLAY, CONTACT_WHATSAPP_URL } from '../config';
     text-decoration: none;
     white-space: nowrap;
     flex-shrink: 0;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.58);
-    transition: transform 140ms ease, filter 140ms ease, box-shadow 140ms ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36);
+    transition: background 140ms ease, color 140ms ease;
   }
   .ad-banner__cta-label {
     display: none;
     line-height: 1;
   }
   .ad-banner__cta:hover {
-    filter: brightness(1.06);
-    transform: translateY(-1px);
-    box-shadow: 0 5px 16px rgba(216, 154, 28, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.68);
+    background: #D62700;
+    color: #FFFFFF;
   }
   .ad-banner__cta:active {
-    transform: translateY(0);
+    background: #B02000;
   }
   .ad-banner__cta:focus-visible {
-    outline: 2px solid #f8cf68;
+    outline: 2px solid #FF8733;
     outline-offset: 2px;
   }
   .ad-banner__cta svg {
