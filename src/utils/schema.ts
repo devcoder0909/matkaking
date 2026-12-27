@@ -1,4 +1,4 @@
-import { SITE, TELEGRAM_CHANNEL_URL } from '../config';
+import { CONTACT_WHATSAPP_URL, SITE, TELEGRAM_CHANNEL_URL } from '../config';
 
 export interface BreadcrumbItem {
   label: string;
@@ -57,11 +57,12 @@ export function generateOrganizationNode() {
       width: 1200,
       height: 630,
     },
-    sameAs: [TELEGRAM_CHANNEL_URL, 'https://t.me/MRTS777'],
+    sameAs: [TELEGRAM_CHANNEL_URL],
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer support',
-      url: 'https://t.me/MRTS777',
+      telephone: '+91-77359-66513',
+      url: CONTACT_WHATSAPP_URL,
       availableLanguage: ['English', 'Hindi', 'Gujarati', 'Telugu'],
     },
   };

@@ -19,6 +19,8 @@ export const SESSION_URLS = {
 } as const;
 
 export const TELEGRAM_CHANNEL_URL = 'https://t.me/dpboss_sattaresult_kalyanresult';
+export const CONTACT_WHATSAPP_URL = 'https://wa.me/917735966513';
+export const CONTACT_WHATSAPP_DISPLAY = '+91 77359 66513';
 
 export const PILLAR_URLS = {
   markets: '/markets/',

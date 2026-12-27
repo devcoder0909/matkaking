@@ -185,6 +185,21 @@ const homeFaqs = [
     answer:
       'आप SattaMatkaResult.online पर गोल्डन मटका 143 (Today Lucky Number और Matka Guessing पेज), बालाजी फास्ट रिजल्ट (11:20 AM – 12:20 PM IST), कल्याण, मेन बाजार और MH13 MAIN BAZAR (04:00 PM – 06:00 PM IST, लॉटरी 08:00 PM IST) के लाइव रिजल्ट और फ्री जोड़ी व पैनल चार्ट एक ही जगह देख सकते हैं।',
   },
+  {
+    question: 'What is Satta Batta, and what do Satta Matta Matka 143 and 220 Patti mean?',
+    answer:
+      'Satta Batta is a widely searched term for Indian Matka live results and historical charts—all draws searched under Satta Batta or Matka Boss appear on this main board. In guessing notes, 143 refers to statistical Open-to-Close (OTC) observations and 220 Patti (220patti) refers to the 220 canonical 3-digit Single, Double, and Triple Panna combinations.',
+  },
+  {
+    question: 'Are similarly named markets like Madhur and Madhuri, or Kalyan and Kalyan Night, the same?',
+    answer:
+      'No. Similarly named bazars run on separate daily IST schedules with independent results and charts—for example, Madhur Day (1:30 PM – 2:30 PM) vs. Madhuri (11:45 AM – 12:45 PM), Madhur Night vs. Madhuri Night, and Kalyan (3:45 PM – 5:45 PM) vs. Kalyan Night (9:40 PM – 11:40 PM). Always read the full card title before checking a number.',
+  },
+  {
+    question: 'Do I need to refresh the page to see new live Matka results?',
+    answer:
+      'No. While this tab is open, the Live Matka Results strip and individual market cards poll automatically every 60 seconds for fresh declared outcomes and scheduled IST timings. You can also tap Refresh anytime to trigger an immediate check.',
+  },
 ];
 
 const schemaGraph = buildPageSchemaGraph({
@@ -441,6 +456,73 @@ const schemaGraph = buildPageSchemaGraph({
       </div>
     </section>
 
+    <section class="prose-section" aria-labelledby="dpboss-live-guide-heading">
+      <h2 id="dpboss-live-guide-heading">DPBoss Live Result Board, Schedules &amp; Chart Overview</h2>
+      <p>
+        Track <strong>DPBoss Satta Matka results today</strong>, <strong>satta live result</strong> updates, <strong>satta fast result</strong> declarations, and complete <strong>updated Matka charts</strong> in one mobile-friendly hub. Whether you check <strong>Kalyan fast result</strong>, <strong>Mumbai Matka result</strong>, <strong>Madhur Matka</strong>, Milan Day, Rajdhani Night, Sridevi, or Main Bazar, the live board polls automatically every 60 seconds while the tab is visible—so you rarely need to refresh manually.
+      </p>
+      <p>
+        Visitors searching under <strong>DP Boss</strong>, <strong>Satta Batta</strong>, <strong>Matka Boss</strong>, or <strong>Indian Matka</strong> can browse every active open–close schedule and historical record directly from this page without login or pop-ups. For historical background on how the game originated, read the overview of <a href="https://en.wikipedia.org/wiki/Satta_Matka" target="_blank" rel="noopener">Satta Matka on Wikipedia</a>.
+      </p>
+
+      <h3>Today’s Lucky Numbers: Golden Ank &amp; Final Ank by Session (IST)</h3>
+      <p>
+        Many readers check <a href="#today-lucky-section">Today Lucky Number</a> each day for <strong>Golden Ank</strong> and <strong>Final Ank</strong> figures alongside active Morning, Day, and Night bazars:
+      </p>
+      <ul>
+        <li>
+          <strong>Morning Markets:</strong>{' '}
+          <a href={getMarketUrl('kalyan-morning')}>Kalyan Morning</a>,{' '}
+          <a href={getMarketUrl('milan-morning')}>Milan Morning</a>,{' '}
+          <a href={getMarketUrl('sridevi-morning')}>Sridevi Morning</a>,{' '}
+          <a href={getMarketUrl('main-bazar-morning')}>Main Bazar Morning</a>,{' '}
+          <a href={getMarketUrl('karnataka-day')}>Karnataka Day</a>,{' '}
+          <a href={getMarketUrl('sridevi')}>Sridevi</a>, and{' '}
+          <a href={getMarketUrl('madhuri')}>Madhuri</a>.
+        </li>
+        <li>
+          <strong>Day Markets:</strong>{' '}
+          <a href={getMarketUrl('time-bazar')}>Time Bazar</a>,{' '}
+          <a href={getMarketUrl('new-time-bazar')}>New Time Bazar</a>,{' '}
+          <a href={getMarketUrl('milan-day')}>Milan Day</a>,{' '}
+          <a href={getMarketUrl('madhur-day')}>Madhur Day</a>,{' '}
+          <a href={getMarketUrl('bombay-day')}>Bombay Day</a>,{' '}
+          <a href={getMarketUrl('mumbai-morning')}>Mumbai Morning</a>,{' '}
+          <a href={getMarketUrl('sunday-bazar')}>Sunday Bazar</a>, and{' '}
+          <a href={getMarketUrl('kalyan')}>Kalyan</a>.
+        </li>
+        <li>
+          <strong>Night Markets:</strong>{' '}
+          <a href={getMarketUrl('sridevi-night')}>Sridevi Night</a>,{' '}
+          <a href={getMarketUrl('madhuri-night')}>Madhuri Night</a>,{' '}
+          <a href={getMarketUrl('madhur-night')}>Madhur Night</a>,{' '}
+          <a href={getMarketUrl('milan-night')}>Milan Night</a>,{' '}
+          <a href={getMarketUrl('rajdhani-night')}>Rajdhani Night</a>,{' '}
+          <a href={getMarketUrl('kalyan-night')}>Kalyan Night</a>,{' '}
+          <a href={getMarketUrl('main-bazar')}>Main Bazar</a>,{' '}
+          <a href={getMarketUrl('old-main-mumbai')}>Old Main Mumbai</a>, and{' '}
+          <a href={getMarketUrl('delhi-bazar')}>Delhi Bazar</a> (standard 3-digit open–close panel market, 8:10 PM – 9:10 PM IST, 7 days).
+        </li>
+      </ul>
+
+      <h3>DPBoss Live Result Board &amp; Distinct Market Titles</h3>
+      <p>
+        Every market card on the live board displays the official bazar name alongside its scheduled IST open and close times. Always read the full card title before checking a figure: similarly named markets—such as <a href={getMarketUrl('madhur-day')}>Madhur Day</a> vs. <a href={getMarketUrl('madhuri')}>Madhuri</a>, <a href={getMarketUrl('madhur-night')}>Madhur Night</a> vs. <a href={getMarketUrl('madhuri-night')}>Madhuri Night</a>, <a href={getMarketUrl('time-bazar')}>Time Bazar</a> vs. <a href={getMarketUrl('new-time-bazar')}>New Time Bazar</a>, or <a href={getMarketUrl('kalyan')}>Kalyan</a> vs. <a href={getMarketUrl('kalyan-night')}>Kalyan Night</a>—are separate draws running on independent daily schedules.
+      </p>
+
+      <h3>Quick Jodi, Panel Chart &amp; 143 Guessing Links</h3>
+      <p>
+        Click the <strong>Jodi</strong> or <strong>Panel</strong> chip under any market card to open its weekly historical archive (5-day, 6-day, or 7-day tables with recent and full old-year views). Jump straight to the most visited <strong>matka charts</strong> and <strong>Satta Matta Matka 143</strong> reference pages:
+      </p>
+      <div class="link-grid" style="margin-top:0.65rem;">
+        <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/kalyan/`}>Kalyan Jodi Chart &amp; Weekly History <span>Mon–Sat 2-digit archive &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart Archive <span>2012–2026 Patti table &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/milan-day/`}>Milan Day &amp; Night Charts <span>Also see Milan Night &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Night Chart Records <span>5-day night Patti &rarr;</span></a>
+        <a class="link-pill" href={PILLAR_URLS.guessing}>Daily Guessing &amp; 143 Notes <span>Statistical OTC &amp; 220 Patti &rarr;</span></a>
+      </div>
+    </section>
+
     <section class="prose-section" aria-labelledby="guide-heading">
       <h2 id="guide-heading">Live Update, Chart Archives &amp; Guessing Guide</h2>
       <p>
@@ -546,10 +628,10 @@ const schemaGraph = buildPageSchemaGraph({
       <ul>
         <li><strong>Live Sync &amp; Clean States:</strong> {markets.length} automated markets refresh on a short <code>45s</code> TTL with multi-source fallback; pending draws show <code>***-**-***</code> instead of stale results.</li>
         <li><strong>Manual Market Separation:</strong> <a href="/mh13-main-bazar-result/">MH13 MAIN BAZAR</a> and its <code>08:00 PM</code> Lottery result are published separately from automated feeds to avoid cross-market mismatches.</li>
-        <li><strong>Editorial Policy &amp; Corrections:</strong> 100% free, zero login, zero popups, and zero paid “fix game” tips. Report any chart or timing discrepancy via Telegram <a href="https://t.me/MRTS777" target="_blank" rel="noopener noreferrer">@MRTS777</a> and read our full methodology on <a href="/about/">About Satta Matka Result</a>.</li>
+        <li><strong>Editorial Policy &amp; Corrections:</strong> 100% free, zero login, zero popups, and zero paid “fix game” tips. Report any chart or timing discrepancy via WhatsApp <a href="https://wa.me/917735966513" target="_blank" rel="noopener noreferrer">+91 77359 66513</a> and read our full methodology on <a href="/about/">About Satta Matka Result</a>.</li>
       </ul>
       <p style="font-size:0.84rem;color:var(--muted);margin-bottom:1rem;">
-        <strong>Last Updated:</strong> December 25, 2026
+        <strong>Last Updated:</strong> December 28, 2026
       </p>
 
       <h2 id="faq-heading">Frequently Asked Questions</h2>
