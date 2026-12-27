@@ -1,8 +1,43 @@
+import { execSync } from 'node:child_process';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { handleResultsRequest, getLiveResultsPayload } from './src/lib/results-service.ts';
 import { handleChartApiRequest } from './src/lib/chart-service.ts';
 import { getPredictionsPayload } from './src/lib/prediction-service.ts';
+
+const STATIC_ROUTE_SOURCES = {
+  '/about/': 'src/pages/about.astro',
+  '/disclaimer/': 'src/pages/disclaimer.astro',
+  '/privacy/': 'src/pages/privacy.astro',
+  '/terms/': 'src/pages/terms.astro',
+  '/how-to-read-matka-result/': 'src/pages/how-to-read-matka-result.astro',
+  '/matka-panna-patti-chart/': 'src/pages/matka-panna-patti-chart.astro',
+  '/jodi-chart-vs-panel-chart/': 'src/pages/jodi-chart-vs-panel-chart.astro',
+  '/kalyan-chart-vs-rajdhani-night-chart/': 'src/pages/kalyan-chart-vs-rajdhani-night-chart.astro',
+  '/free-matka-chart-portal-comparison/': 'src/pages/free-matka-chart-portal-comparison.astro',
+};
+
+const todayIstDate = new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
+const staticLastModCache = new Map();
+
+function getStaticLastMod(pathname) {
+  if (staticLastModCache.has(pathname)) return staticLastModCache.get(pathname);
+  const srcFile = STATIC_ROUTE_SOURCES[pathname];
+  let dateStr = todayIstDate;
+  if (srcFile) {
+    try {
+      const iso = execSync(`git log -1 --format=%cs -- "${srcFile}"`, {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) dateStr = iso;
+    } catch {
+      // Fallback to today's IST date if git history is unavailable in CI
+    }
+  }
+  staticLastModCache.set(pathname, dateStr);
+  return dateStr;
+}
 
 function localLiveResultsDevPlugin() {
   const attachMiddleware = (server) => {
@@ -76,39 +111,15 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) => !page.endsWith('/404/') && !page.endsWith('/404.html'),
-      changefreq: 'daily',
-      priority: 0.7,
       serialize(item) {
-        const u = item.url;
-        item.lastmod = new Date().toISOString();
-        if (u === 'https://sattamatkaresult.online/') {
-          item.changefreq = 'always';
-          item.priority = 1.0;
-        } else if (
-          u.endsWith('/markets/') ||
-          u.endsWith('/matka-guessing/') ||
-          u.endsWith('/morning-markets/') ||
-          u.endsWith('/day-markets/') ||
-          u.endsWith('/night-markets/') ||
-          u.endsWith('/satta-matka-time-table/') ||
-          u.endsWith('/jodi-chart/') ||
-          u.endsWith('/panel-chart/') ||
-          u.endsWith('/matka-panna-patti-chart/') ||
-          u.endsWith('/how-to-read-matka-result/')
-        ) {
-          item.changefreq = 'daily';
-          item.priority = 0.9;
-        } else if (u.endsWith('-result/')) {
-          item.changefreq = 'daily';
-          item.priority = 0.85;
-        } else if (u.includes('/jodi-chart/') || u.includes('/panel-chart/')) {
-          item.changefreq = 'daily';
-          item.priority = 0.75;
-        } else {
-          item.changefreq = 'monthly';
-          item.priority = 0.4;
-        }
-        return item;
+        const pathname = new URL(item.url).pathname;
+        const lastmod = STATIC_ROUTE_SOURCES[pathname]
+          ? getStaticLastMod(pathname)
+          : todayIstDate;
+        return {
+          url: item.url,
+          lastmod,
+        };
       },
     }),
     {

@@ -116,6 +116,66 @@
   Cache-Control: public, max-age=3600
   CDN-Cache-Control: public, max-age=3600
 
+/about/*
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: public, max-age=3600, s-maxage=86400
+  CDN-Cache-Control: public, max-age=86400
+
+/disclaimer/*
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: public, max-age=3600, s-maxage=86400
+  CDN-Cache-Control: public, max-age=86400
+
+/privacy/*
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: public, max-age=3600, s-maxage=86400
+  CDN-Cache-Control: public, max-age=86400
+
+/terms/*
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: public, max-age=3600, s-maxage=86400
+  CDN-Cache-Control: public, max-age=86400
+
+/how-to-read-matka-result/*
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: public, max-age=3600, s-maxage=86400
+  CDN-Cache-Control: public, max-age=86400
+
+/matka-panna-patti-chart/*
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: public, max-age=3600, s-maxage=86400
+  CDN-Cache-Control: public, max-age=86400
+
+/jodi-chart-vs-panel-chart/*
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: public, max-age=3600, s-maxage=86400
+  CDN-Cache-Control: public, max-age=86400
+
+/kalyan-chart-vs-rajdhani-night-chart/*
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: public, max-age=3600, s-maxage=86400
+  CDN-Cache-Control: public, max-age=86400
+
+/free-matka-chart-portal-comparison/*
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: public, max-age=3600, s-maxage=86400
+  CDN-Cache-Control: public, max-age=86400
+
+/admin/*
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: no-store
+
 /api/*
   ! Cache-Control
   ! CDN-Cache-Control

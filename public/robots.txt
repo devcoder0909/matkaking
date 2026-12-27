@@ -2,6 +2,6 @@ User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
-Sitemap: https://sattamatkaresult.online/sitemap.xml
 Sitemap: https://sattamatkaresult.online/sitemap-index.xml

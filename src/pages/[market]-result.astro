@@ -52,6 +52,8 @@ const breadcrumbs = [
   { label: `${market.name} Result` },
 ];
 
+const todayIstDate = new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
+
 const schemaGraph = buildPageSchemaGraph({
   title,
   description,
@@ -59,6 +61,8 @@ const schemaGraph = buildPageSchemaGraph({
   pageType: 'WebPage',
   breadcrumbs,
   faqs: analysis.faqs,
+  datePublished: '2026-01-01',
+  dateModified: todayIstDate,
 });
 ---
 

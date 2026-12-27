@@ -16,6 +16,7 @@ import {
 } from './lib/chart-service.ts';
 import type { MarketResult } from './lib/results-parser.ts';
 import { MARKETS_CATALOG } from './data/markets-catalog.ts';
+import { RETIRED_SLUGS } from './data/retired-slugs.ts';
 import {
   buildManualChartResponse,
   changeAdminPin,
@@ -88,28 +89,60 @@ function buildLiveCardHtml(item: MarketResult): string {
   return `<article class="rc rc--live" data-market="${item.slug}" data-category="${m?.category || ''}" data-search="${name.toLowerCase()}"><div class="rc-head"><div class="rc-title-col"><a class="rc-name" href="/${item.slug}-result/">${name}</a>${timeRange ? `<span class="rc-time">${timeRange}</span>` : ''}</div><span class="status-indicator" data-sm="${item.slug}" data-status="live"><span class="status-dot" aria-hidden="true"></span><span class="status-text">LIVE</span></span></div><div class="rc-body"><a class="rc-num" href="/${item.slug}-result/" data-rv="${item.slug}" aria-live="polite"><span class="res-open">${item.open}</span><span>-</span><span class="res-jodi">${item.jodi}</span><span>-</span><span class="res-close">${item.close}</span></a><div class="rc-chips">${jodiLink}${panelLink}</div></div></article>`;
 }
 
+type CacheProfile = 'live' | 'manual' | 'static';
+
+const CSP_POLICY =
+  "default-src 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://www.google-analytics.com https://cloudflareinsights.com; font-src 'self' data:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'";
+
+function applySecurityHeaders(headers: Headers): void {
+  headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  headers.set('Content-Security-Policy', CSP_POLICY);
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('X-Frame-Options', 'SAMEORIGIN');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+}
+
+async function goneResponse(origin: string, env: WorkerEnv): Promise<Response> {
+  const notFoundAsset = await env.ASSETS.fetch(new Request(`${origin}/404.html`));
+  const headers = new Headers(notFoundAsset.headers);
+  headers.set('Content-Type', 'text/html; charset=utf-8');
+  headers.set('Cache-Control', 'public, max-age=3600');
+  headers.delete('CDN-Cache-Control');
+  headers.delete('Pragma');
+  headers.delete('Expires');
+  headers.set('X-Robots-Tag', 'noindex');
+  applySecurityHeaders(headers);
+  return new Response(notFoundAsset.body, {
+    status: 410,
+    statusText: 'Gone',
+    headers,
+  });
+}
+
 function hydrateHtmlResponse(
   assetRes: Response,
   payload: Awaited<ReturnType<typeof getLiveResultsPayload>>['payload'],
   nativeChart?: ChartResponse | null,
   manualCardHtml?: string | null,
   manualDetail?: { config: ManualMarketConfig; table: ManualTableRow[] } | null,
-  manualLiveCardHtml?: string | null
+  manualLiveCardHtml?: string | null,
+  cacheProfile: CacheProfile = 'live'
 ): Response {
   const headers = new Headers(assetRes.headers);
-  headers.set('Cache-Control', 'private, no-cache, must-revalidate');
-  headers.set('CDN-Cache-Control', 'no-store');
+  if (assetRes.status !== 200 || cacheProfile === 'manual') {
+    headers.set('Cache-Control', 'private, no-cache, must-revalidate');
+    headers.set('CDN-Cache-Control', 'no-store');
+  } else if (cacheProfile === 'static') {
+    headers.set('Cache-Control', 'public, max-age=3600, s-maxage=86400');
+    headers.set('CDN-Cache-Control', 'public, max-age=86400');
+  } else {
+    headers.set('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=60');
+    headers.set('CDN-Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+  }
   headers.delete('Pragma');
   headers.delete('Expires');
-  headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-  headers.set(
-    'Content-Security-Policy',
-    "default-src 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://www.google-analytics.com https://cloudflareinsights.com; font-src 'self' data:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
-  );
-  headers.set('X-Content-Type-Options', 'nosniff');
-  headers.set('X-Frame-Options', 'SAMEORIGIN');
-  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  applySecurityHeaders(headers);
 
   if (assetRes.status !== 200) {
     return new Response(assetRes.body, {
@@ -421,8 +454,20 @@ export default {
     if (url.pathname.startsWith('/market/')) {
       const slug = url.pathname.replace(/^\/market\//, '').replace(/\/+$/, '');
       if (slug && /^[a-z0-9-]+$/.test(slug)) {
+        if (RETIRED_SLUGS.has(slug)) {
+          return goneResponse(url.origin, env);
+        }
         return Response.redirect(`${url.origin}/${slug}-result/`, 301);
       }
+    }
+
+    // Retired market/chart URLs return 410 Gone so search engines drop them promptly
+    const retiredMatch = url.pathname.match(
+      /^\/(?:(?:jodi|panel)-chart\/([a-z0-9-]+)|([a-z0-9-]+)-result)\/?$/
+    );
+    const retiredSlug = retiredMatch?.[1] || retiredMatch?.[2];
+    if (retiredSlug && RETIRED_SLUGS.has(retiredSlug)) {
+      return goneResponse(url.origin, env);
     }
 
     if (url.pathname === '/api/results.json') {
@@ -585,7 +630,7 @@ export default {
       if (chartSlug === 'mh13-main-bazar') {
         const manual = await getManualMarket(env, 'mh13-main-bazar');
         const manualChart = buildManualChartResponse(chartType, manual.table);
-        return hydrateHtmlResponse(assetRes, null, manualChart, null, manual);
+        return hydrateHtmlResponse(assetRes, null, manualChart, null, manual, null, 'manual');
       }
 
       const fullMode = url.searchParams.get('full') === '1';
@@ -615,12 +660,12 @@ export default {
       url.pathname.endsWith('-result/');
 
     if (!needsResults) {
-      return hydrateHtmlResponse(assetRes, null, null);
+      return hydrateHtmlResponse(assetRes, null, null, null, null, null, 'static');
     }
 
     if (url.pathname === '/mh13-main-bazar-result/' || url.pathname === '/mh13-main-bazar-result') {
       const manualDetail = await getManualMarket(env, 'mh13-main-bazar');
-      return hydrateHtmlResponse(assetRes, null, null, null, manualDetail);
+      return hydrateHtmlResponse(assetRes, null, null, null, manualDetail, null, 'manual');
     }
 
     const [{ payload }, manual] = await Promise.all([
