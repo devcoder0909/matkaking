@@ -49,13 +49,15 @@ const guessingFaqs = [
   },
 ];
 
+const todayIstDate = new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
+
 const schemaGraph = buildPageSchemaGraph({
   title,
   description,
   canonical,
   pageType: 'WebPage',
   datePublished: '2026-01-01',
-  dateModified: new Date().toISOString(),
+  dateModified: todayIstDate,
   breadcrumbs: [
     { label: 'Home', href: '/' },
     { label: 'Matka Guessing Today' },

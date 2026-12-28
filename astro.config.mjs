@@ -1,43 +1,14 @@
-import { execSync } from 'node:child_process';
+import fs from 'node:fs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { handleResultsRequest, getLiveResultsPayload } from './src/lib/results-service.ts';
 import { handleChartApiRequest } from './src/lib/chart-service.ts';
 import { getPredictionsPayload } from './src/lib/prediction-service.ts';
 
-const STATIC_ROUTE_SOURCES = {
-  '/about/': 'src/pages/about.astro',
-  '/disclaimer/': 'src/pages/disclaimer.astro',
-  '/privacy/': 'src/pages/privacy.astro',
-  '/terms/': 'src/pages/terms.astro',
-  '/how-to-read-matka-result/': 'src/pages/how-to-read-matka-result.astro',
-  '/matka-panna-patti-chart/': 'src/pages/matka-panna-patti-chart.astro',
-  '/jodi-chart-vs-panel-chart/': 'src/pages/jodi-chart-vs-panel-chart.astro',
-  '/kalyan-chart-vs-rajdhani-night-chart/': 'src/pages/kalyan-chart-vs-rajdhani-night-chart.astro',
-  '/free-matka-chart-portal-comparison/': 'src/pages/free-matka-chart-portal-comparison.astro',
-};
-
+const STATIC_LASTMOD = JSON.parse(
+  fs.readFileSync(new URL('./src/data/static-lastmod.json', import.meta.url), 'utf8')
+);
 const todayIstDate = new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
-const staticLastModCache = new Map();
-
-function getStaticLastMod(pathname) {
-  if (staticLastModCache.has(pathname)) return staticLastModCache.get(pathname);
-  const srcFile = STATIC_ROUTE_SOURCES[pathname];
-  let dateStr = todayIstDate;
-  if (srcFile) {
-    try {
-      const iso = execSync(`git log -1 --format=%cs -- "${srcFile}"`, {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      }).trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) dateStr = iso;
-    } catch {
-      // Fallback to today's IST date if git history is unavailable in CI
-    }
-  }
-  staticLastModCache.set(pathname, dateStr);
-  return dateStr;
-}
 
 function localLiveResultsDevPlugin() {
   const attachMiddleware = (server) => {
@@ -113,31 +84,13 @@ export default defineConfig({
       filter: (page) => !page.endsWith('/404/') && !page.endsWith('/404.html'),
       serialize(item) {
         const pathname = new URL(item.url).pathname;
-        const lastmod = STATIC_ROUTE_SOURCES[pathname]
-          ? getStaticLastMod(pathname)
-          : todayIstDate;
+        const lastmod = STATIC_LASTMOD[pathname] || todayIstDate;
         return {
           url: item.url,
           lastmod,
         };
       },
     }),
-    {
-      name: 'sitemap-xml-alias',
-      hooks: {
-        'astro:build:done': async ({ dir }) => {
-          const fs = await import('node:fs');
-          const path = await import('node:path');
-          const { fileURLToPath } = await import('node:url');
-          const distPath = fileURLToPath(dir);
-          const src = path.join(distPath, 'sitemap-index.xml');
-          const dest = path.join(distPath, 'sitemap.xml');
-          if (fs.existsSync(src)) {
-            fs.copyFileSync(src, dest);
-          }
-        },
-      },
-    },
   ],
   build: {
     inlineStylesheets: 'always',

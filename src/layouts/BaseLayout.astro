@@ -1205,6 +1205,25 @@ const robotsContent = noindex
         background: #ffffff;
       }
 
+      .chart-stats-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 14px;
+        padding: 7px 12px;
+        background: var(--subtle);
+        border-bottom: 1px solid var(--border);
+        font-size: 12px;
+        line-height: 1.4;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .chart-stats-bar strong {
+        color: var(--fg);
+        font-weight: 700;
+      }
+
       .native-chart-table {
         width: 100%;
         table-layout: fixed;

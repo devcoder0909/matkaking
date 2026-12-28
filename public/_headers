@@ -170,6 +170,30 @@
   Cache-Control: public, max-age=3600, s-maxage=86400
   CDN-Cache-Control: public, max-age=86400
 
+/matka-guessing/*
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: public, max-age=3600, s-maxage=86400
+  CDN-Cache-Control: public, max-age=86400
+
+/satta-matka-time-table/*
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: public, max-age=3600, s-maxage=86400
+  CDN-Cache-Control: public, max-age=86400
+
+/jodi-chart/
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: public, max-age=3600, s-maxage=86400
+  CDN-Cache-Control: public, max-age=86400
+
+/panel-chart/
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: public, max-age=3600, s-maxage=86400
+  CDN-Cache-Control: public, max-age=86400
+
 /admin/*
   ! Cache-Control
   ! CDN-Cache-Control

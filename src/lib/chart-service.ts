@@ -266,6 +266,105 @@ function extractRawTableRows(fragmentHtml: string, lowerFragment: string, hasThe
   return { totalRows, slicedRows };
 }
 
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function formatShortDate(raw: string): string | null {
+  const m = raw.match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/);
+  if (!m) return null;
+  const mon = Number(m[2]);
+  const yr = m[3].length === 2 ? `20${m[3]}` : m[3];
+  if (mon < 1 || mon > 12) return null;
+  return `${MONTH_NAMES[mon - 1]} ${yr}`;
+}
+
+export function isDoubleOrCutJodi(jodi: string): boolean {
+  if (!/^\d{2}$/.test(jodi)) return false;
+  const a = Number(jodi[0]);
+  const b = Number(jodi[1]);
+  return a === b || Math.abs(a - b) === 5;
+}
+
+export interface ChartStats {
+  weeks: number;
+  spanLabel?: string;
+  jodis: string[];
+  redCount: number;
+}
+
+export function formatChartStatsBar(stats: ChartStats): string {
+  const windowText = stats.spanLabel
+    ? `${stats.weeks} wk${stats.weeks === 1 ? '' : 's'} (${stats.spanLabel})`
+    : `${stats.weeks} wk${stats.weeks === 1 ? '' : 's'}`;
+  const parts: string[] = [`<span><strong>Window:</strong> ${windowText}</span>`];
+
+  if (stats.jodis.length > 0) {
+    const counts = new Map<string, number>();
+    for (const j of stats.jodis) counts.set(j, (counts.get(j) || 0) + 1);
+    const top = Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 3)
+      .filter(([, c]) => c >= 2);
+    if (top.length > 0) {
+      parts.push(
+        `<span><strong>Top Jodis:</strong> ${top.map(([j, c]) => `${j} (${c}&times;)`).join(', ')}</span>`
+      );
+    }
+    const redPct = ((stats.redCount / stats.jodis.length) * 100).toFixed(1);
+    parts.push(`<span><strong>Red Pairs:</strong> ${stats.redCount} (${redPct}%)</span>`);
+    parts.push(`<span><strong>Latest:</strong> ${stats.jodis[stats.jodis.length - 1]}</span>`);
+  }
+
+  return `<div class="chart-stats-bar" aria-label="Chart summary statistics">${parts.join('')}</div>`;
+}
+
+function extractStatsFromRows(rows: string[], type: 'jodi' | 'panel', daysCount: number): ChartStats {
+  const jodis: string[] = [];
+  let redCount = 0;
+  let firstDate: string | null = null;
+  let lastDate: string | null = null;
+
+  for (const row of rows) {
+    if (row.includes('colspan=')) continue;
+    const cells = Array.from(row.matchAll(/<td([^>]*)>([\s\S]*?)<\/td>/g));
+    if (cells.length === 0) continue;
+
+    if (type === 'panel') {
+      const dateText = cells[0][2].replace(/<br>/gi, ' ').trim();
+      const dates = dateText.match(/\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}/g);
+      if (dates && dates.length > 0) {
+        if (!firstDate) firstDate = formatShortDate(dates[0]);
+        lastDate = formatShortDate(dates[dates.length - 1]) || lastDate;
+      }
+      for (let d = 0; d < daysCount; d++) {
+        const cell = cells[1 + d * 3 + 1];
+        if (!cell) break;
+        const val = cell[2].replace(/<[^>]*>/g, '').trim();
+        if (/^\d{2}$/.test(val)) {
+          jodis.push(val);
+          if (cell[1].includes('class="r"') || isDoubleOrCutJodi(val)) redCount++;
+        }
+      }
+    } else {
+      for (const cell of cells) {
+        const val = cell[2].replace(/<[^>]*>/g, '').trim();
+        if (/^\d{2}$/.test(val)) {
+          jodis.push(val);
+          if (cell[1].includes('class="r"') || isDoubleOrCutJodi(val)) redCount++;
+        }
+      }
+    }
+  }
+
+  const spanLabel =
+    firstDate && lastDate
+      ? firstDate === lastDate
+        ? firstDate
+        : `${firstDate} &ndash; ${lastDate}`
+      : undefined;
+
+  return { weeks: rows.length, spanLabel, jodis, redCount };
+}
+
 export interface SanitizedChartResult {
   html: string;
   hasMoreArchive: boolean;
@@ -362,7 +461,8 @@ export function sanitizeChartTableHtml(
   const colgroupHtml = buildNormalizedColgroup(type, daysCount);
 
   const shownRows = rowsToRender.length;
-  const tableHtml = `<table class="native-chart-table native-chart--${type} native-chart--${daysCount}d" data-days="${daysCount}" data-has-more="${hasMoreArchive ? '1' : '0'}" data-is-full="${full ? '1' : '0'}" data-total-rows="${totalRows}" data-shown-rows="${shownRows}">${colgroupHtml}${cleanThead}<tbody>${rowsToRender.join('')}</tbody></table>`;
+  const statsHtml = formatChartStatsBar(extractStatsFromRows(rowsToRender, type, daysCount));
+  const tableHtml = `${statsHtml}<table class="native-chart-table native-chart--${type} native-chart--${daysCount}d" data-days="${daysCount}" data-has-more="${hasMoreArchive ? '1' : '0'}" data-is-full="${full ? '1' : '0'}" data-total-rows="${totalRows}" data-shown-rows="${shownRows}">${colgroupHtml}${cleanThead}<tbody>${rowsToRender.join('')}</tbody></table>`;
 
   return {
     html: tableHtml,
@@ -438,10 +538,10 @@ export async function getNativeChartHtml(
 
   const modeKey = full ? 'full' : 'recent';
   const cache = getCacheApi();
-  const primaryKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-v7.json`, {
+  const primaryKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-v8.json`, {
     method: 'GET',
   });
-  const fallbackKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-fb-v7.json`, {
+  const fallbackKey = new Request(`${origin}/__internal/chart-${type}-${chartSlug}-${modeKey}-fb-v8.json`, {
     method: 'GET',
   });
 

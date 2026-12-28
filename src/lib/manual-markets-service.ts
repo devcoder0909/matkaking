@@ -1,5 +1,5 @@
 import type { LiveResultsEnv } from './results-service.ts';
-import type { ChartResponse } from './chart-service.ts';
+import { formatChartStatsBar, isDoubleOrCutJodi, type ChartResponse } from './chart-service.ts';
 
 export interface ManualMarketConfig {
   slug: string;
@@ -705,7 +705,25 @@ export function buildManualChartResponse(
   }
 
   const totalRows = sortedWeekKeys.length;
-  const tableHtml = `<table class="native-chart-table native-chart--${type} native-chart--${daysCount}d" data-days="${daysCount}" data-has-more="0" data-is-full="0" data-total-rows="${totalRows}" data-shown-rows="${totalRows}">${colgroupHtml}${theadHtml}<tbody>${bodyRows.join('')}</tbody></table>`;
+  const validRows = [...table]
+    .filter((r) => /^\d{2}$/.test(r.jodi || ''))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const spanLabel =
+    validRows.length > 0
+      ? validRows[0].date === validRows[validRows.length - 1].date
+        ? formatDateDMY(validRows[0].date)
+        : `${formatDateDMY(validRows[0].date)} &ndash; ${formatDateDMY(validRows[validRows.length - 1].date)}`
+      : undefined;
+  const statsHtml =
+    totalRows > 0
+      ? formatChartStatsBar({
+          weeks: totalRows,
+          spanLabel,
+          jodis: validRows.map((r) => r.jodi),
+          redCount: validRows.filter((r) => isDoubleOrCutJodi(r.jodi)).length,
+        })
+      : '';
+  const tableHtml = `${statsHtml}<table class="native-chart-table native-chart--${type} native-chart--${daysCount}d" data-days="${daysCount}" data-has-more="0" data-is-full="0" data-total-rows="${totalRows}" data-shown-rows="${totalRows}">${colgroupHtml}${theadHtml}<tbody>${bodyRows.join('')}</tbody></table>`;
 
   return {
     html: tableHtml,

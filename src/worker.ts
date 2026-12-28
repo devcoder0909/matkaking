@@ -447,6 +447,11 @@ export default {
       return Response.redirect(target.toString(), 301);
     }
 
+    // Consolidate legacy /sitemap.xml alias to canonical sitemap index
+    if (url.pathname === '/sitemap.xml') {
+      return Response.redirect(`${url.origin}/sitemap-index.xml`, 301);
+    }
+
     // Canonical market redirects
     if (url.pathname === '/kalyan-day-result' || url.pathname === '/kalyan-day-result/') {
       return Response.redirect(`${url.origin}/kalyan-result/`, 301);

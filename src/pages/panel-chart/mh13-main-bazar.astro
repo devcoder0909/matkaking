@@ -75,6 +75,18 @@ const schemaGraph = buildPageSchemaGraph({
   faqs,
   datePublished: '2026-01-01',
   dateModified: todayIstDate,
+  dataset: {
+    name: `${market.name} Panel Chart Dataset`,
+    description,
+    temporalCoverage: '2026/..',
+    keywords: [
+      `${market.name} panel chart`,
+      `${market.name} patti chart`,
+      `${market.name} panna chart`,
+      'satta matka panel chart',
+    ],
+    variableMeasured: ['Open Panna', '2-Digit Jodi', 'Close Panna'],
+  },
 });
 ---
 

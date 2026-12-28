@@ -183,6 +183,8 @@ const homeFaqs = [
   },
 ];
 
+const todayIstDate = new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
+
 const schemaGraph = buildPageSchemaGraph({
   title,
   description,
@@ -190,7 +192,7 @@ const schemaGraph = buildPageSchemaGraph({
   pageType: 'CollectionPage',
   includeSiteEntities: true,
   datePublished: '2026-01-01',
-  dateModified: new Date().toISOString(),
+  dateModified: todayIstDate,
   faqs: homeFaqs,
   itemList: {
     name: 'Live Satta Matka Markets Chronological List',

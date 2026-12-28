@@ -102,16 +102,27 @@ const schemaGraph = buildPageSchemaGraph({
     <div id="panel-list">
       {categories.map((cat) => {
         const list = chartMarkets.filter((m) => m.category === cat);
+        const displayCount = list.length + (cat === 'day' ? 1 : 0);
         return (
           <section class="market-category" data-chart-group={cat}>
             <div class="section-header">
               <h2 class="section-heading">
-                <a href={getSessionPath(cat)} style="color:inherit;">{categoryLabels[cat]} Panel Charts ({list.length})</a>
+                <a href={getSessionPath(cat)} style="color:inherit;">{categoryLabels[cat]} Panel Charts ({displayCount})</a>
               </h2>
               <a href={getSessionPath(cat)} class="section-count">Live {cat} &rarr;</a>
             </div>
-            {chunk(list, 36).map((group) => (
+            {chunk(list, 36).map((group, groupIdx) => (
               <div class="link-grid" style="margin-bottom:8px;">
+                {groupIdx === 0 && cat === 'day' && (
+                  <a
+                    class="link-pill"
+                    href={`${CHART_BASE_URLS.panel}/mh13-main-bazar/`}
+                    data-chart-search="mh13 main bazar"
+                  >
+                    <span><strong style="color:var(--fg);">MH13 MAIN BAZAR Panel</strong></span>
+                    <span>04:00 PM – 06:00 PM</span>
+                  </a>
+                )}
                 {group.map((market) => (
                   <a
                     class="link-pill"

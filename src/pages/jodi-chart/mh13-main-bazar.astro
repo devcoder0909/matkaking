@@ -76,6 +76,18 @@ const schemaGraph = buildPageSchemaGraph({
   faqs,
   datePublished: '2026-01-01',
   dateModified: todayIstDate,
+  dataset: {
+    name: `${market.name} Jodi Chart Dataset`,
+    description,
+    temporalCoverage: '2026/..',
+    keywords: [
+      `${market.name} jodi chart`,
+      `${market.name} jodi record`,
+      `${market.name} matka chart`,
+      'satta matka jodi chart',
+    ],
+    variableMeasured: ['Open Ank', 'Close Ank', '2-Digit Jodi'],
+  },
 });
 ---
 
