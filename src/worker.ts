@@ -452,17 +452,32 @@ export default {
       return Response.redirect(`${url.origin}/sitemap-index.xml`, 301);
     }
 
-    // Canonical market redirects
+    // Canonical market & legacy path redirects / 410s
+    const isActiveMarketSlug = (slug: string): boolean =>
+      catalogBySlug.has(slug) || slug === 'mh13-main-bazar';
+
     if (url.pathname === '/kalyan-day-result' || url.pathname === '/kalyan-day-result/') {
       return Response.redirect(`${url.origin}/kalyan-result/`, 301);
     }
-    if (url.pathname.startsWith('/market/')) {
-      const slug = url.pathname.replace(/^\/market\//, '').replace(/\/+$/, '');
+    if (url.pathname === '/golden-ank-today' || url.pathname === '/golden-ank-today/') {
+      return Response.redirect(`${url.origin}/matka-guessing/`, 301);
+    }
+    if (
+      url.pathname === '/stories' ||
+      url.pathname === '/stories/' ||
+      url.pathname.startsWith('/stories/')
+    ) {
+      return goneResponse(url.origin, env);
+    }
+    if (url.pathname.startsWith('/market/') || url.pathname.startsWith('/entity/')) {
+      const slug = url.pathname
+        .replace(/^\/(?:market|entity)\//, '')
+        .replace(/\/+$/, '');
       if (slug && /^[a-z0-9-]+$/.test(slug)) {
-        if (RETIRED_SLUGS.has(slug)) {
-          return goneResponse(url.origin, env);
+        if (isActiveMarketSlug(slug)) {
+          return Response.redirect(`${url.origin}/${slug}-result/`, 301);
         }
-        return Response.redirect(`${url.origin}/${slug}-result/`, 301);
+        return goneResponse(url.origin, env);
       }
     }
 
