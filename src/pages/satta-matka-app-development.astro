@@ -1,0 +1,1265 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { CONTACT_WHATSAPP_DISPLAY, CONTACT_WHATSAPP_URL, PILLAR_URLS, SITE } from '../config';
+import { buildPageSchemaGraph } from '../utils/schema';
+
+const title = 'Satta Matka App Development (2027) | Custom APK & Admin';
+const description =
+  'Hire an experienced satta app developer for custom Android APK, web wallet & admin panel builds with UPI QR & API sync. ₹8k–₹15k negotiable — request a demo.';
+const canonical = `${SITE.url}${PILLAR_URLS.appDev}`;
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'App Development' },
+];
+
+const screenshots = [
+  {
+    src: '/images/app-dev/satta-matka-app-dashboard.webp',
+    width: 502,
+    height: 912,
+    group: 'user',
+    badge: 'User App',
+    title: 'Home Dashboard & Market Feed',
+    caption: 'Live wallet balance, Add Fund / Withdraw shortcuts, APK banner, and scheduled market cards linked directly to Jodi & Panel archives.',
+    alt: 'Custom Satta Matka Android app dashboard displaying live wallet balance, market timings, and chart links',
+  },
+  {
+    src: '/images/app-dev/satta-matka-game-modes.webp',
+    width: 500,
+    height: 909,
+    group: 'user',
+    badge: 'User App',
+    title: 'Game Category Selector',
+    caption: 'Clean card selector covering Single Digit, Jodi, Single Pana, Double Pana, Triple Pana, Half Sangam, and Full Sangam modes.',
+    alt: 'Matka app development UI showing game mode cards for Single Digit, Jodi, Single Pana, and Double Pana',
+  },
+  {
+    src: '/images/app-dev/satta-matka-bid-entry.webp',
+    width: 502,
+    height: 909,
+    group: 'user',
+    badge: 'User App',
+    title: 'Quick Stake Entry Keypad',
+    caption: 'Mobile-first digit grid with preset amount chips, live entry totals, and one-tap session validation before submission.',
+    alt: 'Fast digit entry screen inside a custom Satta Matka game app with preset stake chips and live totals',
+  },
+  {
+    src: '/images/app-dev/satta-matka-upi-deposit.webp',
+    width: 502,
+    height: 914,
+    group: 'user',
+    badge: 'User App',
+    title: 'UPI QR & UTR Deposit Flow',
+    caption: 'Timed deposit screen with PhonePe / GPay intent buttons, copyable UPI handle, QR code scan area, and UTR reference queue.',
+    alt: 'In-app UPI QR deposit interface supporting PhonePe, Google Pay, and UTR submission verification',
+  },
+  {
+    src: '/images/app-dev/satta-matka-app-menu.webp',
+    width: 501,
+    height: 909,
+    group: 'user',
+    badge: 'User App',
+    title: 'Member Drawer & Passbook',
+    caption: 'Slide-out menu organizing entry history, wallet passbook, chart records, game rate list, rules, and WhatsApp support links.',
+    alt: 'Mobile navigation drawer inside a Matka web app linking wallet passbook, history, charts, and support',
+  },
+  {
+    src: '/images/app-dev/satta-matka-admin-dashboard.webp',
+    width: 499,
+    height: 914,
+    group: 'admin',
+    badge: 'Admin Panel',
+    title: 'Admin Operations Overview',
+    caption: 'Executive summary tracking member count, total wallet float, pending deposit/withdrawal queues, and instant action tiles.',
+    alt: 'Satta Matka admin panel overview showing registered members, wallet totals, and pending request queues',
+  },
+  {
+    src: '/images/app-dev/satta-matka-admin-menu.webp',
+    width: 492,
+    height: 913,
+    group: 'admin',
+    badge: 'Admin Panel',
+    title: '15+ Admin Control Modules',
+    caption: 'Unified sidebar giving operators control over markets, result declarations, game win ratios, UPI accounts, payouts, and charts.',
+    alt: 'Admin control sidebar listing markets, result declaration, payment queues, win ratios, and member logs',
+  },
+] as const;
+
+const modules = [
+  {
+    num: '01',
+    title: 'Unlimited Market Scheduler',
+    desc: 'Create Day, Night, or weekly custom bazars with open/close cutoffs, trading-day rules (5/6/7 days), and instant result publishing.',
+  },
+  {
+    num: '02',
+    title: 'UPI QR & UTR Approval Queue',
+    desc: 'Dedicated PhonePe/GPay deep-link screen with dynamic QR display, copy-to-clipboard handle, and duplicate-safe UTR verification logs.',
+  },
+  {
+    num: '03',
+    title: 'Editable Game Rate Matrix',
+    desc: 'Adjust payout multipliers anytime from the admin console for Single, Jodi, Single/Double/Triple Pana, and Sangam without redeploying code.',
+  },
+  {
+    num: '04',
+    title: 'Atomic Wallet & Audit Ledger',
+    desc: 'Every credit, debit, withdrawal hold, and settlement payout writes an immutable passbook line so totals stay reconcilable under load.',
+  },
+  {
+    num: '05',
+    title: 'Fast Mobile Entry Ergonomics',
+    desc: 'Thumb-friendly number inputs with quick-select INR chips (`₹10`, `₹50`, `₹100`, `₹500`) minimize taps and prevent entry mistakes on small phones.',
+  },
+  {
+    num: '06',
+    title: 'Automated Result Feed Sync',
+    desc: 'Optional JSON/API connector syncs scheduled market outcomes and refreshes edge-cached Jodi and Panel charts within seconds.',
+  },
+  {
+    num: '07',
+    title: 'Sub-Admin & Jantri Reports',
+    desc: 'Role-scoped sub-admin permissions, agent commission tracking, exposure summaries, and clean Jantri/Hisab-Kitab export tables.',
+  },
+  {
+    num: '08',
+    title: 'Referrals, Notices & Security',
+    desc: 'Toggleable referral bonus rules, homepage announcement tickers, APK download banners, HTTPS encryption, and rate-limited endpoints.',
+  },
+] as const;
+
+const compareRows = [
+  {
+    factor: 'Interface & Mobile Speed',
+    legacy: 'Clunky, recycled cPanel PHP templates that lag on budget Android phones',
+    custom: 'App-grade responsive UI with fast stake chips, PIN sign-in, and clean navigation',
+  },
+  {
+    factor: 'Pricing Clarity',
+    legacy: 'Hidden hosting lock-ins, surprise renewal fees, or missing admin modules',
+    custom: 'Upfront ₹8,000 – ₹15,000 (negotiable) for the turnkey APK + Admin stack',
+  },
+  {
+    factor: 'Deposit & UTR Workflow',
+    legacy: 'Unstructured screenshot chats leading to missed or double credits',
+    custom: 'Timed UPI QR screen with PhonePe/GPay buttons and structured UTR review queue',
+  },
+  {
+    factor: 'Rate & Market Control',
+    legacy: 'Hardcoded payouts requiring manual code edits every time rates shift',
+    custom: 'Live admin dashboard editor for markets, schedules, notices, and payout ratios',
+  },
+  {
+    factor: 'Code Ownership & Safety',
+    legacy: 'Shared pirated zips often carrying backdoors or weak SQL handling',
+    custom: 'Clean modern web stack deployed on your own domain, SSL, and private VPS',
+  },
+  {
+    factor: 'Delivery & Accountability',
+    legacy: 'One-way zip delivery with no testing environment or post-launch fixes',
+    custom: 'Phone demo before payment, 3–10 day launch, and 30-day technical warranty',
+  },
+] as const;
+
+const formats = [
+  {
+    tag: 'Classic Dual Session',
+    title: 'Kalyan, Milan & Main Bazar Style',
+    desc: 'Open and close 3-digit Panna timing windows with automatic modulo-10 Ank/Jodi math and weekly Mon–Fri, Mon–Sat, or Mon–Sun chart tables.',
+  },
+  {
+    tag: 'Single Session Grid',
+    title: 'Satta King Style Result Matrix',
+    desc: 'Compact single-draw scheduling with 2-digit monthly chart grids, fast result locks, and lightweight history browsing.',
+  },
+  {
+    tag: 'Multi-Round Daily',
+    title: 'Kolkata FF & Hourly Bazi Formats',
+    desc: 'Supports 8+ rapid daily Bazi rounds with countdown timers, round-by-round result tickers, and archive filtering.',
+  },
+  {
+    tag: 'FR / SR Two-Round',
+    title: 'Shillong & Khanapara Teer Layouts',
+    desc: 'Dedicated First Round and Second Round publication screens, previous result logs, and Direct/House/Ending layouts.',
+  },
+] as const;
+
+const faqs = [
+  {
+    q: 'Satta Matka app banwane mein kitna kharcha aata hai? (India Pricing)',
+    a: 'Our turnkey custom-branded Android APK, responsive user web app, and unified admin panel costs ₹8,000 – ₹15,000 (negotiable based on branding, custom screens, and server setup). Full custom source-code builds with Auto Result API sync and multi-tier sub-admin Jantri modules are scoped transparently after reviewing your requirements.',
+  },
+  {
+    q: 'How quickly can a satta app developer deliver and launch the platform?',
+    a: 'Standard branded App + Admin setups typically launch within 3 to 10 days once your brand name, logo, market timings, and win-ratio table are finalized. Larger custom source-code architectures with bespoke APIs or sub-admin hierarchies take 2 to 4 weeks.',
+  },
+  {
+    q: 'Can I test both the User App and Admin Panel before paying?',
+    a: 'Yes. Message us on WhatsApp first to open a live staging preview on your own phone. You can walk through market cards, digit entry grids, UPI QR deposit screens, and admin result controls before confirming any order.',
+  },
+  {
+    q: 'Play Store ke bina Android APK users tak kaise pahunchta hai?',
+    a: 'Your branded website includes a built-in Install / Download APK banner serving a signed Android APK directly from your domain—plus a responsive mobile web app that works immediately in Chrome or Safari without installation.',
+  },
+  {
+    q: 'What does a satta matka app development company include for deposits and withdrawals?',
+    a: 'Every turnkey build includes a timed UPI QR deposit page with PhonePe and Google Pay deep links, copyable UPI ID, UTR submission validation, and an admin approval queue paired with withdrawal request tracking and wallet passbook entries.',
+  },
+  {
+    q: 'Kya live results, Jodi chart aur Panel chart automatic sync ho sakte hain?',
+    a: 'Yes. Results can be updated manually in seconds from your admin panel or connected via an optional Auto Result JSON/API feed so live market boards, weekly Jodi grids, and 3-digit Panel tables stay updated without manual data entry.',
+  },
+  {
+    q: 'Can operators change game rates (win ratios) without hiring a developer again?',
+    a: 'Yes. The admin panel includes a dynamic game-rate editor allowing instant updates to Single Digit, Jodi, Single Pana, Double Pana, Triple Pana, Half Sangam, and Full Sangam payout multipliers.',
+  },
+  {
+    q: 'Does custom matka software support sub-admin accounts and Jantri / Hisab-Kitab?',
+    a: 'Sub-admin roles, agent-level commission percentages, turnover exposure views, and exportable Jantri / Hisab-Kitab ledgers are included in our Enterprise Custom Source Code tier and can be added to turnkey builds upon request.',
+  },
+  {
+    q: 'Do I keep full domain, server, and source code control?',
+    a: 'Yes. Every deployment runs under your own domain name, SSL certificate, and dedicated VPS/cloud hosting account. Choosing the Enterprise Custom Build also transfers full private source code ownership with zero ongoing lock-in.',
+  },
+  {
+    q: 'What post-launch support is covered by SattaMatkaResult?',
+    a: 'All launches include 30 days of complimentary bug-fix support covering deployment configuration, live market scheduling checks, chart layout tweaks, and wallet ledger verification. Optional ongoing maintenance retainers are available afterward.',
+  },
+] as const;
+
+const waDemoHref = `${CONTACT_WHATSAPP_URL}?text=${encodeURIComponent(
+  'Hi, I want a live demo and quote for Satta Matka App Development (APK + Admin Panel).'
+)}`;
+
+const schemaGraph = buildPageSchemaGraph({
+  title,
+  description,
+  canonical,
+  pageType: 'WebPage',
+  breadcrumbs,
+  datePublished: '2026-12-30',
+  dateModified: '2026-12-30',
+  service: {
+    name: 'Satta Matka App Development & Custom Software',
+    serviceType: 'Custom Mobile App, Web Wallet & Admin Panel Development',
+    description,
+    areaServed: 'India',
+    priceCurrency: 'INR',
+    lowPrice: '8000',
+    highPrice: '15000',
+    offerCount: 2,
+  },
+});
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} schemas={[schemaGraph]}>
+  <Header />
+
+  <main class="container appdev-page">
+    <PageHeader
+      eyebrow="CUSTOM SOFTWARE & MOBILE ENGINEERING · INDIA 2027"
+      title="Satta Matka App Development"
+      description="Partner with a dedicated satta app developer for custom-branded Android APK, responsive mobile web UI, and full-featured Admin Panel builds—featuring UPI QR workflows, dynamic game rates, live market scheduling, and Auto Result API sync starting at ₹8,000 – ₹15,000 (negotiable)."
+      breadcrumbs={breadcrumbs}
+      compact={true}
+    >
+      <div class="btn-row" slot="actions" style="margin-top:0;">
+        <a class="btn btn--primary" href={waDemoHref} target="_blank" rel="noopener noreferrer">
+          Get Live Demo on WhatsApp
+        </a>
+        <a class="btn btn--outline" href="#screenshots">Preview 7 Real Screens</a>
+      </div>
+    </PageHeader>
+
+    <!-- KPI strip + Quick Answer -->
+    <section class="ad-stats" aria-label="Service highlights">
+      <div class="ad-stat">
+        <strong>₹8,000 – ₹15,000</strong>
+        <span>Negotiable turnkey APK + Admin stack</span>
+      </div>
+      <div class="ad-stat">
+        <strong>3 – 10 Days</strong>
+        <span>Branded setup, QA &amp; launch window</span>
+      </div>
+      <div class="ad-stat">
+        <strong>15+ Modules</strong>
+        <span>Markets, rates, UPI, ledger &amp; charts</span>
+      </div>
+      <div class="ad-stat">
+        <strong>30-Day Support</strong>
+        <span>Included post-launch bug-fix cover</span>
+      </div>
+    </section>
+
+    <section class="ad-callout" aria-labelledby="quick-answer-heading">
+      <h2 id="quick-answer-heading">Quick Cost &amp; Scope Summary (2027)</h2>
+      <p>
+        End-to-end <strong>matka app development</strong> with a custom-branded Android APK, mobile web app, and unified admin console costs <strong>₹8,000 – ₹15,000 (negotiable)</strong> and ships in <strong>3 to 10 days</strong>. Every deployment runs on your own domain and SSL with 4-digit PIN sign-in, PhonePe/GPay UPI QR deposits with UTR queue review, editable Single/Jodi/Pana payout ratios, and fast live result publishing—no bloated recycled PHP scripts.
+      </p>
+    </section>
+
+    <!-- Interactive Screenshot Gallery -->
+    <section class="ad-section" id="screenshots" aria-labelledby="screens-heading">
+      <div class="ad-head">
+        <div>
+          <span class="ad-eyebrow">Real Production Interface</span>
+          <h2 id="screens-heading">User App &amp; Admin Panel Screenshots</h2>
+          <p class="ad-sub">
+            Inspect actual screens from our production mobile UI and operator console. Filter by role or tap any screenshot to enlarge it before scheduling a live phone demo.
+          </p>
+        </div>
+        <div class="ad-tabs" role="tablist" aria-label="Filter screenshots by interface">
+          <button type="button" class="ad-tab is-active" data-shot-filter="all" role="tab" aria-selected="true">All (7)</button>
+          <button type="button" class="ad-tab" data-shot-filter="user" role="tab" aria-selected="false">User App (5)</button>
+          <button type="button" class="ad-tab" data-shot-filter="admin" role="tab" aria-selected="false">Admin Panel (2)</button>
+        </div>
+      </div>
+
+      <div class="ad-shots-grid" id="ad-shots-grid">
+        {screenshots.map((shot, idx) => (
+          <figure class="ad-shot-card" data-shot-group={shot.group}>
+            <button
+              type="button"
+              class="ad-shot-btn"
+              data-lightbox-src={shot.src}
+              data-lightbox-alt={shot.alt}
+              data-lightbox-title={shot.title}
+              data-lightbox-caption={shot.caption}
+              aria-label={`Enlarge ${shot.title} screenshot`}
+            >
+              <img
+                src={shot.src}
+                width={shot.width}
+                height={shot.height}
+                alt={shot.alt}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                class="ad-shot-img"
+              />
+              <span class="ad-shot-zoom" aria-hidden="true">Zoom</span>
+            </button>
+            <figcaption class="ad-shot-body">
+              <span class:list={['ad-shot-badge', shot.group === 'admin' && 'ad-shot-badge--gold']}>{shot.badge}</span>
+              <h3>{shot.title}</h3>
+              <p>{shot.caption}</p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <!-- Packages -->
+    <section class="ad-section" id="packages" aria-labelledby="packages-heading">
+      <div class="ad-head ad-head--stack">
+        <span class="ad-eyebrow">Transparent Pricing</span>
+        <h2 id="packages-heading">Satta Matka Game Software &amp; App Development Packages</h2>
+        <p class="ad-sub">
+          Whether you need a rapid launch with a branded APK and admin console or full private source-code handover for multi-agent networks, pick the scope that matches your roadmap.
+        </p>
+      </div>
+
+      <div class="ad-pricing-grid">
+        <article class="ad-price-card ad-price-card--featured">
+          <div class="ad-price-top">
+            <span class="ad-pill">01 · Most Popular</span>
+            <h3>Turnkey Branded APK + Admin Stack</h3>
+            <div class="ad-price">₹8,000 – ₹15,000</div>
+            <p class="ad-price-note">Negotiable by customization · Launch: 3 – 10 Days</p>
+          </div>
+          <p class="ad-price-intro">
+            Ideal for operators working with a dedicated <strong>matka app developer</strong> to go live quickly with custom branding, clean UX, and full operational controls.
+          </p>
+          <ul class="ad-check-list">
+            <li>Custom-branded Android APK + responsive mobile web app</li>
+            <li>4-digit PIN login, custom logo, splash screen &amp; brand colors</li>
+            <li>Single Digit, Jodi, Single/Double/Triple Pana &amp; Sangam screens</li>
+            <li>PhonePe, Google Pay, UPI QR deposit page &amp; UTR approval queue</li>
+            <li>Dynamic game-rate editor &amp; one-tap result declaration panel</li>
+            <li>Direct APK download banner &amp; 30-day bug-fix warranty</li>
+          </ul>
+          <a class="btn btn--primary ad-full-btn" href="#demo-quote" data-select-tier="Turnkey Branded APK + Admin Stack (₹8k–₹15k Negotiable)">
+            Book Demo &amp; Negotiate Quote
+          </a>
+        </article>
+
+        <article class="ad-price-card">
+          <div class="ad-price-top">
+            <span class="ad-pill ad-pill--dark">02 · Full Ownership</span>
+            <h3>Custom Source Code &amp; Auto Result API</h3>
+            <div class="ad-price">Custom Quote</div>
+            <p class="ad-price-note">Private codebase handover · Launch: 2 – 4 Weeks</p>
+          </div>
+          <p class="ad-price-intro">
+            Designed for teams requiring the <strong>best satta matka software development</strong> architecture across Starline, Teer, Satta King, and sub-admin hierarchies.
+          </p>
+          <ul class="ad-check-list">
+            <li>100% private source code deployed on your domain &amp; cloud VPS</li>
+            <li>Auto Result API sync with edge caching &amp; zero manual lag</li>
+            <li>Multi-tier sub-admin roles, agent commissions &amp; Jantri exports</li>
+            <li>Configurable push alerts, referral rules &amp; activity audit trail</li>
+            <li>Automated daily database backups &amp; peak-hour load tuning</li>
+            <li>Dedicated onboarding &amp; 30-day post-launch engineering cover</li>
+          </ul>
+          <a class="btn btn--outline ad-full-btn" href="#demo-quote" data-select-tier="Enterprise Custom Source Code & Auto Result API">
+            Discuss Custom Architecture
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- 8 System Modules -->
+    <section class="ad-section" aria-labelledby="modules-heading">
+      <div class="ad-head ad-head--stack">
+        <span class="ad-eyebrow">System Architecture</span>
+        <h2 id="modules-heading">Core Modules Built Into Every Platform</h2>
+        <p class="ad-sub">
+          Modern <strong>satta matka game app development</strong> goes well beyond pretty screens. Here are the operational engines wired into every build.
+        </p>
+      </div>
+
+      <div class="ad-modules-grid">
+        {modules.map((mod) => (
+          <article class="ad-mod-card">
+            <span class="ad-mod-num">{mod.num}</span>
+            <h3>{mod.title}</h3>
+            <p>{mod.desc}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- Comparison Table -->
+    <section class="ad-section" aria-labelledby="compare-heading">
+      <div class="ad-head ad-head--stack">
+        <span class="ad-eyebrow">Engineering Comparison</span>
+        <h2 id="compare-heading">Custom App Stack vs Recycled PHP Clone Scripts</h2>
+        <p class="ad-sub">
+          Many budget sellers resell outdated, shared PHP archives that fail under traffic spikes and break on modern Android phones. Compare the engineering gap before investing.
+        </p>
+      </div>
+
+      <div class="table-wrap ad-table-card">
+        <table class="data-table data-table--wide">
+          <thead>
+            <tr>
+              <th>Evaluation Factor</th>
+              <th>Recycled PHP / Clone Scripts</th>
+              <th>SattaMatkaResult Custom Build</th>
+            </tr>
+          </thead>
+          <tbody>
+            {compareRows.map((row) => (
+              <tr>
+                <td><strong>{row.factor}</strong></td>
+                <td class="ad-td-muted">{row.legacy}</td>
+                <td class="ad-td-good">{row.custom}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4-Step Launch Workflow -->
+    <section class="ad-section" aria-labelledby="process-heading">
+      <div class="ad-head ad-head--stack">
+        <span class="ad-eyebrow">Delivery Workflow</span>
+        <h2 id="process-heading">4-Step Launch &amp; Handover Process</h2>
+      </div>
+
+      <div class="ad-steps-grid">
+        <div class="ad-step-card">
+          <span class="ad-step-k">Step 01</span>
+          <h3>Live Demo on Your Phone</h3>
+          <p>Reach out on WhatsApp to test the real User App UI and Admin Panel workflows directly on mobile before committing any payment.</p>
+        </div>
+        <div class="ad-step-card">
+          <span class="ad-step-k">Step 02</span>
+          <h3>Brand, Markets &amp; Rates</h3>
+          <p>Confirm your app name, logo, palette, domain, draw schedules (Day/Night/Starline/Teer), and payout multiplier sheet.</p>
+        </div>
+        <div class="ad-step-card">
+          <span class="ad-step-k">Step 03</span>
+          <h3>Build, UPI &amp; Server Setup</h3>
+          <p>We configure your branded web interface, signed Android APK installer, PhonePe/GPay QR screen, and secure admin portal on your server.</p>
+        </div>
+        <div class="ad-step-card">
+          <span class="ad-step-k">Step 04</span>
+          <h3>QA Sign-Off &amp; Go-Live</h3>
+          <p>Verify result declarations, chart updates, and wallet calculations on staging—then launch with 30 days of included bug-fix support.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Supported Formats -->
+    <section class="ad-section" aria-labelledby="formats-heading">
+      <div class="ad-head ad-head--stack">
+        <span class="ad-eyebrow">Multi-Format Ready</span>
+        <h2 id="formats-heading">Supported Market &amp; Result Formats</h2>
+      </div>
+
+      <div class="ad-formats-grid">
+        {formats.map((f) => (
+          <article class="ad-format-card">
+            <span class="ad-format-tag">{f.tag}</span>
+            <h3>{f.title}</h3>
+            <p>{f.desc}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- Long-form Pillar SEO Guide -->
+    <section class="prose-section ad-prose" aria-labelledby="india-2027-heading">
+      <h2 id="india-2027-heading">Satta Matka Software Development Company in India 2027</h2>
+      <p>
+        Evaluating a reliable <strong>satta matka app development company</strong> requires looking well past static screenshots and lowball zip-file listings. As an independent <strong>satta matka game development company</strong> building real-time result portals and custom mobile interfaces across India, our engineering team focuses on four traits that separate production-grade software from fragile templates: atomic wallet accounting, fast low-data mobile UX, clean ownership of your domain and VPS, and honest upfront pricing.
+      </p>
+
+      <h3>What Defines the Best Satta Matka App Development Partner?</h3>
+      <p>
+        When comparing quotes for <strong>Best Satta Matka App Development</strong> in 2027, ask every prospective developer these practical checks before paying an advance:
+      </p>
+      <ul>
+        <li><strong>Interactive Staging Preview:</strong> Always insist on opening a live demo of both the user wallet interface and the admin declaration panel on a smartphone. Broken CSS, lagging stake buttons, and missing rate editors show up immediately during a two-minute phone walkthrough.</li>
+        <li><strong>Duplicate-Safe Ledger &amp; UTR Checks:</strong> In wallet-based software, race conditions and duplicate UTR approvals create expensive accounting drift. Proper <strong>satta matka app development</strong> wraps balance credits, withdrawal holds, and payout settlements inside atomic database transactions backed by immutable audit rows.</li>
+        <li><strong>Zero Vendor Lock-In:</strong> Avoid resellers who insist on keeping your admin console on their own subdomain or ship obfuscated ionCube files. Your platform should deploy cleanly to a domain, SSL certificate, and VPS server under your control.</li>
+        <li><strong>Sub-Second Peak-Hour Speed:</strong> Traffic spikes right around major Open and Close cutoffs (such as afternoon Kalyan or late-night Main Bazar windows). Indexed Jodi/Panel chart queries and edge caching ensure pages stay responsive even on tier-2 and tier-3 mobile networks.</li>
+      </ul>
+
+      <h3>Regional Coverage &amp; Low-Bandwidth Optimization</h3>
+      <p>
+        Whether your audience sits in Mumbai, Pune, Kolkata, Patna, Jaipur, Nagpur, Guwahati, or Delhi NCR, most daily sessions happen on mid-range Android devices over variable 4G connections. That is why every interface we ship keeps JavaScript lean, serves compressed WebP visuals with explicit dimensions, uses large tap targets with instant visual confirmation, and distributes a lightweight signed Android APK alongside the instant mobile web app.
+      </p>
+      <p>
+        To see how we engineer speed and structured data in production, explore our own public reference portal—including live <a href="/">Satta Matka results</a>, the chronological <a href={PILLAR_URLS.timetable}>IST market time table</a>, zero-scroll <a href={PILLAR_URLS.panelHub}>Panel charts</a>, compact <a href={PILLAR_URLS.jodiHub}>Jodi charts</a>, and the <a href={PILLAR_URLS.pannaGuide}>220 Panna Patti reference</a>.
+      </p>
+    </section>
+
+    <!-- WhatsApp Demo & Quote Form -->
+    <section class="ad-demo-box" id="demo-quote" aria-labelledby="demo-heading">
+      <div class="ad-demo-copy">
+        <span class="ad-eyebrow ad-eyebrow--light">Direct Developer Connect</span>
+        <h2 id="demo-heading">Book a Live Demo &amp; Custom Quote</h2>
+        <p>
+          Chat directly with our engineering team on WhatsApp to test live User App and Admin Panel links, review your custom scope, and finalize a transparent quote—serving teams across India remotely.
+        </p>
+        <ul class="ad-demo-list">
+          <li>₹8,000 – ₹15,000 negotiable APK + Admin packages</li>
+          <li>Custom app name, logo, colors &amp; domain setup</li>
+          <li>PhonePe/GPay UPI QR workflow &amp; rate editor</li>
+          <li>30-day included post-launch bug-fix support</li>
+        </ul>
+        <a class="ad-wa-direct" href={waDemoHref} target="_blank" rel="noopener noreferrer">
+          Chat on WhatsApp ({CONTACT_WHATSAPP_DISPLAY})
+        </a>
+      </div>
+
+      <form class="ad-demo-form" id="appdev-demo-form" novalidate>
+        <div class="ad-field">
+          <label for="ad-name">Your Name</label>
+          <input id="ad-name" name="name" type="text" placeholder="e.g. Rajesh Kumar" required autocomplete="name" />
+        </div>
+        <div class="ad-field">
+          <label for="ad-tier">Preferred Package</label>
+          <select id="ad-tier" name="tier">
+            <option value="Turnkey Branded APK + Admin Stack (₹8k–₹15k Negotiable)">Turnkey Branded APK + Admin Stack (₹8k–₹15k Negotiable)</option>
+            <option value="Enterprise Custom Source Code & Auto Result API">Enterprise Custom Source Code &amp; Auto Result API</option>
+          </select>
+        </div>
+        <div class="ad-field">
+          <label for="ad-notes">Brand Name / Key Requirements (Optional)</label>
+          <textarea id="ad-notes" name="notes" rows="3" placeholder="e.g. Need Kalyan/Main Bazar + Starline + UPI QR + signed Android APK"></textarea>
+        </div>
+        <button type="submit" class="btn ad-gold-btn">Request Live Demo on WhatsApp</button>
+        <p class="ad-form-hint">Opens WhatsApp with your details prefilled — nothing is stored on our servers.</p>
+      </form>
+    </section>
+
+    <!-- FAQs (no FAQPage schema per May 7, 2026 Google policy) -->
+    <section class="ad-section" id="faq" aria-labelledby="faq-heading">
+      <div class="ad-head ad-head--stack">
+        <span class="ad-eyebrow">Questions &amp; Answers (EN / Hinglish)</span>
+        <h2 id="faq-heading">Frequently Asked Questions</h2>
+      </div>
+
+      <div class="ad-faq-list">
+        {faqs.map((item, idx) => (
+          <details class="ad-faq-item" open={idx === 0}>
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <!-- Compliance Notice -->
+    <aside class="ad-compliance" aria-label="Software development compliance notice">
+      <strong>Software Development Compliance Notice:</strong> SattaMatkaResult builds custom web interfaces, Android APK front-ends, admin dashboards, database schemas, and live-data visualization tools strictly as a software development provider. Clients and platform operators are solely responsible for obtaining any required licenses and complying with applicable Indian state laws, public gaming statutes, and payment-gateway regulations before publishing or operating any platform. Read our <a href="/about/">About &amp; Standards</a>, <a href="/terms/">Terms of Use</a>, and <a href="/disclaimer/">Legal Disclaimer</a>.
+    </aside>
+  </main>
+
+  <dialog class="ad-lightbox" id="ad-lightbox" aria-label="Screenshot preview">
+    <div class="ad-lightbox__inner">
+      <div class="ad-lightbox__head">
+        <strong id="ad-lightbox-title">Screenshot Preview</strong>
+        <button type="button" class="ad-lightbox__close" id="ad-lightbox-close" aria-label="Close preview">&times;</button>
+      </div>
+      <img id="ad-lightbox-img" src="" alt="" class="ad-lightbox__img" />
+      <p id="ad-lightbox-caption" class="ad-lightbox__cap"></p>
+    </div>
+  </dialog>
+
+  <Footer />
+
+  <script is:inline define:vars={{ waBase: CONTACT_WHATSAPP_URL }}>
+    (function () {
+      // Screenshot filter tabs
+      var tabs = document.querySelectorAll('[data-shot-filter]');
+      var cards = document.querySelectorAll('[data-shot-group]');
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].addEventListener('click', function () {
+          var filter = this.getAttribute('data-shot-filter') || 'all';
+          for (var j = 0; j < tabs.length; j++) {
+            var active = tabs[j] === this;
+            tabs[j].classList.toggle('is-active', active);
+            tabs[j].setAttribute('aria-selected', active ? 'true' : 'false');
+          }
+          for (var k = 0; k < cards.length; k++) {
+            var grp = cards[k].getAttribute('data-shot-group');
+            cards[k].classList.toggle('is-hidden', filter !== 'all' && grp !== filter);
+          }
+        });
+      }
+
+      // Lightbox preview
+      var dialog = document.getElementById('ad-lightbox');
+      var imgEl = document.getElementById('ad-lightbox-img');
+      var titleEl = document.getElementById('ad-lightbox-title');
+      var capEl = document.getElementById('ad-lightbox-caption');
+      var closeBtn = document.getElementById('ad-lightbox-close');
+      var zoomBtns = document.querySelectorAll('[data-lightbox-src]');
+      for (var z = 0; z < zoomBtns.length; z++) {
+        zoomBtns[z].addEventListener('click', function () {
+          if (!dialog || !imgEl || !dialog.showModal) return;
+          imgEl.src = this.getAttribute('data-lightbox-src') || '';
+          imgEl.alt = this.getAttribute('data-lightbox-alt') || '';
+          if (titleEl) titleEl.textContent = this.getAttribute('data-lightbox-title') || 'Preview';
+          if (capEl) capEl.textContent = this.getAttribute('data-lightbox-caption') || '';
+          dialog.showModal();
+        });
+      }
+      if (closeBtn && dialog) {
+        closeBtn.addEventListener('click', function () { dialog.close(); });
+        dialog.addEventListener('click', function (e) {
+          if (e.target === dialog) dialog.close();
+        });
+      }
+
+      // Package pre-selector
+      var tierSelect = document.getElementById('ad-tier');
+      var selectBtns = document.querySelectorAll('[data-select-tier]');
+      for (var s = 0; s < selectBtns.length; s++) {
+        selectBtns[s].addEventListener('click', function () {
+          var val = this.getAttribute('data-select-tier');
+          if (tierSelect && val) tierSelect.value = val;
+        });
+      }
+
+      // WhatsApp demo handoff form
+      var form = document.getElementById('appdev-demo-form');
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var nameInput = document.getElementById('ad-name');
+          var notesInput = document.getElementById('ad-notes');
+          var name = nameInput ? nameInput.value.trim() : '';
+          var tier = tierSelect ? tierSelect.value : 'Turnkey Branded APK + Admin Stack';
+          var notes = notesInput ? notesInput.value.trim() : '';
+          var lines = ['Hi, I want a live demo for Satta Matka App Development.'];
+          if (name) lines.push('Name: ' + name);
+          lines.push('Package: ' + tier);
+          if (notes) lines.push('Details: ' + notes);
+          var target = waBase + '?text=' + encodeURIComponent(lines.join('\n'));
+          window.open(target, '_blank', 'noopener,noreferrer');
+        });
+      }
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .appdev-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .ad-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .ad-stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--brand);
+    border-radius: var(--r-md);
+    padding: 12px 14px;
+    box-shadow: var(--shadow-card);
+  }
+  .ad-stat strong {
+    display: block;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--fg);
+  }
+  .ad-stat span {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .ad-callout {
+    background: var(--brand-soft);
+    border: 1px solid var(--brand-border);
+    border-left: 4px solid var(--brand);
+    border-radius: var(--r-md);
+    padding: 14px 16px;
+  }
+  .ad-callout h2 {
+    font-size: 0.98rem;
+    color: var(--brand-dark);
+    margin-bottom: 6px;
+  }
+  .ad-callout p {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--fg);
+  }
+
+  .ad-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .ad-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ad-head--stack {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .ad-eyebrow {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--brand);
+  }
+  .ad-eyebrow--light {
+    color: #F8CF68;
+  }
+  .ad-head h2 {
+    font-size: 1.28rem;
+    line-height: 1.25;
+    color: var(--fg);
+  }
+  .ad-sub {
+    font-size: 13.5px;
+    color: var(--muted);
+    max-width: 72ch;
+    line-height: 1.55;
+  }
+
+  .ad-tabs {
+    display: inline-flex;
+    gap: 6px;
+    background: var(--subtle);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px;
+  }
+  .ad-tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ad-tab.is-active {
+    background: var(--brand);
+    color: #ffffff;
+  }
+
+  .ad-shots-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .ad-shot-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+  }
+  .ad-shot-card.is-hidden {
+    display: none;
+  }
+  .ad-shot-btn {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 8px;
+    background: #F8F9FB;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    cursor: zoom-in;
+  }
+  .ad-shot-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .ad-shot-zoom {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    background: rgba(28, 28, 34, 0.86);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .ad-shot-body {
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ad-shot-badge {
+    align-self: flex-start;
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand-text-soft);
+    border: 1px solid var(--brand-border);
+  }
+  .ad-shot-badge--gold {
+    background: #FFFBEB;
+    color: #92400E;
+    border-color: #F5C542;
+  }
+  .ad-shot-body h3 {
+    font-size: 0.92rem;
+    color: var(--fg);
+    line-height: 1.3;
+  }
+  .ad-shot-body p {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.48;
+  }
+
+  .ad-pricing-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .ad-price-card {
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-md);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: var(--shadow-card);
+  }
+  .ad-price-card--featured {
+    border: 2px solid var(--brand);
+    box-shadow: 0 8px 22px rgba(203, 32, 45, 0.1);
+  }
+  .ad-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #F8CF68 0%, #D89A1C 100%);
+    color: #2B1A02;
+    margin-bottom: 6px;
+  }
+  .ad-pill--dark {
+    background: var(--fg);
+    color: #ffffff;
+  }
+  .ad-price-top h3 {
+    font-size: 1.15rem;
+    color: var(--fg);
+  }
+  .ad-price {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--brand);
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ad-price-note {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .ad-price-intro {
+    font-size: 13.5px;
+    color: var(--fg);
+    line-height: 1.55;
+  }
+  .ad-check-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 13.5px;
+    color: var(--fg);
+    flex: 1;
+  }
+  .ad-check-list li {
+    position: relative;
+    padding-left: 20px;
+    line-height: 1.45;
+  }
+  .ad-check-list li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--ok);
+    font-weight: 800;
+  }
+  .ad-full-btn {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+  }
+
+  .ad-modules-grid,
+  .ad-steps-grid,
+  .ad-formats-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .ad-mod-card,
+  .ad-step-card,
+  .ad-format-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: 14px;
+    box-shadow: var(--shadow-card);
+  }
+  .ad-mod-num,
+  .ad-step-k,
+  .ad-format-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--brand);
+    margin-bottom: 4px;
+  }
+  .ad-mod-card h3,
+  .ad-step-card h3,
+  .ad-format-card h3 {
+    font-size: 0.96rem;
+    color: var(--fg);
+    margin-bottom: 4px;
+  }
+  .ad-mod-card p,
+  .ad-step-card p,
+  .ad-format-card p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.52;
+  }
+
+  .ad-table-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-card);
+  }
+  .ad-td-muted {
+    color: var(--muted);
+  }
+  .ad-td-good {
+    color: var(--ok);
+    font-weight: 600;
+  }
+
+  .ad-prose {
+    margin-block: 0;
+  }
+
+  .ad-demo-box {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    background: linear-gradient(135deg, #8E111C 0%, #CB202D 58%, #A91622 100%);
+    color: #ffffff;
+    border-radius: var(--r-md);
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(142, 17, 28, 0.24);
+  }
+  .ad-demo-copy h2 {
+    font-size: 1.35rem;
+    color: #ffffff;
+    margin: 4px 0 8px;
+  }
+  .ad-demo-copy p {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .ad-demo-list {
+    list-style: none;
+    margin: 12px 0 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 13px;
+    color: #ffffff;
+  }
+  .ad-demo-list li::before {
+    content: '✓ ';
+    color: #F8CF68;
+    font-weight: 800;
+  }
+  .ad-wa-direct {
+    display: inline-flex;
+    align-items: center;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #F8CF68;
+    text-decoration: underline;
+  }
+  .ad-wa-direct:hover {
+    color: #ffffff;
+  }
+
+  .ad-demo-form {
+    background: #ffffff;
+    color: var(--fg);
+    border-radius: var(--r-md);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ad-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ad-field label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--fg);
+  }
+  .ad-field input,
+  .ad-field select,
+  .ad-field textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-sm);
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--fg);
+    background: #ffffff;
+  }
+  .ad-field input:focus,
+  .ad-field select:focus,
+  .ad-field textarea:focus {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+  .ad-gold-btn {
+    width: 100%;
+    justify-content: center;
+    background: linear-gradient(135deg, #F8CF68 0%, #D89A1C 100%);
+    color: #2B1A02;
+    font-weight: 800;
+    border: 1px solid #C98D18;
+  }
+  .ad-gold-btn:hover {
+    filter: brightness(1.04);
+    color: #2B1A02;
+  }
+  .ad-form-hint {
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .ad-faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ad-faq-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: 12px 14px;
+    box-shadow: var(--shadow-card);
+  }
+  .ad-faq-item summary {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--fg);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ad-faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+  .ad-faq-item summary::after {
+    content: '+';
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--brand);
+    flex-shrink: 0;
+  }
+  .ad-faq-item[open] summary::after {
+    content: '−';
+  }
+  .ad-faq-item p {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .ad-compliance {
+    background: var(--subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: 12px 14px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .ad-lightbox {
+    border: none;
+    border-radius: var(--r-md);
+    padding: 0;
+    max-width: min(92vw, 440px);
+    width: 100%;
+    background: #ffffff;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    margin: auto;
+  }
+  .ad-lightbox::backdrop {
+    background: rgba(15, 15, 20, 0.78);
+  }
+  .ad-lightbox__inner {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ad-lightbox__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ad-lightbox__close {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--subtle);
+    color: var(--fg);
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .ad-lightbox__img {
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .ad-lightbox__cap {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  @media (min-width: 640px) {
+    .ad-stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .ad-shots-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .ad-modules-grid,
+    .ad-steps-grid,
+    .ad-formats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ad-pricing-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ad-demo-box {
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+      padding: 26px;
+    }
+  }
+  @media (min-width: 960px) {
+    .ad-shots-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .ad-modules-grid,
+    .ad-steps-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

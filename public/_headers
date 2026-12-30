@@ -38,6 +38,12 @@
   Cache-Control: public, max-age=604800
   CDN-Cache-Control: public, max-age=604800
 
+/images/app-dev/*
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: public, max-age=604800
+  CDN-Cache-Control: public, max-age=604800
+
 /contact.svg
   ! Cache-Control
   ! CDN-Cache-Control
@@ -189,6 +195,12 @@
   CDN-Cache-Control: public, max-age=86400
 
 /panel-chart/
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: public, max-age=3600, s-maxage=86400
+  CDN-Cache-Control: public, max-age=86400
+
+/satta-matka-app-development/*
   ! Cache-Control
   ! CDN-Cache-Control
   Cache-Control: public, max-age=3600, s-maxage=86400

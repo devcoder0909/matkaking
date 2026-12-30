@@ -198,6 +198,44 @@ export function generateDatasetNode(canonical: string, dataset: DatasetSchemaOpt
   };
 }
 
+export interface ServiceSchemaOptions {
+  name: string;
+  serviceType: string;
+  description: string;
+  areaServed?: string;
+  lowPrice?: string;
+  highPrice?: string;
+  priceCurrency?: string;
+  offerCount?: number;
+}
+
+export function generateServiceNode(canonical: string, service: ServiceSchemaOptions) {
+  return {
+    '@type': 'Service',
+    '@id': `${canonical}#service`,
+    name: service.name,
+    serviceType: service.serviceType,
+    description: service.description,
+    url: canonical,
+    provider: SITE_ORG_REF,
+    areaServed: {
+      '@type': 'Country',
+      name: service.areaServed ?? 'India',
+    },
+    ...(service.lowPrice && service.highPrice
+      ? {
+          offers: {
+            '@type': 'AggregateOffer',
+            priceCurrency: service.priceCurrency ?? 'INR',
+            lowPrice: service.lowPrice,
+            highPrice: service.highPrice,
+            offerCount: service.offerCount ?? 2,
+          },
+        }
+      : {}),
+  };
+}
+
 /**
  * Generates a single unified Schema.org @graph JSON-LD document with @id entity linking.
  */
@@ -210,6 +248,7 @@ export function buildPageSchemaGraph(options: {
   faqs?: { question: string; answer: string }[];
   itemList?: { name: string; items: ListSchemaItem[]; maxItems?: number };
   dataset?: DatasetSchemaOptions;
+  service?: ServiceSchemaOptions;
   includeSiteEntities?: boolean;
   datePublished?: string;
   dateModified?: string;
@@ -223,6 +262,7 @@ export function buildPageSchemaGraph(options: {
     faqs,
     itemList,
     dataset,
+    service,
     includeSiteEntities = false,
     datePublished,
     dateModified,
@@ -237,6 +277,7 @@ export function buildPageSchemaGraph(options: {
 
   const listNodeId = itemList ? `${canonical}#itemlist` : undefined;
   const datasetNodeId = dataset ? `${canonical}#dataset` : undefined;
+  const serviceNodeId = service ? `${canonical}#service` : undefined;
   graph.push(
     generateWebPageNode({
       title,
@@ -245,7 +286,7 @@ export function buildPageSchemaGraph(options: {
       pageType,
       hasBreadcrumb: Boolean(breadcrumbs && breadcrumbs.length > 0),
       hasSiteEntities: includeSiteEntities,
-      mainEntityId: datasetNodeId || listNodeId,
+      mainEntityId: serviceNodeId || datasetNodeId || listNodeId,
       datePublished,
       dateModified,
     })
@@ -253,6 +294,10 @@ export function buildPageSchemaGraph(options: {
 
   if (breadcrumbs && breadcrumbs.length > 0) {
     graph.push(generateBreadcrumbNode(breadcrumbs, canonical));
+  }
+
+  if (service) {
+    graph.push(generateServiceNode(canonical, service));
   }
 
   if (dataset) {

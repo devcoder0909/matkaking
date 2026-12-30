@@ -30,6 +30,7 @@ export const PILLAR_URLS = {
   guessing: '/matka-guessing/',
   jodiHub: '/jodi-chart/',
   panelHub: '/panel-chart/',
+  appDev: '/satta-matka-app-development/',
 } as const;
 
 /** Base paths for internal chart routes */
