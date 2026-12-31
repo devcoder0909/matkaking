@@ -28,6 +28,8 @@ export const PILLAR_URLS = {
   pannaGuide: '/matka-panna-patti-chart/',
   howToRead: '/how-to-read-matka-result/',
   guessing: '/matka-guessing/',
+  goldenAnk: '/golden-ank/',
+  finalAnk: '/final-ank/',
   jodiHub: '/jodi-chart/',
   panelHub: '/panel-chart/',
   appDev: '/satta-matka-app-development/',

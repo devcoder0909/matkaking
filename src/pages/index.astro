@@ -19,7 +19,7 @@ import {
 import { buildStaticBaselinePredictions } from '../lib/prediction-service';
 import { buildPageSchemaGraph } from '../utils/schema';
 
-const title = 'DPBOSS 2027: Fast Satta Matka Results, Jodi & Panel Charts';
+const title = 'Matka Result Live | Satta Result, DPBoss 2027 & Charts';
 const description =
   'Check fastest Matka Result live today, DPBoss Satta Matka, Kalyan result, Satta result, Final Ank, 143 guessing & Jodi/Panel charts across 42 IST markets.';
 const canonical = `${SITE.url}/`;
@@ -157,6 +157,11 @@ const homeFaqs = [
       'ఈ పోర్టల్‌లో కళ్యాణ్, మెయిన్ బజార్, శ్రీదేవి, మిలన్, మధుర్ మరియు MH13 MAIN BAZAR లైవ్ మట్కా రిజల్ట్, ఫైనల్ అంక్, ఓపెన్–క్లోజ్ టైమింగ్స్ మరియు పూర్తి జోడీ/ప్యానెల్ చార్టులు ప్రతి నిమిషం అప్‌డేట్ అవుతాయి.',
   },
   {
+    question: 'ಕಲ್ಯಾಣಿ ಓಪನ್ ಚಾರ್ಟ್ ಮತ್ತು ಕಲ್ಯಾಣ್ ರಿಸಲ್ಟ್ ಲೈವ್ ಎಲ್ಲಿ ನೋಡಬೇಕು?',
+    answer:
+      'ಇಲ್ಲಿ ನೀವು ಕಲ್ಯಾಣ್ (Kalyan 3:45 PM – 5:45 PM IST), ಮಿಲನ್, ಶ್ರೀದೇವಿ ಮತ್ತು ಮೈನ್ ಬಜಾರ್ ಲೈವ್ ಮಟ್ಕಾ ರಿಸಲ್ಟ್, ಗೋಲ್ಡನ್ ಅಂಕ್, ಫೈನಲ್ ಅಂಕ್ ಮತ್ತು ಸಾಪ್ತಾಹಿಕ ಜೋಡಿ/ಪ್ಯಾನಲ್ ಚಾರ್ಟ್‌ಗಳನ್ನು ಉಚಿತವಾಗಿ ನೋಡಬಹುದು.',
+  },
+  {
     question: 'What does Matka Guessing 143 and Final Ank mean?',
     answer:
       'Matka Guessing 143 refers to statistical Open-to-Close (OTC) digit and Jodi candidate tracking built from same-weekday historical chart frequencies, while Final Ank summarizes the closing single digit (0–9) across major markets. Both are published strictly as informational references—never guaranteed or paid “fix game” tips.',
@@ -232,13 +237,13 @@ const schemaGraph = buildPageSchemaGraph({
 
       <div class="lucky-split">
         <div class="golden-ank-box">
-          <span class="lucky-col-title">Golden Ank</span>
+          <span class="lucky-col-title"><a href={PILLAR_URLS.goldenAnk}>Golden Ank</a></span>
           <div class="golden-ank-nums" id="golden-ank-display">{goldenAnkDigits.join('-')}</div>
           <span class="golden-ank-sub">Open-to-Close</span>
         </div>
 
         <div class="final-ank-box">
-          <span class="lucky-col-title">Final Ank</span>
+          <span class="lucky-col-title"><a href={PILLAR_URLS.finalAnk}>Final Ank</a></span>
           <div class="final-ank-viewport" tabindex="0" aria-label="Auto-scrolling Final Ank predictions">
             <div class="final-ank-track" id="final-ank-track">
               {homePredictions.predictions.map((p) => (
@@ -440,9 +445,9 @@ const schemaGraph = buildPageSchemaGraph({
     </section>
 
     <section class="prose-section" aria-labelledby="dpboss-live-guide-heading">
-      <h2 id="dpboss-live-guide-heading">DPBoss Live Result &amp; Panel Chart </h2>
+      <h2 id="dpboss-live-guide-heading">Matka Result Live, Satta Result &amp; DPBoss Panel Chart</h2>
       <p>
-        Track <strong>DPBoss Satta Matka results today</strong>, <strong>satta live result</strong> updates, <strong>satta fast result</strong> declarations, and complete <strong>updated Matka charts</strong> in one mobile-friendly hub. Whether you check <strong>Kalyan fast result</strong>, <strong>Mumbai Matka result</strong>, <strong>Madhur Matka</strong>, Milan Day, Rajdhani Night, Sridevi, or Main Bazar, the live board polls automatically every 60 seconds while the tab is visible—so you rarely need to refresh manually.
+        Track live <strong>matka results</strong>, <strong>satta result</strong> updates, <strong>DPBoss Satta Matka</strong> announcements, <strong>matka fast result</strong> feeds, and <strong>fastest matka result</strong> declarations alongside <strong>updated Matka charts</strong> in one mobile-friendly hub. Whether you check <strong>Kalyan fast result</strong>, <strong>Mumbai Matka result</strong>, <strong>Madhur Matka</strong>, Milan Day, Rajdhani Night, Sridevi, or Main Bazar, the live board polls automatically every 60 seconds while the tab is visible—so you rarely need to refresh manually.
       </p>
       <p>
         Visitors searching under <strong>DP Boss</strong>, <strong>Satta Batta</strong>, <strong>Matka Boss</strong>, or <strong>Indian Matka</strong> can browse every active open–close schedule and historical record directly from this page without login or pop-ups. For historical background on how the game originated, read the overview of <a href="https://en.wikipedia.org/wiki/Satta_Matka" target="_blank" rel="noopener">Satta Matka on Wikipedia</a>.
@@ -640,11 +645,11 @@ const schemaGraph = buildPageSchemaGraph({
         Jump straight to high-demand market pages and statistical OTC references—including <strong>Indian Kalyan Matka</strong> / <strong>Kalyan Open Matka Satta</strong> timings, <strong>Day Milan Chart</strong> archives, <strong>Supreme Day</strong>, and <strong>Old Main Mumbai</strong>:
       </p>
       <div class="link-grid" style="margin:0.65rem 0 1rem;">
+        <a class="link-pill" href={PILLAR_URLS.goldenAnk}>Today Golden Ank Chart <span>आज के गोल्डन अंक &rarr;</span></a>
+        <a class="link-pill" href={PILLAR_URLS.finalAnk}>Live Final Ank 143 <span>Kalyan Cut Final &rarr;</span></a>
         <a class="link-pill" href={getMarketUrl('kalyan')}>Indian Kalyan Matka <span>Kalyan open matka satta &rarr;</span></a>
         <a class="link-pill" href={getMarketUrl('milan-day')}>Day Milan Chart <span>Milan chart day &amp; live &rarr;</span></a>
         <a class="link-pill" href={getMarketUrl('supreme-day')}>Supreme Day Final Ank <span>3:35 PM – 5:35 PM IST &rarr;</span></a>
-        <a class="link-pill" href={getMarketUrl('old-main-mumbai')}>Old Main Mumbai Result <span>9:35 PM – 11:35 PM IST &rarr;</span></a>
-        <a class="link-pill" href={getMarketUrl('ratan-khatri')}>Ratan Khatri Result <span>9:40 PM – 11:40 PM IST &rarr;</span></a>
         <a class="link-pill" href={PILLAR_URLS.guessing}>Matka Guessing 143 Hub <span>Free weekday OTC &rarr;</span></a>
       </div>
 
@@ -655,7 +660,7 @@ const schemaGraph = buildPageSchemaGraph({
         <li><strong>Editorial Policy &amp; Corrections:</strong> 100% free, zero login, zero popups, and zero paid “fix game” tips. Report any chart or timing discrepancy via WhatsApp <a href="https://wa.me/917735966513" target="_blank" rel="noopener noreferrer">+91 77359 66513</a> and read our full methodology on <a href="/about/">About Satta Matka Result</a>.</li>
       </ul>
       <p style="font-size:0.84rem;color:var(--muted);margin-bottom:1rem;">
-        <strong>Last Updated:</strong> December 28, 2026
+        <strong>Last Updated:</strong> December 31, 2026
       </p>
 
       <h2 id="faq-heading">Frequently Asked Questions</h2>

@@ -407,6 +407,30 @@ function hydrateHtmlResponse(
           el.setInnerContent(itemsHtml + itemsHtml, { html: true });
         },
       })
+      .on('#final-ank-table-body', {
+        element(el) {
+          const list = payload.luckyNumber?.finalAnk;
+          if (!list || list.length === 0) return;
+          const rowsHtml = list
+            .filter((entry) => /^\d$/.test(entry.digit))
+            .map((entry) => {
+              const active = entry.slug && catalogBySlug.has(entry.slug) ? catalogBySlug.get(entry.slug) : null;
+              const cut = String((Number(entry.digit) + 5) % 10);
+              const marketCell = active
+                ? `<a href="/${active.slug}-result/"><strong>${escapeHtml(entry.market)}</strong></a>`
+                : `<strong>${escapeHtml(entry.market)}</strong>`;
+              const resultCell = active
+                ? `<a href="/${active.slug}-result/">Live</a>`
+                : '—';
+              const chartCell = active?.chartSlug
+                ? `<a href="/jodi-chart/${active.chartSlug}/">Jodi</a> · <a href="/panel-chart/${active.chartSlug}/">Panel</a>`
+                : '—';
+              return `<tr><td>${marketCell}</td><td style="font-family:var(--font-mono);font-size:1.05rem;font-weight:800;color:var(--brand);">${escapeHtml(entry.digit)}</td><td style="font-family:var(--font-mono);font-weight:700;">${cut}</td><td>${resultCell}</td><td>${chartCell}</td></tr>`;
+            })
+            .join('');
+          if (rowsHtml) el.setInnerContent(rowsHtml, { html: true });
+        },
+      })
       .on('#live-hydrate-root', {
         element(el) {
           el.setAttribute('data-edge-hydrated', '1');
@@ -460,7 +484,7 @@ export default {
       return Response.redirect(`${url.origin}/kalyan-result/`, 301);
     }
     if (url.pathname === '/golden-ank-today' || url.pathname === '/golden-ank-today/') {
-      return Response.redirect(`${url.origin}/matka-guessing/`, 301);
+      return Response.redirect(`${url.origin}/golden-ank/`, 301);
     }
     if (
       url.pathname === '/stories' ||
@@ -673,6 +697,8 @@ export default {
 
     const needsResults =
       url.pathname === '/' ||
+      url.pathname === '/golden-ank/' ||
+      url.pathname === '/final-ank/' ||
       url.pathname === '/markets/' ||
       url.pathname === '/morning-markets/' ||
       url.pathname === '/day-markets/' ||

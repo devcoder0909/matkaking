@@ -1,0 +1,188 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PageHeader from '../components/PageHeader.astro';
+import QuickNav from '../components/QuickNav.astro';
+import LiveHydrator from '../components/LiveHydrator.astro';
+import { CHART_BASE_URLS, PILLAR_URLS, SITE, TELEGRAM_CHANNEL_URL } from '../config';
+import { getMarketUrl } from '../data/markets';
+import { buildStaticBaselinePredictions } from '../lib/prediction-service';
+import { buildPageSchemaGraph } from '../utils/schema';
+
+const title = 'Final Ank 143 Today | Kalyan Cut Final & Live Ank Chart';
+const description =
+  'Live Final Ank 143 chart across Satta Matka markets: Kalyan Final Ank, Cut Final ±5 table, 147/143 math guide plus Hindi & Bengali quick references.';
+const canonical = `${SITE.url}${PILLAR_URLS.finalAnk}`;
+const todayIstDate = new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
+
+const baseline = buildStaticBaselinePredictions();
+const initialRows = baseline.predictions.map((p) => {
+  const digit = Number(p.lockedOpenAnk ? p.closeAnks[0] || p.otc[0] : p.otc[0]) % 10;
+  return {
+    market: p.name.toUpperCase(),
+    slug: p.slug,
+    digit: String(digit),
+    cut: String((digit + 5) % 10),
+  };
+});
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Final Ank' },
+];
+
+const faqs = [
+  {
+    q: 'What does Final Ank 143 mean in Satta Matka?',
+    a: 'Final Ank displays the single closing digit (0–9) tracked for each active Satta Matka market across Morning, Day, and Night sessions. The label "143" is a widely used community tag for Open-to-Close (OTC) statistical digit reference—not a leaked or guaranteed fix number.',
+  },
+  {
+    q: 'How is Kalyan Cut Final calculated from Kalyan Final Ank?',
+    a: 'Cut Final (also called Mirror Ank) adds 5 modulo 10 to the Final Ank digit: 0↔5, 1↔6, 2↔7, 3↔8, and 4↔9. For example, if a market shows Final Ank 6, its Cut Final pair digit is 1.',
+  },
+  {
+    q: 'What do "kalyan final ank 147 143" and "147" refer to?',
+    a: 'In community chart notes, "143" denotes general OTC/Final Ank statistical reference and "147" is commonly used by players referring to Single Panna sum families (1+4+7 = 12 → Ank 2) or traditional chart-guessing labels. Neither guarantees upcoming draw results.',
+  },
+  {
+    q: 'कल्याण फाइनल अंक और डीपी बॉस मटका फाइनल अंक कहाँ देखें?',
+    a: 'ऊपर दी गई लाइव तालिका में कल्याण फाइनल अंक (Kalyan Final Ank), कट फाइनल (±5) और सभी प्रमुख सुबह–दिन–रात बाज़ारों के ताज़ा फाइनल अंक एक साथ अपडेट होते हैं।',
+  },
+  {
+    q: 'Does Final Ank update automatically without reloading?',
+    a: 'Yes. The table is server-rendered directly into HTML for instant loading and refreshes automatically every 60 seconds in the browser while the tab stays open.',
+  },
+] as const;
+
+const schemaGraph = buildPageSchemaGraph({
+  title,
+  description,
+  canonical,
+  pageType: 'WebPage',
+  breadcrumbs,
+  datePublished: '2026-12-31',
+  dateModified: todayIstDate,
+  dataset: {
+    name: 'Live Satta Matka Final Ank 143 Table',
+    description,
+    temporalCoverage: '2026/..',
+    keywords: [
+      'final ank',
+      'final ank 143',
+      'kalyan final ank',
+      'kalyan cut final',
+      'कल्याण फाइनल अंक',
+    ],
+    variableMeasured: ['Market Name', 'Final Ank Digit', 'Cut Final (±5) Digit'],
+  },
+});
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} schemas={[schemaGraph]}>
+  <Header />
+
+  <main class="container">
+    <PageHeader
+      eyebrow="LIVE FINAL ANK 143 · कल्याण फाइनल अंक"
+      title="Final Ank 143 Today — Live Market & Cut Final Chart"
+      description="Track live Final Ank digits across major Morning, Day, and Night Satta Matka markets including Kalyan Final Ank, Cut Final ±5 pairs, Main Bazar, Milan & Sridevi."
+      breadcrumbs={breadcrumbs}
+      compact={true}
+    >
+      <div class="btn-row" slot="actions" style="margin-top:0;">
+        <a class="btn btn--primary" href={PILLAR_URLS.goldenAnk}>Today Golden Ank</a>
+        <a class="btn btn--outline" href={PILLAR_URLS.guessing}>Matka Guessing 143</a>
+        <a class="btn btn--outline" href={TELEGRAM_CHANNEL_URL} target="_blank" rel="noopener noreferrer">Telegram Alerts</a>
+      </div>
+    </PageHeader>
+
+    <QuickNav />
+
+    <!-- Direct Self-Contained Answer + Live SSR Final Ank Table -->
+    <section class="prose-section" aria-labelledby="final-table-heading">
+      <h2 id="final-table-heading">Live Final Ank &amp; Cut Final (±5) Table</h2>
+      <p>
+        <strong>Quick Answer:</strong> <strong>Final Ank</strong> summarizes the single closing digit (<code>0–9</code>) for each active Satta Matka market, paired below with its <strong>Cut Final</strong> mirror digit (<code>(d + 5) mod 10</code>) and direct links to live results, Jodi records, and Panel Patti tables.
+      </p>
+
+      <div class="table-scroll" style="margin-top:0.75rem;">
+        <table class="data-table data-table--wide">
+          <thead>
+            <tr>
+              <th>Market</th>
+              <th>Final Ank</th>
+              <th>Cut Final (±5)</th>
+              <th>Result</th>
+              <th>Charts</th>
+            </tr>
+          </thead>
+          <tbody id="final-ank-table-body">
+            {initialRows.map((row) => (
+              <tr>
+                <td><a href={getMarketUrl(row.slug)}><strong>{row.market}</strong></a></td>
+                <td style="font-family:var(--font-mono);font-size:1.05rem;font-weight:800;color:var(--brand);">{row.digit}</td>
+                <td style="font-family:var(--font-mono);font-weight:700;">{row.cut}</td>
+                <td><a href={getMarketUrl(row.slug)}>Live</a></td>
+                <td>
+                  <a href={`${CHART_BASE_URLS.jodi}/${row.slug}/`}>Jodi</a>
+                  {' · '}
+                  <a href={`${CHART_BASE_URLS.panel}/${row.slug}/`}>Panel</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:8px;">
+        Updates automatically at the edge and every 60 seconds in-browser. Bookmark this page for instant <strong>final ank 143</strong> checks.
+      </p>
+    </section>
+
+    <!-- Kalyan Final Ank, Cut Final, 143 & 147 Explainer -->
+    <section class="prose-section" aria-labelledby="final-math-heading">
+      <h2 id="final-math-heading">Kalyan Final Ank, Cut Final &amp; 143 / 147 Meaning Explained</h2>
+      <p>
+        Readers tracking <strong>kalyan final satta matka</strong>, <strong>kalyan final chart</strong>, or <strong>kalyan main final chart</strong> use three simple arithmetic terms when reading weekly <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart</a> and <a href={`${CHART_BASE_URLS.jodi}/kalyan/`}>Kalyan Jodi Chart</a> tables:
+      </p>
+      <ul>
+        <li><strong>Final Ank (Closing Single Digit):</strong> Calculated by summing the three digits of a market’s Close Panna and taking the last digit (modulo 10). Example: Close Panna <code>369</code> sums to <code>18 → Final Ank 8</code>.</li>
+        <li><strong>Cut Final (±5 Mirror Pair):</strong> Every digit pairs with its opposite five steps away on the 0–9 wheel: <code>0↔5, 1↔6, 2↔7, 3↔8, 4↔9</code>. Checking <code>kalyan cut final</code> simply compares a Final Ank digit with its mirror pair.</li>
+        <li><strong>What “143” &amp; “147” Mean:</strong> Searches such as <em>final ank 143</em>, <em>satta matta matka 143 final ank</em>, and <em>kalyan final ank 147 143</em> refer to community Open-to-Close (OTC) chart-tracking labels (and 3-digit Panna set notation like <code>147 → sum 12 → Ank 2</code>). They are strictly informational references, never guaranteed outcomes.</li>
+      </ul>
+
+      <div class="link-grid" style="margin-top:0.75rem;">
+        <a class="link-pill" href={getMarketUrl('kalyan')}>Kalyan Result Today <span>3:45 PM – 5:45 PM IST &rarr;</span></a>
+        <a class="link-pill" href={getMarketUrl('main-bazar')}>Main Bazar Result <span>10:00 PM – 12:10 AM IST &rarr;</span></a>
+        <a class="link-pill" href={PILLAR_URLS.goldenAnk}>Today Golden Ank Chart <span>4-digit OTC reference &rarr;</span></a>
+        <a class="link-pill" href={PILLAR_URLS.guessing}>Matka Guessing Today 143 <span>8-market weekday stats &rarr;</span></a>
+      </div>
+    </section>
+
+    <!-- Hindi + Bengali Mini Guides -->
+    <section class="prose-section" aria-labelledby="multilang-final-heading">
+      <h2 id="multilang-final-heading">कल्याण फाइनल अंक — हिन्दी और বাংলা गाइड</h2>
+      <p>
+        <strong>हिन्दी (इंडियन मटका फाइनल अंक कल्याण ओपन टू क्लोज):</strong> यदि आप <strong>कल्याण फाइनल अंक</strong>, <strong>डीपी बॉस मटका फाइनल अंक</strong> या <strong>फाइनल अंक 143</strong> देखना चाहते हैं, तो ऊपर दी गई लाइव तालिका में सभी सक्रिय बाज़ारों के ताज़ा फाइनल अंक और कट फाइनल (±5) बिना लॉगिन मुफ्त उपलब्ध हैं। पूरा पन्ना इतिहास देखने के लिए <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>कल्याण पैनल चार्ट</a> और <a href={PILLAR_URLS.goldenAnk}>आज के गोल्डन अंक</a> देखें।
+      </p>
+      <p lang="bn">
+        <strong>বাংলা (সাট্টা মটকা ফাইনাল ও কালিয়ান মটকা ফাইনাল):</strong> এই পৃষ্ঠায় আপনি <strong>সাট্টা মটকা ফাইনাল</strong>, <strong>কালিয়ান মটকা ফাইনাল</strong>, কল্যাণ রেজাল্ট এবং দৈনিক ফাইনাল অঙ্ক (০–৯) ও কাট ফাইনাল (±৫) তালিকা একদম বিনামূল্যে এবং লাইভ দেখতে পারেন। সম্পূর্ণ রেকর্ড দেখতে <a href={`${CHART_BASE_URLS.jodi}/kalyan/`}>Kalyan Jodi Chart</a> এবং <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart</a> খুলুন।
+      </p>
+
+      <h2>Frequently Asked Questions</h2>
+      {faqs.map((item) => (
+        <div style="margin-top:0.75rem;">
+          <h3>{item.q}</h3>
+          <p>{item.a}</p>
+        </div>
+      ))}
+
+      <p style="margin-top:1rem;font-size:12.5px;color:var(--muted);">
+        <strong>Last Updated:</strong> December 31, 2026 · <em>Informational Notice:</em> Final Ank figures and Cut Final tables are published strictly for historical and educational reference. We do not sell paid or guaranteed tips.
+      </p>
+    </section>
+  </main>
+
+  <Footer />
+  <LiveHydrator />
+</BaseLayout>

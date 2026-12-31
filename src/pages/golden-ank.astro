@@ -1,0 +1,240 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PageHeader from '../components/PageHeader.astro';
+import QuickNav from '../components/QuickNav.astro';
+import LiveHydrator from '../components/LiveHydrator.astro';
+import { CHART_BASE_URLS, PILLAR_URLS, SITE, TELEGRAM_CHANNEL_URL } from '../config';
+import { getMarketUrl, getScheduleShortLabel, markets } from '../data/markets';
+import { buildStaticBaselinePredictions } from '../lib/prediction-service';
+import { getAllPannaGroups } from '../utils/panna-math';
+import { buildPageSchemaGraph } from '../utils/schema';
+
+const title = 'Today Golden Ank Chart (आज के गोल्डन अंक) | Satta Matka';
+const description =
+  'Live Today Golden Ank & Open-to-Close chart for Kalyan, Main Bazar, Milan & Sridevi. Daily आज के गोल्डन अंक, Cut Ank ±5 math & free 143 reference.';
+const canonical = `${SITE.url}${PILLAR_URLS.goldenAnk}`;
+const todayIstDate = new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
+
+const baseline = buildStaticBaselinePredictions();
+const goldenDigits = baseline.predictions[0]?.otc || ['1', '6', '0', '5'];
+const pannaGroups = getAllPannaGroups();
+
+const flagshipSlugs = [
+  'kalyan-morning',
+  'sridevi',
+  'madhur-morning',
+  'time-bazar',
+  'milan-day',
+  'madhur-day',
+  'kalyan',
+  'sridevi-night',
+  'milan-night',
+  'rajdhani-night',
+  'kalyan-night',
+  'main-bazar',
+];
+const flagshipMarkets = flagshipSlugs
+  .map((slug) => markets.find((m) => m.slug === slug))
+  .filter((m): m is NonNullable<typeof m> => Boolean(m));
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Golden Ank' },
+];
+
+const faqs = [
+  {
+    q: 'What is Today Golden Ank in Satta Matka?',
+    a: 'Golden Ank (often searched as Satta Matka Golden Ank or Matka Sone Ka Result Chart) displays four core daily Open-to-Close (OTC) single digits (0–9) paired with their Cut/Mirror complements (+5 modulo 10). They serve strictly as an informational daily chart reference—never a guaranteed outcome.',
+  },
+  {
+    q: 'How often does the Golden Ank Chart update?',
+    a: 'The live Golden Ank box at the top of this page refreshes at the edge and polls every 60 seconds during active IST draw windows so Kalyan, Main Bazar, Milan Day, Sridevi, and Time Bazar schedules stay synchronized.',
+  },
+  {
+    q: 'What is the difference between Golden Ank and Final Ank?',
+    a: 'Golden Ank shows a 4-digit Open-to-Close (OTC) reference set for the day (for example, 8-7-4-1). Final Ank lists one closing single digit (0–9) per individual market across Morning, Day, and Night draws. Compare both on our live Final Ank 143 page.',
+  },
+  {
+    q: 'आज के गोल्डन अंक और कल्याण गोल्डन अंक कैसे देखें?',
+    a: 'इस पेज के सबसे ऊपर आज के गोल्डन अंक (Open-to-Close चार अंक) लाइव अपडेट होते हैं। नीचे दी गई तालिका में आप प्रत्येक अंक (0–9) का कट/मिरर अंक और मुख्य सिंगल पन्ना चार्ट बिल्कुल फ्री देख सकते हैं।',
+  },
+  {
+    q: 'Are Golden Ank or Kalyan Golden Ank digits guaranteed?',
+    a: 'No. Golden Ank digits are strictly statistical Open-to-Close reference figures derived from schedule and historical chart notation. Never pay for leaked or "100% fix" game claims.',
+  },
+] as const;
+
+const schemaGraph = buildPageSchemaGraph({
+  title,
+  description,
+  canonical,
+  pageType: 'WebPage',
+  breadcrumbs,
+  datePublished: '2026-12-31',
+  dateModified: todayIstDate,
+  dataset: {
+    name: 'Today Golden Ank & Cut Ank Reference Chart',
+    description,
+    temporalCoverage: '2026/..',
+    keywords: [
+      'golden ank',
+      'satta matka golden ank',
+      'golden ank chart',
+      'kalyan golden ank',
+      'आज के गोल्डन अंक',
+    ],
+    variableMeasured: ['Open-to-Close Ank', 'Cut/Mirror Ank', 'Single Panna'],
+  },
+});
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} schemas={[schemaGraph]}>
+  <Header />
+
+  <main class="container">
+    <PageHeader
+      eyebrow="LIVE OPEN-TO-CLOSE · आज के गोल्डन अंक"
+      title="Today Golden Ank Chart (आज के गोल्डन अंक)"
+      description="Live Today Golden Ank (Open-to-Close 4-digit reference) synced every minute in IST across Kalyan, Main Bazar, Milan Day & Night, Sridevi, and Time Bazar."
+      breadcrumbs={breadcrumbs}
+      compact={true}
+    >
+      <div class="btn-row" slot="actions" style="margin-top:0;">
+        <a class="btn btn--primary" href={PILLAR_URLS.finalAnk}>Live Final Ank 143</a>
+        <a class="btn btn--outline" href={PILLAR_URLS.guessing}>Matka Guessing Today</a>
+      </div>
+    </PageHeader>
+
+    <QuickNav />
+
+    <!-- Direct Self-Contained Answer + Live Golden Ank Box -->
+    <section class="lucky-box" id="golden-ank-live" aria-labelledby="golden-live-heading" style="margin-bottom:14px;">
+      <div class="lucky-box__head">
+        <h2 class="lucky-box__title" id="golden-live-heading">Today Golden Ank (Open-to-Close Live)</h2>
+      </div>
+      <div style="padding:16px 14px;text-align:center;background:#fff;">
+        <p style="font-size:13px;color:var(--muted);max-width:68ch;margin:0 auto 8px;line-height:1.5;">
+          <strong>Quick Answer:</strong> Today’s <strong>Golden Ank</strong> lists four core single digits (<code>0–9</code>) used as a daily Open-to-Close (OTC) reference alongside Cut/Mirror pairs (<code>±5 mod 10</code>) for Kalyan, Main Bazar, Milan, and Sridevi charts.
+        </p>
+        <div
+          id="golden-ank-display"
+          class="golden-ank-nums"
+          style="font-size:clamp(1.85rem,6vw,2.6rem);letter-spacing:0.12em;color:var(--brand);margin:4px 0;"
+          aria-live="polite"
+        >
+          {goldenDigits.join('-')}
+        </div>
+        <div style="font-size:12px;color:var(--muted);font-weight:600;">
+          Updated automatically every 60s · Free &amp; No Login · Informational Reference Only
+        </div>
+      </div>
+      <div class="lucky-box__foot">
+        <a class="lucky-foot-link" href={PILLAR_URLS.finalAnk}>Check 25+ Market Final Ank &rarr;</a>
+        <a class="lucky-foot-tg" href={TELEGRAM_CHANNEL_URL} target="_blank" rel="noopener noreferrer">Join Telegram</a>
+      </div>
+    </section>
+
+    <!-- Golden Ank + Cut Ank ±5 Reference Table -->
+    <section class="prose-section" aria-labelledby="golden-table-heading">
+      <h2 id="golden-table-heading">Golden Ank Chart: Single Digit, Cut Ank (±5) &amp; Sample Pannas</h2>
+      <p>
+        Use this complete 10-row <strong>golden ank chart</strong> (also searched as <em>matka sone ka result chart</em> or <em>satta matka golden ank</em>) to verify how each Ank digit pairs with its Cut/Mirror partner (<code>(Ank + 5) mod 10</code>) and canonical Single Pannas from the <a href={PILLAR_URLS.pannaGuide}>220 Panna Patti Chart</a>:
+      </p>
+      <div class="table-scroll" style="margin-top:0.75rem;">
+        <table class="data-table data-table--wide">
+          <thead>
+            <tr>
+              <th>Golden Ank</th>
+              <th>Cut / Mirror (±5)</th>
+              <th>Sample Single Pannas</th>
+              <th>Paired Cut Jodis</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pannaGroups.map((g) => (
+              <tr>
+                <td><strong style="font-size:1rem;color:var(--brand);">{g.ank}</strong></td>
+                <td><strong>{g.cutAnk}</strong></td>
+                <td><code>{g.single.slice(0, 5).join(', ')}</code></td>
+                <td><code>{`${g.ank}${g.cutAnk}, ${g.cutAnk}${g.ank}, ${g.ank}${g.ank}`}</code></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Live Flagship Session Table -->
+    <section class="prose-section" aria-labelledby="golden-sessions-heading">
+      <h2 id="golden-sessions-heading">Top Kalyan, Milan, Sridevi &amp; Main Bazar Live Status</h2>
+      <p>
+        Track live results alongside today’s Golden Ank across flagship Morning, Day, and Night draws (updates automatically via edge SSR and 60-second polling):
+      </p>
+      <div class="table-scroll" style="margin-top:0.75rem;">
+        <table class="data-table data-table--wide">
+          <thead>
+            <tr>
+              <th>Market</th>
+              <th>IST Window</th>
+              <th>Status</th>
+              <th>Latest Result</th>
+              <th>Charts</th>
+            </tr>
+          </thead>
+          <tbody id="golden-ank-sessions-body">
+            {flagshipMarkets.map((m) => (
+              <tr data-market-row={m.slug}>
+                <td><a href={getMarketUrl(m.slug)}><strong>{m.name}</strong></a></td>
+                <td>{m.openTimeDisplay} – {m.closeTimeDisplay} · {getScheduleShortLabel(m.tradingDays)}</td>
+                <td>
+                  <span class="status-indicator" data-sm={m.slug} data-status="waiting">
+                    <span class="status-text">WAITING</span>
+                  </span>
+                </td>
+                <td data-rv={m.slug} style="font-family:var(--font-mono);font-weight:700;">
+                  <span class="res-open">***</span><span>-</span><span class="res-jodi">**</span><span>-</span><span class="res-close">***</span>
+                </td>
+                <td>
+                  <a href={`${CHART_BASE_URLS.jodi}/${m.chartSlug}/`}>Jodi</a>
+                  {' · '}
+                  <a href={`${CHART_BASE_URLS.panel}/${m.chartSlug}/`}>Panel</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Hindi Guide + Explanation -->
+    <section class="prose-section" aria-labelledby="hindi-golden-heading">
+      <h2 id="hindi-golden-heading">आज के गोल्डन अंक — हिन्दी गाइड (कल्याण व सट्टा मटका)</h2>
+      <p>
+        जो पाठक <strong>आज के गोल्डन अंक</strong>, <strong>आज का गोल्डन अंक</strong>, <strong>कल्याण गोल्डन अंक</strong>, <strong>सट्टा मटका गोल्डन अंक</strong> या <strong>सटका मटका गोल्डन अंक</strong> खोजते हैं, वे इस पेज पर बिना लॉगिन बिल्कुल फ्री लाइव Open-to-Close (OTC) अंक और कट/मिरर (±5) चार्ट देख सकते हैं।
+      </p>
+      <ul>
+        <li><strong>गोल्डन अंक कैसे पढ़ें:</strong> ऊपर बॉक्स में दिखने वाले 4 अंक (0–9) दिन के सामान्य Open-to-Close संदर्भ अंक होते हैं। हर अंक का कट अंक <code>(अंक + 5) mod 10</code> से निकाला जाता है (जैसे <code>0↔5, 1↔6, 2↔7, 3↔8, 4↔9</code>)।</li>
+        <li><strong>कल्याण गोल्डन अंक व चार्ट:</strong> कल्याण ओपन–क्लोज़ समय (<code>3:45 PM – 5:45 PM IST</code>) के साथ पूरा रिकॉर्ड देखने के लिए <a href={getMarketUrl('kalyan')}>Kalyan Result Today</a>, <a href={`${CHART_BASE_URLS.jodi}/kalyan/`}>Kalyan Jodi Chart</a> और <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart</a> खोलें।</li>
+        <li><strong>फ़ाइनल अंक से अंतर:</strong> गोल्डन अंक पूरे दिन का 4-अंक OTC रेफ़रेंस है, जबकि हर अलग बाज़ार का एकल क्लोज़िंग अंक आप <a href={PILLAR_URLS.finalAnk}>Live Final Ank 143</a> तालिका में देख सकते हैं।</li>
+      </ul>
+
+      <h2>Frequently Asked Questions</h2>
+      {faqs.map((item) => (
+        <div style="margin-top:0.75rem;">
+          <h3>{item.q}</h3>
+          <p>{item.a}</p>
+        </div>
+      ))}
+
+      <p style="margin-top:1rem;font-size:12.5px;color:var(--muted);">
+        <strong>Last Updated:</strong> December 31, 2026 · <em>Informational Notice:</em> All Golden Ank and Cut Ank tables are mathematical chart references only and never promise guaranteed outcomes.
+      </p>
+    </section>
+  </main>
+
+  <Footer />
+  <LiveHydrator />
+</BaseLayout>

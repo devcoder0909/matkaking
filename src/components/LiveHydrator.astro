@@ -250,6 +250,67 @@ const { singleMarketSlug = '' } = Astro.props;
             trackEl.innerHTML = '';
             trackEl.appendChild(fragTrack);
           }
+          var tableBody = document.getElementById('final-ank-table-body');
+          if (tableBody && Array.isArray(data.luckyNumber.finalAnk) && data.luckyNumber.finalAnk.length > 0) {
+            var fragRows = document.createDocumentFragment();
+            for (var rIdx = 0; rIdx < data.luckyNumber.finalAnk.length; rIdx++) {
+              var row = data.luckyNumber.finalAnk[rIdx];
+              if (!/^\d$/.test(String(row.digit || ''))) continue;
+              var tr = document.createElement('tr');
+              var tdM = document.createElement('td');
+              if (row.slug) {
+                var aM = document.createElement('a');
+                aM.href = '/' + row.slug + '-result/';
+                var stM = document.createElement('strong');
+                stM.textContent = row.market;
+                aM.appendChild(stM);
+                tdM.appendChild(aM);
+              } else {
+                var stOnly = document.createElement('strong');
+                stOnly.textContent = row.market;
+                tdM.appendChild(stOnly);
+              }
+              var tdD = document.createElement('td');
+              tdD.style.cssText = 'font-family:var(--font-mono);font-size:1.05rem;font-weight:800;color:var(--brand);';
+              tdD.textContent = String(row.digit);
+              var tdC = document.createElement('td');
+              tdC.style.cssText = 'font-family:var(--font-mono);font-weight:700;';
+              tdC.textContent = String((Number(row.digit) + 5) % 10);
+              var tdR = document.createElement('td');
+              if (row.slug) {
+                var aR = document.createElement('a');
+                aR.href = '/' + row.slug + '-result/';
+                aR.textContent = 'Live';
+                tdR.appendChild(aR);
+              } else {
+                tdR.textContent = '—';
+              }
+              var tdCh = document.createElement('td');
+              if (row.slug) {
+                var aJ = document.createElement('a');
+                aJ.href = '/jodi-chart/' + row.slug + '/';
+                aJ.textContent = 'Jodi';
+                var aP = document.createElement('a');
+                aP.href = '/panel-chart/' + row.slug + '/';
+                aP.textContent = 'Panel';
+                tdCh.appendChild(aJ);
+                tdCh.appendChild(document.createTextNode(' · '));
+                tdCh.appendChild(aP);
+              } else {
+                tdCh.textContent = '—';
+              }
+              tr.appendChild(tdM);
+              tr.appendChild(tdD);
+              tr.appendChild(tdC);
+              tr.appendChild(tdR);
+              tr.appendChild(tdCh);
+              fragRows.appendChild(tr);
+            }
+            if (fragRows.childNodes.length > 0) {
+              tableBody.innerHTML = '';
+              tableBody.appendChild(fragRows);
+            }
+          }
         }
 
         var cards = document.querySelectorAll(
