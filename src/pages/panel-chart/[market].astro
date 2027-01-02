@@ -24,6 +24,7 @@ import { generateCanonical, getChartDescription, getChartTitle } from '../../uti
 import { buildPageSchemaGraph } from '../../utils/schema';
 import { buildChartUniqueAnalysis, buildMarketUniqueAnalysis } from '../../utils/market-content';
 import { PREDICTION_SLUG_SET } from '../../lib/prediction-service';
+import { PANEL_SEO_CONTENT } from '../../data/panel-seo-content';
 
 export function getStaticPaths() {
   return getPanelChartMarkets().map((market) => ({
@@ -46,6 +47,7 @@ const family = getFamilySeriesMarkets(market, 4).filter((m) => m.hasPanelChart &
 const chrono = getChronologicalNeighbors(market.slug, 1);
 const analysis = buildChartUniqueAnalysis(market, 'panel');
 const marketAnalysis = buildMarketUniqueAnalysis(market);
+const panelSeo = PANEL_SEO_CONTENT[market.slug];
 const durationText = formatDuration(market.durationMinutes);
 const currentYear = new Date(Date.now() + 330 * 60_000).getUTCFullYear();
 const yearSpan = `${currentYear}`;
@@ -175,65 +177,131 @@ const schemaGraph = buildPageSchemaGraph({
     </div>
 
     <section class="prose-section">
-      <h2>{analysis.headingMain}</h2>
-      <p>
-        <strong>Draw Specs:</strong> {getTimeRange(market)} IST · <strong>Weekly Schedule:</strong> {getScheduleShortLabel(market.tradingDays)} · <strong>Cut Ank Formula:</strong> <code>{analysis.cutAnk}</code>
-      </p>
-      <p>{marketAnalysis.sessionNote} {marketAnalysis.timingAnalysis}</p>
-      <p>{analysis.readingGuide}</p>
-      <p>{analysis.structureNotes}</p>
-      <p>
-        Illustrative Ank Single Pannas (<code>{analysis.singleSubset.join(', ')}</code>, Cut Ank <code>{analysis.cutAnk}</code>). Switch to <a href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}>{market.name} Jodi Chart</a>, check <a href={PILLAR_URLS.goldenAnk}>Today Golden Ank</a> &amp; <a href={PILLAR_URLS.finalAnk}>Final Ank 143</a>, browse all 220 combinations in the <a href={PILLAR_URLS.pannaGuide}>Matka Panna Patti Chart</a>{PREDICTION_SLUG_SET.has(market.slug) ? <>, or explore <a href={PILLAR_URLS.guessing}>{market.name} Guessing &amp; OTC</a></> : null}.
-      </p>
-      {(market.slug === 'kalyan' || market.slug === 'rajdhani-night' || market.slug === 'rajdhani-day') && (
-        <p>
-          <strong>DPBoss Kalyan Result &amp; Rajdhani Chart Hub:</strong> Track live Open &amp; Close Pana updates for <strong>Kalyan Matka</strong>, <strong>Kalyan Satta Matka</strong>, and <strong>Kalyan Open Matka Satta</strong> alongside historical <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart</a>, <a href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Night Chart</a>, <a href="/kalyan-chart-vs-rajdhani-night-chart/">Kalyan vs Rajdhani Night Chart</a>, and daily <a href={PILLAR_URLS.guessing}>Kalyan Fix Jodi &amp; Final Ank Guessing</a>.
-        </p>
-      )}
-      {market.slug === 'main-bazar' && (
-        <p>
-          <strong>Main Bazar Result &amp; Chart Hub:</strong> Review live night updates plus verified 5-day <a href={`${CHART_BASE_URLS.jodi}/main-bazar/`}>Main Bazar Jodi Chart</a> and <a href={`${CHART_BASE_URLS.panel}/main-bazar/`}>Main Bazar Chart</a> records alongside <a href={PILLAR_URLS.guessing}>Matka Guessing Today 143</a> and <a href="/jodi-chart-vs-panel-chart/">Jodi vs Panel Chart</a>.
-        </p>
-      )}
-      {market.slug === 'milan-day' && (
-        <p>
-          <strong>Day Milan Chart &amp; Result Guide:</strong> Check live afternoon declarations and <a href={`${CHART_BASE_URLS.jodi}/milan-day/`}>Milan Chart Day (Jodi)</a>, compare <a href={`${CHART_BASE_URLS.panel}/milan-night/`}>Milan Night Result &amp; Panel</a>, or browse <a href={PILLAR_URLS.guessing}>Matka Guessing Today 143</a>.
-        </p>
-      )}
-      {market.slug === 'milan-night' && (
-        <p>
-          <strong>Milan Night Result &amp; Chart Guide:</strong> Track live evening updates and <a href={`${CHART_BASE_URLS.jodi}/milan-night/`}>Milan Chart Night (Jodi)</a>, cross-check <a href={`${CHART_BASE_URLS.panel}/milan-day/`}>Milan Day Result &amp; Panel</a>, and view free OTC frequency patterns on <a href={PILLAR_URLS.guessing}>Matka Guessing Today 143</a>.
-        </p>
-      )}
-      {market.slug === 'sridevi' && (
-        <p>
-          <strong>Sridevi Chart &amp; Result Hub:</strong> Track daily 7-day <strong>Sridevi Matka Result</strong> updates with <a href={`${CHART_BASE_URLS.jodi}/sridevi/`}>Sridevi Jodi Chart</a>, compare <a href={`${CHART_BASE_URLS.panel}/sridevi-day/`}>Sridevi Day Chart</a> &amp; <a href={`${CHART_BASE_URLS.panel}/sridevi-night/`}>Sridevi Night Chart</a>, and verify math via <a href={PILLAR_URLS.finalAnk}>Final Ank 143</a>.
-        </p>
-      )}
-      {market.slug === 'time-bazar' && (
-        <p>
-          <strong>Time Bazar Result &amp; Chart Guide:</strong> Follow live 1:05 PM – 2:05 PM IST updates, <a href={`${CHART_BASE_URLS.jodi}/time-bazar/`}>Time Bazar Jodi Chart</a>, <a href={`${CHART_BASE_URLS.panel}/time-bazar-morning/`}>Time Bazar Morning</a>, and <a href={`${CHART_BASE_URLS.panel}/time-bazar-day/`}>Time Bazar Day</a>.
-        </p>
-      )}
-      {market.slug === 'madhur-day' && (
-        <p>
-          <strong>Madhur Matka Result &amp; Chart Guide:</strong> Check <strong>Madhur Satta Matka</strong> live afternoon declarations alongside <a href={`${CHART_BASE_URLS.jodi}/madhur-day/`}>Madhur Day Jodi Chart</a>, <a href={`${CHART_BASE_URLS.panel}/madhur-morning/`}>Madhur Morning</a>, and <a href={`${CHART_BASE_URLS.panel}/madhur-night/`}>Madhur Night</a>.
-        </p>
-      )}
-      {(market.slug === 'kalyan' || market.slug === 'kalyan-morning' || market.slug === 'kalyan-night') && (
-        <div style="margin-top:0.85rem;">
-          <h3>{market.name} Result, Panel Chart Book &amp; Old Records ({yearSpan})</h3>
+      {panelSeo ? (
+        <article class="panel-seo-article">
+          <h2>{panelSeo.titleBadge}: {market.name} Result &amp; Panel Chart</h2>
+          <p>{panelSeo.intro}</p>
+
+          <nav class="prose-toc" aria-label={`${market.name} guide contents`}>
+            <p class="prose-toc__label">In This {market.name} Guide</p>
+            <ul>
+              {panelSeo.sections.map((sec) => (
+                <li><a href={`#${sec.id}`}>{sec.heading}</a></li>
+              ))}
+              <li><a href="#panel-faq">Frequently Asked Questions</a></li>
+            </ul>
+          </nav>
+
+          {panelSeo.image && (
+            <figure class="panel-seo-media">
+              <img
+                src={panelSeo.image.src}
+                srcset={panelSeo.image.src640 ? `${panelSeo.image.src640} 640w, ${panelSeo.image.src} ${panelSeo.image.width}w` : undefined}
+                sizes="(max-width: 680px) 100vw, 760px"
+                width={panelSeo.image.width}
+                height={panelSeo.image.height}
+                alt={panelSeo.image.alt}
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>{panelSeo.image.caption}</figcaption>
+            </figure>
+          )}
+
+          {panelSeo.sections.map((sec) => (
+            <div class="panel-seo-block">
+              <h2 id={sec.id}>{sec.heading}</h2>
+              {sec.paragraphs.map((para) => (
+                <p>{para}</p>
+              ))}
+              {sec.table && (
+                <div class="table-wrap" style="margin:0.75rem 0;">
+                  <table class="data-table data-table--wide" style="font-size:0.86rem;">
+                    <thead>
+                      <tr>
+                        {sec.table.headers.map((th) => (
+                          <th>{th}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sec.table.rows.map((row) => (
+                        <tr>
+                          {row.map((cell, ci) => (
+                            <td>{ci === 0 ? <strong>{cell}</strong> : cell}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              {sec.bullets && (
+                <ul>
+                  {sec.bullets.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              )}
+              {sec.links && sec.links.length > 0 && (
+                <div class="link-grid" style="margin:0.65rem 0 0.25rem;">
+                  {sec.links.map((lnk) => (
+                    <a class="link-pill" href={lnk.href}>{lnk.label} <span>&rarr;</span></a>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+
+          <div class="panel-seo-block">
+            <h2>{panelSeo.regionalHeading}</h2>
+            <p>{panelSeo.regionalText}</p>
+          </div>
+        </article>
+      ) : (
+        <>
+          <h2>{analysis.headingMain}</h2>
           <p>
-            Our unified <strong>{market.name} Result &amp; Panel Chart</strong> combines today's live Open–Close number with weekly Panna records in chronological order{market.chartSince ? ` dating back to ${market.chartSince}` : ''}—no login or paid tips. Readers searching <strong>DPBoss {market.name}</strong>, <strong>{market.name} Matka Chart</strong>, <strong>Kalyan Final Ank</strong>, <strong>220 Patti</strong>, or regional queries like <strong>डीपी बॉस</strong>, <strong>कल्याण रिजल्ट</strong>, <strong>कल्याण पैनल चार्ट</strong>, and <strong>ಕಲ್ಯಾಣಿ ಓಪನ್ ಚಾರ್ಟ್</strong> can switch seamlessly between <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Result &amp; Panel ({currentYear})</a>, <a href={`${CHART_BASE_URLS.panel}/kalyan-morning/`}>Kalyan Morning Panel</a>, and <a href={`${CHART_BASE_URLS.panel}/kalyan-night/`}>Kalyan Night Panel ({currentYear})</a>.
+            <strong>Draw Specs:</strong> {getTimeRange(market)} IST · <strong>Weekly Schedule:</strong> {getScheduleShortLabel(market.tradingDays)} · <strong>Cut Ank Formula:</strong> <code>{analysis.cutAnk}</code>
           </p>
-          <ul>
-            <li><strong>Structured {market.tradingDays}-Day Sequence:</strong> Separates weekly date spans and daily Open Panna, middle Jodi, and Close Patti cells for distraction-free observation.</li>
-            <li><strong>Pattern &amp; Frequency Checks:</strong> Ideal for tracking recurring single/double Panna groups, gap cycles, Final Ank transitions, and historical date-based outcomes in one mobile-ready view.</li>
-          </ul>
-        </div>
+          <p>{marketAnalysis.sessionNote} {marketAnalysis.timingAnalysis}</p>
+          <p>{analysis.readingGuide}</p>
+          <p>{analysis.structureNotes}</p>
+          <p>
+            Illustrative Ank Single Pannas (<code>{analysis.singleSubset.join(', ')}</code>, Cut Ank <code>{analysis.cutAnk}</code>). Switch to <a href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}>{market.name} Jodi Chart</a>, check <a href={PILLAR_URLS.goldenAnk}>Today Golden Ank</a> &amp; <a href={PILLAR_URLS.finalAnk}>Final Ank 143</a>, browse all 220 combinations in the <a href={PILLAR_URLS.pannaGuide}>Matka Panna Patti Chart</a>{PREDICTION_SLUG_SET.has(market.slug) ? <>, or explore <a href={PILLAR_URLS.guessing}>{market.name} Guessing &amp; OTC</a></> : null}.
+          </p>
+          {(market.slug === 'rajdhani-day') && (
+            <p>
+              <strong>DPBoss Kalyan Result &amp; Rajdhani Chart Hub:</strong> Track live Open &amp; Close Pana updates alongside historical <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart</a>, <a href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Night Chart</a>, <a href="/kalyan-chart-vs-rajdhani-night-chart/">Kalyan vs Rajdhani Night Chart</a>, and daily <a href={PILLAR_URLS.guessing}>Kalyan Fix Jodi &amp; Final Ank Guessing</a>.
+            </p>
+          )}
+          {market.slug === 'milan-night' && (
+            <p>
+              <strong>Milan Night Result &amp; Chart Guide:</strong> Track live evening updates and <a href={`${CHART_BASE_URLS.jodi}/milan-night/`}>Milan Chart Night (Jodi)</a>, cross-check <a href={`${CHART_BASE_URLS.panel}/milan-day/`}>Milan Day Result &amp; Panel</a>, and view free OTC frequency patterns on <a href={PILLAR_URLS.guessing}>Matka Guessing Today 143</a>.
+            </p>
+          )}
+          {market.slug === 'time-bazar' && (
+            <p>
+              <strong>Time Bazar Result &amp; Chart Guide:</strong> Follow live 1:05 PM – 2:05 PM IST updates, <a href={`${CHART_BASE_URLS.jodi}/time-bazar/`}>Time Bazar Jodi Chart</a>, <a href={`${CHART_BASE_URLS.panel}/time-bazar-morning/`}>Time Bazar Morning</a>, and <a href={`${CHART_BASE_URLS.panel}/time-bazar-day/`}>Time Bazar Day</a>.
+            </p>
+          )}
+          {market.slug === 'madhur-day' && (
+            <p>
+              <strong>Madhur Matka Result &amp; Chart Guide:</strong> Check <strong>Madhur Satta Matka</strong> live afternoon declarations alongside <a href={`${CHART_BASE_URLS.jodi}/madhur-day/`}>Madhur Day Jodi Chart</a>, <a href={`${CHART_BASE_URLS.panel}/madhur-morning/`}>Madhur Morning</a>, and <a href={`${CHART_BASE_URLS.panel}/madhur-night/`}>Madhur Night</a>.
+            </p>
+          )}
+          {market.slug === 'kalyan-morning' && (
+            <div style="margin-top:0.85rem;">
+              <h3>{market.name} Result, Panel Chart Book &amp; Old Records ({yearSpan})</h3>
+              <p>
+                Our unified <strong>{market.name} Result &amp; Panel Chart</strong> combines today's live Open–Close number with weekly Panna records in chronological order—no login or paid tips. Readers searching <strong>DPBoss {market.name}</strong>, <strong>{market.name} Matka Chart</strong>, <strong>Kalyan Final Ank</strong>, <strong>220 Patti</strong>, or Hindi queries like <strong>डीपी बॉस</strong>, <strong>कल्याण रिजल्ट</strong>, and <strong>कल्याण पैनल चार्ट</strong> can switch seamlessly between <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Result &amp; Panel ({currentYear})</a>, <a href={`${CHART_BASE_URLS.panel}/kalyan-morning/`}>Kalyan Morning Panel</a>, and <a href={`${CHART_BASE_URLS.panel}/kalyan-night/`}>Kalyan Night Panel ({currentYear})</a>.
+              </p>
+            </div>
+          )}
+        </>
       )}
 
-      <h2>Frequently Asked Questions About {market.name} Panel Chart</h2>
+      <h2 id="panel-faq">Frequently Asked Questions About {market.name} Panel Chart</h2>
       {analysis.faqs.map((faq) => (
         <div style="margin-top:0.85rem;">
           <h3>{faq.question}</h3>
@@ -288,3 +356,62 @@ const schemaGraph = buildPageSchemaGraph({
   <Footer />
   <LiveHydrator singleMarketSlug={market.slug} />
 </BaseLayout>
+
+<style>
+  .prose-toc {
+    margin: 0.9rem 0 1.15rem;
+    padding: 0.85rem 1rem;
+    background: #F8F9FB;
+    border: 1px solid #E5E7EC;
+    border-left: 3px solid var(--brand);
+    border-radius: 10px;
+  }
+  .prose-toc__label {
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin: 0 0 0.45rem;
+  }
+  .prose-toc ul {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.3rem;
+  }
+  .prose-toc a {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .prose-toc a:hover {
+    color: var(--brand);
+    text-decoration: underline;
+  }
+  .panel-seo-media {
+    margin: 1rem 0 1.25rem;
+    border: 1px solid #E5E7EC;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #FFFFFF;
+    max-width: 760px;
+  }
+  .panel-seo-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .panel-seo-media figcaption {
+    padding: 0.65rem 0.9rem;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--muted);
+    background: #F8F9FB;
+    border-top: 1px solid #E5E7EC;
+  }
+  .panel-seo-block {
+    margin-top: 1.25rem;
+  }
+</style>

@@ -333,7 +333,7 @@ export function getChartDescription(market: Market, type: 'jodi' | 'panel'): str
   if (market.slug === 'kalyan') {
     return normalizeDescription(
       type === 'panel'
-        ? `Fastest Kalyan Result Today (3:45–5:45 PM IST) & ${y} DPBoss Kalyan Panel Chart: Open Panna, Close Patti, Jodi, Final Ank & Fix Guessing.`
+        ? `Check Kalyan Result Today live (3:45–5:45 PM IST) & ${y} Kalyan Panel Chart with Open Panna, Close Patti, Jodi, Final Ank & Cut Ank math.`
         : `Complete DPBoss Kalyan Jodi Chart ${y} archive showing Mon–Sat 2-digit Jodi records, Kalyan Fix patterns & Rajdhani Chart links.`
     );
   }
@@ -368,7 +368,7 @@ export function getChartDescription(market: Market, type: 'jodi' | 'panel'): str
   if (market.slug === 'sridevi') {
     return normalizeDescription(
       type === 'panel'
-        ? `Fast Sridevi Matka Result Today (11:35 AM–12:35 PM IST) & 7-day ${y} Panel Chart: Open Panna, Jodi, Close Patti & Final Ank updates.`
+        ? `Check Sridevi Result Today (11:35 AM–12:35 PM IST) & 7-day ${y} Sridevi Matka Panel Chart: Open Panna, Jodi, Close Patti & Final Ank updates.`
         : `Inspect weekly Sridevi Matka Jodi Chart (Mon–Sun, ${y}) tracking 2-digit Open–Close outcomes and Guessing 143 OTC reference links.`
     );
   }

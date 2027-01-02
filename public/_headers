@@ -44,6 +44,12 @@
   Cache-Control: public, max-age=604800
   CDN-Cache-Control: public, max-age=604800
 
+/images/panel/*
+  ! Cache-Control
+  ! CDN-Cache-Control
+  Cache-Control: public, max-age=604800
+  CDN-Cache-Control: public, max-age=604800
+
 /contact.svg
   ! Cache-Control
   ! CDN-Cache-Control
