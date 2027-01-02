@@ -12,7 +12,7 @@
   "shortcuts": [
     { "name": "Live Results", "short_name": "Live", "url": "/" },
     { "name": "Matka Guessing", "short_name": "Guessing", "url": "/matka-guessing/" },
-    { "name": "Kalyan Chart", "short_name": "Kalyan", "url": "/kalyan-result/" }
+    { "name": "Kalyan Chart", "short_name": "Kalyan", "url": "/panel-chart/kalyan/" }
   ],
   "description": "Live Satta Matka results, IST market timings, Jodi charts, and Panel charts"
 }

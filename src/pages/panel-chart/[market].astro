@@ -8,11 +8,13 @@ import LiveHydrator from '../../components/LiveHydrator.astro';
 import { CHART_BASE_URLS, PILLAR_URLS } from '../../config';
 import {
   categoryLabels,
+  formatDuration,
   getChronologicalNeighbors,
   getFamilySeriesMarkets,
   getMarketUrl,
   getPanelChartMarkets,
   getRelatedMarkets,
+  getScheduleDaysLabel,
   getScheduleShortLabel,
   getSessionPath,
   getTimeRange,
@@ -20,7 +22,7 @@ import {
 } from '../../data/markets';
 import { generateCanonical, getChartDescription, getChartTitle } from '../../utils/seo';
 import { buildPageSchemaGraph } from '../../utils/schema';
-import { buildChartUniqueAnalysis } from '../../utils/market-content';
+import { buildChartUniqueAnalysis, buildMarketUniqueAnalysis } from '../../utils/market-content';
 import { PREDICTION_SLUG_SET } from '../../lib/prediction-service';
 
 export function getStaticPaths() {
@@ -43,12 +45,16 @@ const related = getRelatedMarkets(market, 8).filter((m) => m.hasPanelChart && m.
 const family = getFamilySeriesMarkets(market, 4).filter((m) => m.hasPanelChart && m.chartSlug);
 const chrono = getChronologicalNeighbors(market.slug, 1);
 const analysis = buildChartUniqueAnalysis(market, 'panel');
+const marketAnalysis = buildMarketUniqueAnalysis(market);
+const durationText = formatDuration(market.durationMinutes);
+const currentYear = new Date(Date.now() + 330 * 60_000).getUTCFullYear();
+const yearSpan = `${currentYear}`;
 
 const breadcrumbs = [
   { label: 'Home', href: '/' },
   { label: 'Panel Charts', href: '/panel-chart/' },
-  { label: `${market.name} Result`, href: getMarketUrl(market.slug) },
-  { label: `${market.name} Panel Chart` },
+  { label: categoryLabels[market.category], href: getSessionPath(market.category) },
+  { label: `${market.name} Result & Panel` },
 ];
 
 const todayIstDate = new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
@@ -63,13 +69,16 @@ const schemaGraph = buildPageSchemaGraph({
   datePublished: market.chartSince ? `${market.chartSince}-01-01` : '2026-01-01',
   dateModified: todayIstDate,
   dataset: {
-    name: `${market.name} Panel Chart Dataset`,
+    name: `${market.name} Result & Panel Chart Dataset`,
     description,
     temporalCoverage: market.chartSince ? `${market.chartSince}/..` : '2026/..',
     keywords: [
+      `${market.name} result`,
+      `${market.name} result today`,
       `${market.name} panel chart`,
       `${market.name} patti chart`,
       `${market.name} panna chart`,
+      `${market.name} matka chart`,
       'satta matka panel chart',
     ],
     variableMeasured: ['Open Panna', '2-Digit Jodi', 'Close Panna'],
@@ -88,7 +97,7 @@ const schemaGraph = buildPageSchemaGraph({
   <main class="container">
     <PageHeader
       eyebrow={`${categoryLabels[market.category]} &middot; ${getTimeRange(market)} IST`}
-      title={`${market.name} Panel Chart Record`}
+      title={`${market.name} Result Today & Panel Chart ${yearSpan}`}
       description={analysis.summaryIntro}
       breadcrumbs={breadcrumbs}
       compact={true}
@@ -114,44 +123,112 @@ const schemaGraph = buildPageSchemaGraph({
     >
       <div class="chart-live-bar__meta">
         <div class="chart-live-bar__head">
-          <a class="chart-live-bar__name" href={getMarketUrl(market.slug)}>{market.name} Result</a>
+          <span class="chart-live-bar__name">{market.name} Live Result</span>
           <span class="status-indicator" data-sm={market.slug} data-status="waiting">
             <span class="status-text">WAITING</span>
           </span>
         </div>
-        <span class="chart-live-bar__time">{getTimeRange(market)} IST</span>
+        <span class="chart-live-bar__time">{getTimeRange(market)} IST · {getScheduleShortLabel(market.tradingDays)}</span>
       </div>
-      <a class="chart-live-bar__num" href={getMarketUrl(market.slug)} data-rv={market.slug} aria-live="polite">
+      <a class="chart-live-bar__num" href="#chart-top" data-rv={market.slug} aria-live="polite">
         <span class="res-open">***</span><span>-</span><span class="res-jodi">**</span><span>-</span><span class="res-close">***</span>
       </a>
     </section>
 
     <ChartEmbed market={market} type="panel" />
 
+    <div class="info-grid" style="margin-top:1rem;">
+      <section class="info-card">
+        <h2>{marketAnalysis.scheduleHeading}</h2>
+        <table class="data-table">
+          <tbody>
+            <tr><th>Market Name</th><td>{market.name}</td></tr>
+            <tr><th>Session Silo</th><td><a href={getSessionPath(market.category)}>{categoryLabels[market.category]}</a> (#{marketAnalysis.rankCategory} of {marketAnalysis.categoryTotal})</td></tr>
+            <tr><th>Open / Close (IST)</th><td>{market.openTimeDisplay} – {market.closeTimeDisplay}{market.overnight ? ' (+1d)' : ''}</td></tr>
+            <tr><th>Weekly Schedule</th><td>{getScheduleDaysLabel(market.tradingDays)}</td></tr>
+            <tr><th>Draw Duration</th><td>{durationText} ({market.durationMinutes} min)</td></tr>
+            <tr><th>Reference Ank &amp; Cut</th><td>Ank {marketAnalysis.referenceAnk} (Cut {marketAnalysis.referenceCutAnk}) · {marketAnalysis.referenceSinglePannas.slice(0, 4).join(', ')}</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="info-card">
+        <h2>Adjacent Schedule Offsets</h2>
+        <div class="table-wrap">
+          <table class="data-table" style="font-size:0.84rem;">
+            <thead>
+              <tr><th>Position</th><th>Peer Market</th><th>Offset</th><th>Window</th></tr>
+            </thead>
+            <tbody>
+              {marketAnalysis.neighborDeltas.map((nd) => (
+                <tr>
+                  <td>{nd.relation}</td>
+                  <td><a href={getMarketUrl(nd.market.slug)}>{nd.market.name}</a></td>
+                  <td>{nd.gapMinutes}m</td>
+                  <td>{nd.durationDiff}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
     <section class="prose-section">
       <h2>{analysis.headingMain}</h2>
       <p>
         <strong>Draw Specs:</strong> {getTimeRange(market)} IST · <strong>Weekly Schedule:</strong> {getScheduleShortLabel(market.tradingDays)} · <strong>Cut Ank Formula:</strong> <code>{analysis.cutAnk}</code>
       </p>
+      <p>{marketAnalysis.sessionNote} {marketAnalysis.timingAnalysis}</p>
       <p>{analysis.readingGuide}</p>
       <p>{analysis.structureNotes}</p>
       <p>
-        Illustrative Ank Single Pannas (<code>{analysis.singleSubset.join(', ')}</code>, Cut Ank <code>{analysis.cutAnk}</code>). Switch to <a href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}>{market.name} Jodi Chart</a>, browse all 220 combinations in the <a href={PILLAR_URLS.pannaGuide}>Matka Panna Patti Chart</a>, {PREDICTION_SLUG_SET.has(market.slug) ? <>check <a href={PILLAR_URLS.guessing}>{market.name} Guessing &amp; OTC</a>, </> : null}or view <a href={getMarketUrl(market.slug)}>{market.name} Result Today</a>.
+        Illustrative Ank Single Pannas (<code>{analysis.singleSubset.join(', ')}</code>, Cut Ank <code>{analysis.cutAnk}</code>). Switch to <a href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}>{market.name} Jodi Chart</a>, check <a href={PILLAR_URLS.goldenAnk}>Today Golden Ank</a> &amp; <a href={PILLAR_URLS.finalAnk}>Final Ank 143</a>, browse all 220 combinations in the <a href={PILLAR_URLS.pannaGuide}>Matka Panna Patti Chart</a>{PREDICTION_SLUG_SET.has(market.slug) ? <>, or explore <a href={PILLAR_URLS.guessing}>{market.name} Guessing &amp; OTC</a></> : null}.
       </p>
       {(market.slug === 'kalyan' || market.slug === 'rajdhani-night' || market.slug === 'rajdhani-day') && (
         <p>
-          <strong>Kalyan Chart &amp; Rajdhani Chart Weekly Pair:</strong> Players studying DPBoss panel archives frequently pair afternoon <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>DPBoss Kalyan Chart</a> results with night <a href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Chart</a> Panna sequences and daily <a href={PILLAR_URLS.guessing}>Kalyan Fix Pana &amp; Jodi Guessing</a>.
+          <strong>DPBoss Kalyan Result &amp; Rajdhani Chart Hub:</strong> Track live Open &amp; Close Pana updates for <strong>Kalyan Matka</strong>, <strong>Kalyan Satta Matka</strong>, and <strong>Kalyan Open Matka Satta</strong> alongside historical <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart</a>, <a href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Night Chart</a>, <a href="/kalyan-chart-vs-rajdhani-night-chart/">Kalyan vs Rajdhani Night Chart</a>, and daily <a href={PILLAR_URLS.guessing}>Kalyan Fix Jodi &amp; Final Ank Guessing</a>.
+        </p>
+      )}
+      {market.slug === 'main-bazar' && (
+        <p>
+          <strong>Main Bazar Result &amp; Chart Hub:</strong> Review live night updates plus verified 5-day <a href={`${CHART_BASE_URLS.jodi}/main-bazar/`}>Main Bazar Jodi Chart</a> and <a href={`${CHART_BASE_URLS.panel}/main-bazar/`}>Main Bazar Chart</a> records alongside <a href={PILLAR_URLS.guessing}>Matka Guessing Today 143</a> and <a href="/jodi-chart-vs-panel-chart/">Jodi vs Panel Chart</a>.
+        </p>
+      )}
+      {market.slug === 'milan-day' && (
+        <p>
+          <strong>Day Milan Chart &amp; Result Guide:</strong> Check live afternoon declarations and <a href={`${CHART_BASE_URLS.jodi}/milan-day/`}>Milan Chart Day (Jodi)</a>, compare <a href={`${CHART_BASE_URLS.panel}/milan-night/`}>Milan Night Result &amp; Panel</a>, or browse <a href={PILLAR_URLS.guessing}>Matka Guessing Today 143</a>.
+        </p>
+      )}
+      {market.slug === 'milan-night' && (
+        <p>
+          <strong>Milan Night Result &amp; Chart Guide:</strong> Track live evening updates and <a href={`${CHART_BASE_URLS.jodi}/milan-night/`}>Milan Chart Night (Jodi)</a>, cross-check <a href={`${CHART_BASE_URLS.panel}/milan-day/`}>Milan Day Result &amp; Panel</a>, and view free OTC frequency patterns on <a href={PILLAR_URLS.guessing}>Matka Guessing Today 143</a>.
+        </p>
+      )}
+      {market.slug === 'sridevi' && (
+        <p>
+          <strong>Sridevi Chart &amp; Result Hub:</strong> Track daily 7-day <strong>Sridevi Matka Result</strong> updates with <a href={`${CHART_BASE_URLS.jodi}/sridevi/`}>Sridevi Jodi Chart</a>, compare <a href={`${CHART_BASE_URLS.panel}/sridevi-day/`}>Sridevi Day Chart</a> &amp; <a href={`${CHART_BASE_URLS.panel}/sridevi-night/`}>Sridevi Night Chart</a>, and verify math via <a href={PILLAR_URLS.finalAnk}>Final Ank 143</a>.
+        </p>
+      )}
+      {market.slug === 'time-bazar' && (
+        <p>
+          <strong>Time Bazar Result &amp; Chart Guide:</strong> Follow live 1:05 PM – 2:05 PM IST updates, <a href={`${CHART_BASE_URLS.jodi}/time-bazar/`}>Time Bazar Jodi Chart</a>, <a href={`${CHART_BASE_URLS.panel}/time-bazar-morning/`}>Time Bazar Morning</a>, and <a href={`${CHART_BASE_URLS.panel}/time-bazar-day/`}>Time Bazar Day</a>.
+        </p>
+      )}
+      {market.slug === 'madhur-day' && (
+        <p>
+          <strong>Madhur Matka Result &amp; Chart Guide:</strong> Check <strong>Madhur Satta Matka</strong> live afternoon declarations alongside <a href={`${CHART_BASE_URLS.jodi}/madhur-day/`}>Madhur Day Jodi Chart</a>, <a href={`${CHART_BASE_URLS.panel}/madhur-morning/`}>Madhur Morning</a>, and <a href={`${CHART_BASE_URLS.panel}/madhur-night/`}>Madhur Night</a>.
         </p>
       )}
       {(market.slug === 'kalyan' || market.slug === 'kalyan-morning' || market.slug === 'kalyan-night') && (
         <div style="margin-top:0.85rem;">
-          <h3>{market.name} Panel Chart Book, Old Records &amp; Chronological Format</h3>
+          <h3>{market.name} Result, Panel Chart Book &amp; Old Records ({yearSpan})</h3>
           <p>
-            Our organized <strong>{market.name} Panel Chart</strong> preserves weekly Panna combinations in clean chronological order—supporting quick side-by-side comparison across old and current records{market.chartSince ? ` dating back to ${market.chartSince}` : ''} without login or fees. Readers searching <strong>DPBoss {market.name} Panel Chart</strong>, <strong>{market.name} Matka Chart</strong>, <strong>Final Ank</strong>, or Hindi queries like <strong>डीपी बॉस</strong>, <strong>सट्टा चार्ट</strong>, and <strong>कल्याण पैनल व जोड़ी चार्ट</strong> can inspect repeated panel sequences, verify Ank-to-Panna arithmetic, and switch cleanly between <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel (2012–2026)</a>, <a href={`${CHART_BASE_URLS.panel}/kalyan-morning/`}>Kalyan Morning Panel</a>, and <a href={`${CHART_BASE_URLS.panel}/kalyan-night/`}>Kalyan Night Panel (2019–2026)</a>.
+            Our unified <strong>{market.name} Result &amp; Panel Chart</strong> combines today's live Open–Close number with weekly Panna records in chronological order{market.chartSince ? ` dating back to ${market.chartSince}` : ''}—no login or paid tips. Readers searching <strong>DPBoss {market.name}</strong>, <strong>{market.name} Matka Chart</strong>, <strong>Kalyan Final Ank</strong>, <strong>220 Patti</strong>, or regional queries like <strong>डीपी बॉस</strong>, <strong>कल्याण रिजल्ट</strong>, <strong>कल्याण पैनल चार्ट</strong>, and <strong>ಕಲ್ಯಾಣಿ ಓಪನ್ ಚಾರ್ಟ್</strong> can switch seamlessly between <a href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Result &amp; Panel ({currentYear})</a>, <a href={`${CHART_BASE_URLS.panel}/kalyan-morning/`}>Kalyan Morning Panel</a>, and <a href={`${CHART_BASE_URLS.panel}/kalyan-night/`}>Kalyan Night Panel ({currentYear})</a>.
           </p>
           <ul>
             <li><strong>Structured {market.tradingDays}-Day Sequence:</strong> Separates weekly date spans and daily Open Panna, middle Jodi, and Close Patti cells for distraction-free observation.</li>
-            <li><strong>Pattern &amp; Frequency Checks:</strong> Ideal for tracking recurring single/double Panna groups, gap cycles, and historical date-based outcomes in one mobile-ready state chart view.</li>
+            <li><strong>Pattern &amp; Frequency Checks:</strong> Ideal for tracking recurring single/double Panna groups, gap cycles, Final Ank transitions, and historical date-based outcomes in one mobile-ready view.</li>
           </ul>
         </div>
       )}

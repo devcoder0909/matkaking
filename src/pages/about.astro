@@ -24,7 +24,7 @@ const schemas = [
     canonical,
     pageType: 'AboutPage',
     datePublished: '2026-01-01',
-    dateModified: '2026-12-25',
+    dateModified: '2027-01-02',
   }),
   generateBreadcrumbSchema(breadcrumbs, canonical),
 ];
@@ -45,13 +45,13 @@ const schemas = [
     <section class="prose-section">
       <h2>How Our Results, IST Timings &amp; Charts Are Organized</h2>
       <p>
-        SattaMatkaResult.online operates as a fast, mobile-first web portal indexing {markets.length + 1} scheduled Morning, Day, and Night Satta Matka markets in Indian Standard Time (IST, UTC+05:30). That includes {markets.length} automated feeds plus the manually published <a href="/mh13-main-bazar-result/">MH13 MAIN BAZAR</a> market. Every market pairs its live Open-Jodi-Close display with weekly Jodi records and 3-digit Panel Patti tables.
+        SattaMatkaResult.online operates as a fast, mobile-first web portal indexing {markets.length + 1} scheduled Morning, Day, and Night Satta Matka markets in Indian Standard Time (IST, UTC+05:30). That includes {markets.length} automated feeds plus the manually published <a href="/panel-chart/mh13-main-bazar/">MH13 MAIN BAZAR</a> market. Every market pairs its live Open-Jodi-Close display with weekly Jodi records and 3-digit Panel Patti tables.
       </p>
 
       <h3>Data Methodology &amp; Source Verification</h3>
       <ul>
         <li><strong>Automated Market Feeds ({markets.length} Markets):</strong> Live status, Open/Close Pannas, and Jodis sync automatically via edge hydration with multi-source fallback and a short cache window (<code>45s</code> TTL) during active IST draw periods.</li>
-        <li><strong>Manual Market Publishing (MH13 MAIN BAZAR):</strong> <a href="/mh13-main-bazar-result/">MH13 MAIN BAZAR</a> (04:00 PM – 06:00 PM IST, Mon–Sun) is published directly by its dedicated market admin into structured KV storage. Its separate 08:00 PM Lottery number is stored and displayed independently from the Matka result table to prevent mismatches.</li>
+        <li><strong>Manual Market Publishing (MH13 MAIN BAZAR):</strong> <a href="/panel-chart/mh13-main-bazar/">MH13 MAIN BAZAR</a> (04:00 PM – 06:00 PM IST, Mon–Sun) is published directly by its dedicated market admin into structured KV storage. Its separate 08:00 PM Lottery number is stored and displayed independently from the Matka result table to prevent mismatches.</li>
         <li><strong>Modulo-10 Notation Validation:</strong> For 3-digit Open and Close Pannas, the Jodi digits are checked against the last digit of each Panna sum (for example, <code>225</code> sums to <code>9</code> and <code>369</code> sums to <code>18 → 8</code>, forming Jodi <code>98</code>).</li>
         <li><strong>Statistical Guessing Transparency:</strong> Entries on <a href="/matka-guessing/">Matka Guessing</a> reflect historical weekday frequency patterns only. We never claim guaranteed, leaked, or “100% fix” outcomes.</li>
       </ul>
@@ -69,7 +69,7 @@ const schemas = [
         We aim to keep every historical Jodi row, 3-digit Panel record, and IST opening/closing slot accurate. If you spot a typographical discrepancy, an outdated market timing, or a missing chart row, message us directly on WhatsApp at <a href="https://wa.me/917735966513" target="_blank" rel="noopener noreferrer">+91 77359 66513</a> with the market name, date, and affected field. Reported items are checked against recorded Open/Close Panna sums and updated in place — we never sell placements, publish anonymous sponsored tipsters, or fabricate review ratings.
       </p>
       <p style="font-size:0.88rem;color:var(--muted);">
-        <strong>Last Updated:</strong> December 25, 2026
+        <strong>Last Updated:</strong> January 2, 2027
       </p>
 
       <h3>Explore Core Hubs &amp; Educational Guides</h3>

@@ -282,14 +282,13 @@ function isActive(href: string): boolean {
         var dot = meta.status === 'live' ? '<span class="status-dot" aria-hidden="true"></span>' : '';
         var liveCls = meta.status === 'live' ? ' rc--live' : '';
         var chartLinks = m.chartSlug
-          ? '<a class="sr-chip" href="/jodi-chart/' + esc(m.chartSlug) + '/">Jodi</a>' +
-            '<a class="sr-chip" href="/panel-chart/' + esc(m.chartSlug) + '/">Panel</a>'
+          ? '<a class="sr-chip" href="/jodi-chart/' + esc(m.chartSlug) + '/">Jodi</a>'
           : '';
         html +=
           '<div class="sr-item' + liveCls + '">' +
             '<div class="sr-head">' +
               '<div class="sr-main">' +
-                '<a class="sr-name" href="/' + esc(m.slug) + '-result/">' + esc(m.name) + '</a>' +
+                '<a class="sr-name" href="/panel-chart/' + esc(m.slug) + '/">' + esc(m.name) + '</a>' +
                 '<div class="sr-meta">' + esc(catNames[m.cat] || m.cat) + ' &middot; ' + esc(m.time) + ' IST &middot; ' + esc(m.days) + 'd</div>' +
               '</div>' +
               '<div class="sr-right">' +
@@ -298,7 +297,7 @@ function isActive(href: string): boolean {
               '</div>' +
             '</div>' +
             '<div class="sr-actions">' +
-              '<a class="sr-chip sr-chip--primary" href="/' + esc(m.slug) + '-result/">Result</a>' +
+              '<a class="sr-chip sr-chip--primary" href="/panel-chart/' + esc(m.slug) + '/">Result &amp; Panel</a>' +
               chartLinks +
             '</div>' +
           '</div>';

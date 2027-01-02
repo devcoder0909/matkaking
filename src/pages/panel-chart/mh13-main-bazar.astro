@@ -8,8 +8,8 @@ import ManualLotteryBar from '../../components/ManualLotteryBar.astro';
 import { CHART_BASE_URLS, PILLAR_URLS, SITE } from '../../config';
 import {
   categoryLabels,
-  getMarketUrl,
   getPanelChartMarkets,
+  getSessionPath,
   type Market,
 } from '../../data/markets';
 import { buildPageSchemaGraph } from '../../utils/schema';
@@ -34,8 +34,9 @@ const market: Market = {
   chartSince: 2026,
 };
 
-const title = `${market.name} Panel Chart | Weekly Patti & Panna`;
-const description = `${market.name} Panel & Patti Chart (Monday – Sunday (7 Days), 04:00 PM – 06:00 PM IST): weekly 3-digit Open Panna, Jodi & Close Panna archive.`;
+const currentYear = new Date(Date.now() + 330 * 60_000).getUTCFullYear();
+const title = `${market.name} Result Today & Panel Chart ${currentYear}`;
+const description = `Check ${market.name} live result today (4:00–6:00 PM IST), Mon–Sun schedule, 8:00 PM Lottery (000–999) & weekly ${currentYear} Panel Patti and Jodi charts.`;
 const canonical = `${SITE.url}${CHART_BASE_URLS.panel}/${market.chartSlug}/`;
 const related = getPanelChartMarkets()
   .filter((m) => m.category === 'day')
@@ -44,8 +45,8 @@ const related = getPanelChartMarkets()
 const breadcrumbs = [
   { label: 'Home', href: '/' },
   { label: 'Panel Charts', href: '/panel-chart/' },
-  { label: `${market.name} Result`, href: getMarketUrl(market.slug) },
-  { label: `${market.name} Panel Chart` },
+  { label: categoryLabels.day, href: getSessionPath('day') },
+  { label: `${market.name} Result & Panel` },
 ];
 
 const faqs = [
@@ -96,8 +97,8 @@ const schemaGraph = buildPageSchemaGraph({
   <main class="container">
     <PageHeader
       eyebrow={`${categoryLabels.day} · 04:00 PM – 06:00 PM IST`}
-      title={`${market.name} Panel Chart Record`}
-      description={`${market.name} Panel & Patti Chart (Monday – Sunday (7 Days), 04:00 PM – 06:00 PM IST): weekly 3-digit Open Panna, Jodi & Close Panna archive.`}
+      title={`${market.name} Result Today & Panel Chart ${currentYear}`}
+      description={`Live ${market.name} Satta Matka result (Monday – Sunday, 04:00 PM – 06:00 PM IST), daily 8:00 PM Lottery (000–999) & weekly Open Panna, Jodi & Close Patti archive.`}
       breadcrumbs={breadcrumbs}
       compact={true}
     >
@@ -117,14 +118,14 @@ const schemaGraph = buildPageSchemaGraph({
     >
       <div class="chart-live-bar__meta">
         <div class="chart-live-bar__head">
-          <a class="chart-live-bar__name" href={getMarketUrl(market.slug)}>{market.name} Result</a>
+          <span class="chart-live-bar__name">{market.name} Live Result</span>
           <span class="status-indicator" data-sm={market.slug} data-status="waiting">
             <span class="status-text">WAITING</span>
           </span>
         </div>
         <span class="chart-live-bar__time" id="manual-time-range">04:00 PM – 06:00 PM IST</span>
       </div>
-      <a class="chart-live-bar__num" href={getMarketUrl(market.slug)} data-rv={market.slug} aria-live="polite">
+      <a class="chart-live-bar__num" href="#chart-top" data-rv={market.slug} aria-live="polite">
         <span class="res-open">***</span><span>-</span><span class="res-jodi">**</span><span>-</span><span class="res-close">***</span>
       </a>
     </section>
@@ -133,13 +134,46 @@ const schemaGraph = buildPageSchemaGraph({
 
     <ChartEmbed market={market} type="panel" />
 
+    <div class="info-grid" style="margin-top:1rem;">
+      <section class="info-card">
+        <h2>{market.name} Draw Specs &amp; Schedule</h2>
+        <table class="data-table">
+          <tbody>
+            <tr><th>Market Name</th><td>{market.name}</td></tr>
+            <tr>
+              <th>Market Type</th>
+              <td>
+                <a href="/day-markets/">Day Markets</a> (DAY · Featured)
+              </td>
+            </tr>
+            <tr><th>Open Result Time</th><td id="manual-open-time-cell">04:00 PM IST</td></tr>
+            <tr><th>Close Result Time</th><td id="manual-close-time-cell">06:00 PM IST</td></tr>
+            <tr><th>Weekly Schedule</th><td id="manual-days-cell">Monday – Sunday (7 Days)</td></tr>
+            <tr><th>Draw Duration</th><td>2 hr (120 minutes)</td></tr>
+            <tr><th>Lottery Tickets</th><td>000 to 999 Number &middot; 8:00 PM IST</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section class="info-card">
+        <h2>Lottery Tickets &amp; Quick Schedule</h2>
+        <table class="data-table" style="font-size:0.84rem;">
+          <thead><tr><th>Feature</th><th>Details</th><th>Time (IST)</th></tr></thead>
+          <tbody>
+            <tr><td>Open Draw</td><td>3-digit Panna &amp; Ank</td><td id="manual-open-short">04:00 PM</td></tr>
+            <tr><td>Close Draw</td><td>3-digit Panna &amp; Jodi</td><td id="manual-close-short">06:00 PM</td></tr>
+            <tr><td>Lottery Tickets</td><td><strong>000 to 999 Number</strong></td><td>8:00 PM</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
     <section class="prose-section">
-      <h2>How to Read {market.name} Panel &amp; Patti Chart</h2>
+      <h2>How to Read {market.name} Result &amp; Panel Chart</h2>
       <p>
         <strong>Draw Specs:</strong> <span id="manual-spec-time">04:00 PM – 06:00 PM IST</span> · <strong>Weekly Schedule:</strong> Monday – Sunday (7 Days) · <strong>Market Type:</strong> DAY · <strong>Lottery Tickets:</strong> 000 to 999 Number (8:00 PM IST)
       </p>
       <p>
-        Each weekly row starts on Monday and ends on Sunday. For every day, the left vertical stack shows the 3-digit <strong>Open Panna</strong>, the center bold digits show the <strong>Jodi</strong>, and the right vertical stack shows the 3-digit <strong>Close Panna</strong>. Red cells highlight double and cut/half pairs. Switch to the <a href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}>{market.name} Jodi Chart</a>, browse all 220 combinations in the <a href={PILLAR_URLS.pannaGuide}>Matka Panna Patti Chart</a>, or view <a href={getMarketUrl(market.slug)}>{market.name} Result Today</a>.
+        Each weekly row starts on Monday and ends on Sunday. For every day, the left vertical stack shows the 3-digit <strong>Open Panna</strong>, the center bold digits show the <strong>Jodi</strong>, and the right vertical stack shows the 3-digit <strong>Close Panna</strong>. Red cells highlight double and cut/half pairs. Switch to the <a href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}>{market.name} Jodi Chart</a>, browse all 220 combinations in the <a href={PILLAR_URLS.pannaGuide}>Matka Panna Patti Chart</a>, or check <a href={PILLAR_URLS.goldenAnk}>Today Golden Ank</a>.
       </p>
 
       <h2>Frequently Asked Questions About {market.name} Panel Chart</h2>

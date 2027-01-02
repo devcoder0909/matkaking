@@ -13,6 +13,7 @@ const popularSlugs = [
   'milan-night',
   'rajdhani-day',
   'rajdhani-night',
+  'sridevi',
 ];
 
 const popularMarkets = popularSlugs
@@ -20,12 +21,13 @@ const popularMarkets = popularSlugs
   .filter((m): m is NonNullable<typeof m> => Boolean(m));
 
 const chartLinks = [
+  { label: 'MH13 MAIN BAZAR Jodi Chart', href: `${CHART_BASE_URLS.jodi}/mh13-main-bazar/` },
   { label: 'Kalyan Jodi Chart', href: `${CHART_BASE_URLS.jodi}/kalyan/` },
-  { label: 'Kalyan Panel Chart', href: `${CHART_BASE_URLS.panel}/kalyan/` },
+  { label: 'Kalyan Morning Jodi Chart', href: `${CHART_BASE_URLS.jodi}/kalyan-morning/` },
   { label: 'Main Bazar Jodi Chart', href: `${CHART_BASE_URLS.jodi}/main-bazar/` },
-  { label: 'Main Bazar Panel Chart', href: `${CHART_BASE_URLS.panel}/main-bazar/` },
   { label: 'Milan Day Jodi Chart', href: `${CHART_BASE_URLS.jodi}/milan-day/` },
-  { label: 'Rajdhani Night Panel Chart', href: `${CHART_BASE_URLS.panel}/rajdhani-night/` },
+  { label: 'Rajdhani Night Jodi Chart', href: `${CHART_BASE_URLS.jodi}/rajdhani-night/` },
+  { label: 'Sridevi Jodi Chart', href: `${CHART_BASE_URLS.jodi}/sridevi/` },
   { label: 'Jodi vs Panel Chart Guide', href: '/jodi-chart-vs-panel-chart/' },
   { label: 'Kalyan vs Rajdhani Chart', href: '/kalyan-chart-vs-rajdhani-night-chart/' },
   { label: 'Free DPBoss Alternative', href: '/free-matka-chart-portal-comparison/' },
@@ -42,7 +44,8 @@ const siloLinks = [
   { label: '220 Panna Patti Chart', href: PILLAR_URLS.pannaGuide },
   { label: 'How to Read Results', href: PILLAR_URLS.howToRead },
   { label: 'All 42 Markets', href: PILLAR_URLS.markets },
-  { label: 'All Jodi & Panel Hubs', href: PILLAR_URLS.jodiHub },
+  { label: 'All Jodi Charts', href: PILLAR_URLS.jodiHub },
+  { label: 'All Panel Charts', href: PILLAR_URLS.panelHub },
 ];
 
 const trustLinks = [
@@ -58,7 +61,7 @@ const trustLinks = [
   <div class="container">
     <div class="footer-grid">
       <div class="footer-col">
-        <h4>Sessions &amp; Guides</h4>
+        <p class="footer-heading">Sessions &amp; Guides</p>
         <ul>
           {siloLinks.map(({ label, href }) => (
             <li><a href={href}>{label}</a></li>
@@ -67,16 +70,17 @@ const trustLinks = [
       </div>
 
       <div class="footer-col">
-        <h4>Popular Results</h4>
+        <p class="footer-heading">Popular Results &amp; Panel</p>
         <ul>
+          <li><a href="/panel-chart/mh13-main-bazar/">MH13 MAIN BAZAR Result &amp; Panel</a></li>
           {popularMarkets.map((market) => (
-            <li><a href={getMarketUrl(market.slug)}>{market.name} Result</a></li>
+            <li><a href={getMarketUrl(market.slug)}>{market.name} Result &amp; Panel</a></li>
           ))}
         </ul>
       </div>
 
       <div class="footer-col">
-        <h4>Historical Charts</h4>
+        <p class="footer-heading">Historical Charts</p>
         <ul>
           {chartLinks.map(({ label, href }) => (
             <li><a href={href}>{label}</a></li>
@@ -85,7 +89,7 @@ const trustLinks = [
       </div>
 
       <div class="footer-col">
-        <h4>Portal &amp; Trust</h4>
+        <p class="footer-heading">Portal &amp; Trust</p>
         <ul>
           {trustLinks.map(({ label, href }) => (
             <li><a href={href}>{label}</a></li>

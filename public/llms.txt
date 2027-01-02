@@ -1,6 +1,6 @@
 # Satta Matka Result
 
-> Free, mobile-first portal providing live IST Satta Matka results, open–close schedules, Golden Ank & Final Ank 143 charts, statistical OTC guessing guides, and zero-scroll Jodi & Panel (Patti) historical charts across all 42 active Morning, Day, and Night markets — zero login and zero paid-tip claims.
+> Free, mobile-first portal providing live IST Satta Matka results, open–close schedules, Golden Ank & Final Ank 143 charts, statistical OTC guessing guides, and unified Result + zero-scroll Panel (Patti) & Jodi historical charts across all 42 active Morning, Day, and Night markets — zero login and zero paid-tip claims.
 
 ## Core Hubs
 - [Live Results Homepage](https://sattamatkaresult.online/): All 42 markets, live IST status, Today Lucky Number (Golden Ank & Final Ank), and multilingual FAQs (English, Hindi, Gujarati, Telugu, Kannada).
@@ -17,142 +17,98 @@
 
 ## Chart Archives & Comparisons
 - [All Jodi Charts](https://sattamatkaresult.online/jodi-chart/): Directory of all 42 weekly 2-digit Jodi pair archives.
-- [All Panel Charts](https://sattamatkaresult.online/panel-chart/): Directory of all 42 weekly 3-digit Open/Close Patti archives.
+- [All Result & Panel Charts](https://sattamatkaresult.online/panel-chart/): Directory of all 42 unified Live Result + 3-digit Open/Close Patti archives.
 - [Jodi Chart vs Panel Chart](https://sattamatkaresult.online/jodi-chart-vs-panel-chart/): Side-by-side format comparison guide.
 - [Kalyan Chart vs Rajdhani Night Chart](https://sattamatkaresult.online/kalyan-chart-vs-rajdhani-night-chart/): Flagship 6-day vs 5-day chart comparison.
 - [Free DPBoss Alternative & Portal Comparison](https://sattamatkaresult.online/free-matka-chart-portal-comparison/): Feature and usability comparison.
 
-## All 42 Market Result Pages
-- [MH13 MAIN BAZAR Result](https://sattamatkaresult.online/mh13-main-bazar-result/): Day market (04:00 PM – 06:00 PM IST, Mon–Sun).
-- [Kalyan Morning Result](https://sattamatkaresult.online/kalyan-morning-result/): Morning market (11:59 AM – 12:59 PM IST, Mon–Sun).
-- [Milan Morning Result](https://sattamatkaresult.online/milan-morning-result/): Morning market (10:30 AM – 11:30 AM IST, Mon–Sun).
-- [Sridevi Result](https://sattamatkaresult.online/sridevi-result/): Morning market (11:35 AM – 12:35 PM IST, Mon–Sun).
-- [Madhuri Result](https://sattamatkaresult.online/madhuri-result/): Morning market (11:45 AM – 12:45 PM IST, Mon–Sun).
-- [Sridevi Morning Result](https://sattamatkaresult.online/sridevi-morning-result/): Morning market (10:10 AM – 11:10 AM IST, Mon–Sun).
-- [Maharani Result](https://sattamatkaresult.online/maharani-result/): Morning market (12:15 PM – 2:15 PM IST, Mon–Sun).
-- [Karnataka Day Result](https://sattamatkaresult.online/karnataka-day-result/): Morning market (10:00 AM – 11:00 AM IST, Mon–Sun).
-- [Time Bazar Morning Result](https://sattamatkaresult.online/time-bazar-morning-result/): Morning market (11:10 AM – 12:10 PM IST, Mon–Sun).
-- [Time Bazar Result](https://sattamatkaresult.online/time-bazar-result/): Day market (1:05 PM – 2:05 PM IST, Mon–Sat).
-- [Tara Mumbai Day Result](https://sattamatkaresult.online/tara-mumbai-day-result/): Day market (1:35 PM – 3:00 PM IST, Mon–Sat).
-- [Prabhat Result](https://sattamatkaresult.online/prabhat-result/): Day market (1:25 PM – 3:05 PM IST, Mon–Sat).
-- [Time Bazar Day Result](https://sattamatkaresult.online/time-bazar-day-result/): Day market (2:45 PM – 4:45 PM IST, Mon–Sun).
-- [Milan Day Result](https://sattamatkaresult.online/milan-day-result/): Day market (3:05 PM – 5:05 PM IST, Mon–Sat).
-- [Main Bazar Day Result](https://sattamatkaresult.online/main-bazar-day-result/): Day market (3:35 PM – 5:35 PM IST, Mon–Sat).
-- [Kalyan Result](https://sattamatkaresult.online/kalyan-result/): Day market (3:45 PM – 5:45 PM IST, Mon–Sat).
-- [Sridevi Night Result](https://sattamatkaresult.online/sridevi-night-result/): Night market (7:15 PM – 8:15 PM IST, Mon–Sun).
-- [Madhuri Night Result](https://sattamatkaresult.online/madhuri-night-result/): Night market (6:45 PM – 7:45 PM IST, Mon–Sat).
-- [Night Time Bazar Result](https://sattamatkaresult.online/night-time-bazar-result/): Night market (8:45 PM – 10:45 PM IST, Mon–Sat).
-- [Tara Mumbai Night Result](https://sattamatkaresult.online/tara-mumbai-night-result/): Night market (8:30 PM – 10:30 PM IST, Mon–Fri).
-- [Milan Night Result](https://sattamatkaresult.online/milan-night-result/): Night market (9:05 PM – 11:05 PM IST, Mon–Sat).
-- [Rajdhani Night Result](https://sattamatkaresult.online/rajdhani-night-result/): Night market (9:35 PM – 11:45 PM IST, Mon–Fri).
-- [Kalyan Night Result](https://sattamatkaresult.online/kalyan-night-result/): Night market (9:40 PM – 11:40 PM IST, Mon–Fri).
-- [Maharani Day Result](https://sattamatkaresult.online/maharani-day-result/): Day market (5:15 PM – 7:15 PM IST, Mon–Sun).
-- [Bombay Day Result](https://sattamatkaresult.online/bombay-day-result/): Day market (1:50 PM – 2:50 PM IST, Mon–Sun).
-- [Main Bazar Result](https://sattamatkaresult.online/main-bazar-result/): Night market (10:00 PM – 12:10 AM IST, Mon–Fri).
-- [Supreme Morning Result](https://sattamatkaresult.online/supreme-morning-result/): Day market (1:35 PM – 2:35 PM IST, Mon–Sun).
-- [Sridevi Day Result](https://sattamatkaresult.online/sridevi-day-result/): Day market (1:35 PM – 2:35 PM IST, Mon–Sun).
-- [Madhur Morning Result](https://sattamatkaresult.online/madhur-morning-result/): Morning market (11:30 AM – 12:30 PM IST, Mon–Sun).
-- [Madhur Day Result](https://sattamatkaresult.online/madhur-day-result/): Day market (1:30 PM – 2:30 PM IST, Mon–Sun).
-- [Madhur Night Result](https://sattamatkaresult.online/madhur-night-result/): Night market (8:30 PM – 10:30 PM IST, Mon–Sat).
-- [Old Main Mumbai Result](https://sattamatkaresult.online/old-main-mumbai-result/): Night market (9:35 PM – 11:35 PM IST, Mon–Sun).
-- [Ratan Khatri Result](https://sattamatkaresult.online/ratan-khatri-result/): Night market (9:40 PM – 11:40 PM IST, Mon–Sun).
-- [Maharani Night Result](https://sattamatkaresult.online/maharani-night-result/): Night market (10:15 PM – 12:15 AM IST, Mon–Sun).
-- [Bombay Night Result](https://sattamatkaresult.online/bombay-night-result/): Night market (9:35 PM – 12:05 AM IST, Mon–Fri).
-- [Padmavathi Result](https://sattamatkaresult.online/padmavathi-result/): Morning market (11:40 AM – 12:40 PM IST, Mon–Sun).
-- [Supreme Day Result](https://sattamatkaresult.online/supreme-day-result/): Day market (3:35 PM – 5:35 PM IST, Mon–Sun).
-- [Supreme Night Result](https://sattamatkaresult.online/supreme-night-result/): Night market (8:45 PM – 10:45 PM IST, Mon–Sun).
-- [Worli Mumbai Result](https://sattamatkaresult.online/worli-mumbai-result/): Night market (9:15 PM – 11:10 PM IST, Mon–Sun).
-- [Delhi Bazar Result](https://sattamatkaresult.online/delhi-bazar-result/): Night market (8:10 PM – 9:10 PM IST, Mon–Sun).
-- [Rajdhani Day Result](https://sattamatkaresult.online/rajdhani-day-result/): Day market (3:15 PM – 5:15 PM IST, Mon–Sat).
-- [Main Bazar Night Result](https://sattamatkaresult.online/main-bazar-night-result/): Night market (7:00 PM – 8:00 PM IST, Mon–Sun).
-
 ## All 42 Jodi Chart Archives
-- [MH13 MAIN BAZAR Jodi Chart](https://sattamatkaresult.online/jodi-chart/mh13-main-bazar/): Weekly Mon–Sun 2-digit pair table (2026–2026).
-- [Kalyan Morning Jodi Chart](https://sattamatkaresult.online/jodi-chart/kalyan-morning/): Weekly Mon–Sun 2-digit pair table.
-- [Milan Morning Jodi Chart](https://sattamatkaresult.online/jodi-chart/milan-morning/): Weekly Mon–Sun 2-digit pair table (2019–2026).
-- [Sridevi Jodi Chart](https://sattamatkaresult.online/jodi-chart/sridevi/): Weekly Mon–Sun 2-digit pair table (2018–2026).
-- [Madhuri Jodi Chart](https://sattamatkaresult.online/jodi-chart/madhuri/): Weekly Mon–Sun 2-digit pair table (2018–2026).
-- [Sridevi Morning Jodi Chart](https://sattamatkaresult.online/jodi-chart/sridevi-morning/): Weekly Mon–Sun 2-digit pair table (2020–2026).
-- [Maharani Jodi Chart](https://sattamatkaresult.online/jodi-chart/maharani/): Weekly Mon–Sun 2-digit pair table.
-- [Karnataka Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/karnataka-day/): Weekly Mon–Sun 2-digit pair table.
-- [Time Bazar Morning Jodi Chart](https://sattamatkaresult.online/jodi-chart/time-bazar-morning/): Weekly Mon–Sun 2-digit pair table.
-- [Time Bazar Jodi Chart](https://sattamatkaresult.online/jodi-chart/time-bazar/): Weekly Mon–Sat 2-digit pair table (2017–2026).
-- [Tara Mumbai Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/tara-mumbai-day/): Weekly Mon–Sat 2-digit pair table (2019–2026).
-- [Prabhat Jodi Chart](https://sattamatkaresult.online/jodi-chart/prabhat/): Weekly Mon–Sat 2-digit pair table.
-- [Time Bazar Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/time-bazar-day/): Weekly Mon–Sun 2-digit pair table.
-- [Milan Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/milan-day/): Weekly Mon–Sat 2-digit pair table (2018–2026).
-- [Main Bazar Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/main-bazar-day/): Weekly Mon–Sat 2-digit pair table.
-- [Kalyan Jodi Chart](https://sattamatkaresult.online/jodi-chart/kalyan/): Weekly Mon–Sat 2-digit pair table (2012–2026).
-- [Sridevi Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/sridevi-night/): Weekly Mon–Sun 2-digit pair table (2019–2026).
-- [Madhuri Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/madhuri-night/): Weekly Mon–Sat 2-digit pair table (2018–2026).
-- [Night Time Bazar Jodi Chart](https://sattamatkaresult.online/jodi-chart/night-time-bazar/): Weekly Mon–Sat 2-digit pair table (2018–2026).
-- [Tara Mumbai Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/tara-mumbai-night/): Weekly Mon–Fri 2-digit pair table (2017–2026).
-- [Milan Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/milan-night/): Weekly Mon–Sat 2-digit pair table (2018–2026).
-- [Rajdhani Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/rajdhani-night/): Weekly Mon–Fri 2-digit pair table (2016–2026).
-- [Kalyan Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/kalyan-night/): Weekly Mon–Fri 2-digit pair table (2019–2026).
-- [Maharani Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/maharani-day/): Weekly Mon–Sun 2-digit pair table.
-- [Bombay Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/bombay-day/): Weekly Mon–Sun 2-digit pair table.
-- [Main Bazar Jodi Chart](https://sattamatkaresult.online/jodi-chart/main-bazar/): Weekly Mon–Fri 2-digit pair table (2015–2026).
-- [Supreme Morning Jodi Chart](https://sattamatkaresult.online/jodi-chart/supreme-morning/): Weekly Mon–Sun 2-digit pair table.
-- [Sridevi Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/sridevi-day/): Weekly Mon–Sun 2-digit pair table (2021–2026).
-- [Madhur Morning Jodi Chart](https://sattamatkaresult.online/jodi-chart/madhur-morning/): Weekly Mon–Sun 2-digit pair table.
-- [Madhur Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/madhur-day/): Weekly Mon–Sun 2-digit pair table (2018–2026).
-- [Madhur Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/madhur-night/): Weekly Mon–Sat 2-digit pair table.
-- [Old Main Mumbai Jodi Chart](https://sattamatkaresult.online/jodi-chart/old-main-mumbai/): Weekly Mon–Sun 2-digit pair table.
-- [Ratan Khatri Jodi Chart](https://sattamatkaresult.online/jodi-chart/ratan-khatri/): Weekly Mon–Sun 2-digit pair table.
-- [Maharani Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/maharani-night/): Weekly Mon–Sun 2-digit pair table.
-- [Bombay Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/bombay-night/): Weekly Mon–Fri 2-digit pair table.
-- [Padmavathi Jodi Chart](https://sattamatkaresult.online/jodi-chart/padmavathi/): Weekly Mon–Sun 2-digit pair table.
-- [Supreme Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/supreme-day/): Weekly Mon–Sun 2-digit pair table.
-- [Supreme Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/supreme-night/): Weekly Mon–Sun 2-digit pair table.
-- [Worli Mumbai Jodi Chart](https://sattamatkaresult.online/jodi-chart/worli-mumbai/): Weekly Mon–Sun 2-digit pair table.
-- [Delhi Bazar Jodi Chart](https://sattamatkaresult.online/jodi-chart/delhi-bazar/): Weekly Mon–Sun 2-digit pair table.
-- [Rajdhani Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/rajdhani-day/): Weekly Mon–Sat 2-digit pair table (2013–2026).
-- [Main Bazar Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/main-bazar-night/): Weekly Mon–Sun 2-digit pair table.
+- [MH13 MAIN BAZAR Jodi Chart](https://sattamatkaresult.online/jodi-chart/mh13-main-bazar/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Kalyan Morning Jodi Chart](https://sattamatkaresult.online/jodi-chart/kalyan-morning/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Milan Morning Jodi Chart](https://sattamatkaresult.online/jodi-chart/milan-morning/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Sridevi Jodi Chart](https://sattamatkaresult.online/jodi-chart/sridevi/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Madhuri Jodi Chart](https://sattamatkaresult.online/jodi-chart/madhuri/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Sridevi Morning Jodi Chart](https://sattamatkaresult.online/jodi-chart/sridevi-morning/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Maharani Jodi Chart](https://sattamatkaresult.online/jodi-chart/maharani/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Karnataka Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/karnataka-day/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Time Bazar Morning Jodi Chart](https://sattamatkaresult.online/jodi-chart/time-bazar-morning/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Time Bazar Jodi Chart](https://sattamatkaresult.online/jodi-chart/time-bazar/): Weekly 2027 Mon–Sat 2-digit pair table.
+- [Tara Mumbai Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/tara-mumbai-day/): Weekly 2027 Mon–Sat 2-digit pair table.
+- [Prabhat Jodi Chart](https://sattamatkaresult.online/jodi-chart/prabhat/): Weekly 2027 Mon–Sat 2-digit pair table.
+- [Time Bazar Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/time-bazar-day/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Milan Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/milan-day/): Weekly 2027 Mon–Sat 2-digit pair table.
+- [Main Bazar Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/main-bazar-day/): Weekly 2027 Mon–Sat 2-digit pair table.
+- [Kalyan Jodi Chart](https://sattamatkaresult.online/jodi-chart/kalyan/): Weekly 2027 Mon–Sat 2-digit pair table.
+- [Sridevi Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/sridevi-night/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Madhuri Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/madhuri-night/): Weekly 2027 Mon–Sat 2-digit pair table.
+- [Night Time Bazar Jodi Chart](https://sattamatkaresult.online/jodi-chart/night-time-bazar/): Weekly 2027 Mon–Sat 2-digit pair table.
+- [Tara Mumbai Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/tara-mumbai-night/): Weekly 2027 Mon–Fri 2-digit pair table.
+- [Milan Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/milan-night/): Weekly 2027 Mon–Sat 2-digit pair table.
+- [Rajdhani Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/rajdhani-night/): Weekly 2027 Mon–Fri 2-digit pair table.
+- [Kalyan Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/kalyan-night/): Weekly 2027 Mon–Fri 2-digit pair table.
+- [Maharani Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/maharani-day/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Bombay Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/bombay-day/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Main Bazar Jodi Chart](https://sattamatkaresult.online/jodi-chart/main-bazar/): Weekly 2027 Mon–Fri 2-digit pair table.
+- [Supreme Morning Jodi Chart](https://sattamatkaresult.online/jodi-chart/supreme-morning/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Sridevi Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/sridevi-day/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Madhur Morning Jodi Chart](https://sattamatkaresult.online/jodi-chart/madhur-morning/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Madhur Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/madhur-day/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Madhur Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/madhur-night/): Weekly 2027 Mon–Sat 2-digit pair table.
+- [Old Main Mumbai Jodi Chart](https://sattamatkaresult.online/jodi-chart/old-main-mumbai/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Ratan Khatri Jodi Chart](https://sattamatkaresult.online/jodi-chart/ratan-khatri/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Maharani Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/maharani-night/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Bombay Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/bombay-night/): Weekly 2027 Mon–Fri 2-digit pair table.
+- [Padmavathi Jodi Chart](https://sattamatkaresult.online/jodi-chart/padmavathi/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Supreme Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/supreme-day/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Supreme Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/supreme-night/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Worli Mumbai Jodi Chart](https://sattamatkaresult.online/jodi-chart/worli-mumbai/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Delhi Bazar Jodi Chart](https://sattamatkaresult.online/jodi-chart/delhi-bazar/): Weekly 2027 Mon–Sun 2-digit pair table.
+- [Rajdhani Day Jodi Chart](https://sattamatkaresult.online/jodi-chart/rajdhani-day/): Weekly 2027 Mon–Sat 2-digit pair table.
+- [Main Bazar Night Jodi Chart](https://sattamatkaresult.online/jodi-chart/main-bazar-night/): Weekly 2027 Mon–Sun 2-digit pair table.
 
-## All 42 Panel Chart Archives
-- [MH13 MAIN BAZAR Panel Chart](https://sattamatkaresult.online/panel-chart/mh13-main-bazar/): Weekly Mon–Sun 3-digit Open/Close Patti table (2026–2026).
-- [Kalyan Morning Panel Chart](https://sattamatkaresult.online/panel-chart/kalyan-morning/): Weekly Mon–Sun 3-digit Open/Close Patti table.
-- [Milan Morning Panel Chart](https://sattamatkaresult.online/panel-chart/milan-morning/): Weekly Mon–Sun 3-digit Open/Close Patti table (2019–2026).
-- [Sridevi Panel Chart](https://sattamatkaresult.online/panel-chart/sridevi/): Weekly Mon–Sun 3-digit Open/Close Patti table (2018–2026).
-- [Madhuri Panel Chart](https://sattamatkaresult.online/panel-chart/madhuri/): Weekly Mon–Sun 3-digit Open/Close Patti table (2018–2026).
-- [Sridevi Morning Panel Chart](https://sattamatkaresult.online/panel-chart/sridevi-morning/): Weekly Mon–Sun 3-digit Open/Close Patti table (2020–2026).
-- [Maharani Panel Chart](https://sattamatkaresult.online/panel-chart/maharani/): Weekly Mon–Sun 3-digit Open/Close Patti table.
-- [Karnataka Day Panel Chart](https://sattamatkaresult.online/panel-chart/karnataka-day/): Weekly Mon–Sun 3-digit Open/Close Patti table.
-- [Time Bazar Morning Panel Chart](https://sattamatkaresult.online/panel-chart/time-bazar-morning/): Weekly Mon–Sun 3-digit Open/Close Patti table.
-- [Time Bazar Panel Chart](https://sattamatkaresult.online/panel-chart/time-bazar/): Weekly Mon–Sat 3-digit Open/Close Patti table (2017–2026).
-- [Tara Mumbai Day Panel Chart](https://sattamatkaresult.online/panel-chart/tara-mumbai-day/): Weekly Mon–Sat 3-digit Open/Close Patti table (2019–2026).
-- [Prabhat Panel Chart](https://sattamatkaresult.online/panel-chart/prabhat/): Weekly Mon–Sat 3-digit Open/Close Patti table.
-- [Time Bazar Day Panel Chart](https://sattamatkaresult.online/panel-chart/time-bazar-day/): Weekly Mon–Sun 3-digit Open/Close Patti table.
-- [Milan Day Panel Chart](https://sattamatkaresult.online/panel-chart/milan-day/): Weekly Mon–Sat 3-digit Open/Close Patti table (2018–2026).
-- [Main Bazar Day Panel Chart](https://sattamatkaresult.online/panel-chart/main-bazar-day/): Weekly Mon–Sat 3-digit Open/Close Patti table.
-- [Kalyan Panel Chart](https://sattamatkaresult.online/panel-chart/kalyan/): Weekly Mon–Sat 3-digit Open/Close Patti table (2012–2026).
-- [Sridevi Night Panel Chart](https://sattamatkaresult.online/panel-chart/sridevi-night/): Weekly Mon–Sun 3-digit Open/Close Patti table (2019–2026).
-- [Madhuri Night Panel Chart](https://sattamatkaresult.online/panel-chart/madhuri-night/): Weekly Mon–Sat 3-digit Open/Close Patti table (2018–2026).
-- [Night Time Bazar Panel Chart](https://sattamatkaresult.online/panel-chart/night-time-bazar/): Weekly Mon–Sat 3-digit Open/Close Patti table (2018–2026).
-- [Tara Mumbai Night Panel Chart](https://sattamatkaresult.online/panel-chart/tara-mumbai-night/): Weekly Mon–Fri 3-digit Open/Close Patti table (2017–2026).
-- [Milan Night Panel Chart](https://sattamatkaresult.online/panel-chart/milan-night/): Weekly Mon–Sat 3-digit Open/Close Patti table (2018–2026).
-- [Rajdhani Night Panel Chart](https://sattamatkaresult.online/panel-chart/rajdhani-night/): Weekly Mon–Fri 3-digit Open/Close Patti table (2016–2026).
-- [Kalyan Night Panel Chart](https://sattamatkaresult.online/panel-chart/kalyan-night/): Weekly Mon–Fri 3-digit Open/Close Patti table (2019–2026).
-- [Maharani Day Panel Chart](https://sattamatkaresult.online/panel-chart/maharani-day/): Weekly Mon–Sun 3-digit Open/Close Patti table.
-- [Bombay Day Panel Chart](https://sattamatkaresult.online/panel-chart/bombay-day/): Weekly Mon–Sun 3-digit Open/Close Patti table.
-- [Main Bazar Panel Chart](https://sattamatkaresult.online/panel-chart/main-bazar/): Weekly Mon–Fri 3-digit Open/Close Patti table (2015–2026).
-- [Supreme Morning Panel Chart](https://sattamatkaresult.online/panel-chart/supreme-morning/): Weekly Mon–Sun 3-digit Open/Close Patti table.
-- [Sridevi Day Panel Chart](https://sattamatkaresult.online/panel-chart/sridevi-day/): Weekly Mon–Sun 3-digit Open/Close Patti table (2021–2026).
-- [Madhur Morning Panel Chart](https://sattamatkaresult.online/panel-chart/madhur-morning/): Weekly Mon–Sun 3-digit Open/Close Patti table.
-- [Madhur Day Panel Chart](https://sattamatkaresult.online/panel-chart/madhur-day/): Weekly Mon–Sun 3-digit Open/Close Patti table (2018–2026).
-- [Madhur Night Panel Chart](https://sattamatkaresult.online/panel-chart/madhur-night/): Weekly Mon–Sat 3-digit Open/Close Patti table.
-- [Old Main Mumbai Panel Chart](https://sattamatkaresult.online/panel-chart/old-main-mumbai/): Weekly Mon–Sun 3-digit Open/Close Patti table.
-- [Ratan Khatri Panel Chart](https://sattamatkaresult.online/panel-chart/ratan-khatri/): Weekly Mon–Sun 3-digit Open/Close Patti table.
-- [Maharani Night Panel Chart](https://sattamatkaresult.online/panel-chart/maharani-night/): Weekly Mon–Sun 3-digit Open/Close Patti table.
-- [Bombay Night Panel Chart](https://sattamatkaresult.online/panel-chart/bombay-night/): Weekly Mon–Fri 3-digit Open/Close Patti table.
-- [Padmavathi Panel Chart](https://sattamatkaresult.online/panel-chart/padmavathi/): Weekly Mon–Sun 3-digit Open/Close Patti table.
-- [Supreme Day Panel Chart](https://sattamatkaresult.online/panel-chart/supreme-day/): Weekly Mon–Sun 3-digit Open/Close Patti table.
-- [Supreme Night Panel Chart](https://sattamatkaresult.online/panel-chart/supreme-night/): Weekly Mon–Sun 3-digit Open/Close Patti table.
-- [Worli Mumbai Panel Chart](https://sattamatkaresult.online/panel-chart/worli-mumbai/): Weekly Mon–Sun 3-digit Open/Close Patti table.
-- [Delhi Bazar Panel Chart](https://sattamatkaresult.online/panel-chart/delhi-bazar/): Weekly Mon–Sun 3-digit Open/Close Patti table.
-- [Rajdhani Day Panel Chart](https://sattamatkaresult.online/panel-chart/rajdhani-day/): Weekly Mon–Sat 3-digit Open/Close Patti table (2013–2026).
-- [Main Bazar Night Panel Chart](https://sattamatkaresult.online/panel-chart/main-bazar-night/): Weekly Mon–Sun 3-digit Open/Close Patti table.
+## All 42 Live Result & Panel Chart Archives (Canonical Market Pages)
+- [MH13 MAIN BAZAR Result & Panel Chart](https://sattamatkaresult.online/panel-chart/mh13-main-bazar/): Live result (04:00 PM – 06:00 PM IST, 8:00 PM Lottery) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Kalyan Morning Result & Panel Chart](https://sattamatkaresult.online/panel-chart/kalyan-morning/): Live result (11:59 AM – 12:59 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Milan Morning Result & Panel Chart](https://sattamatkaresult.online/panel-chart/milan-morning/): Live result (10:30 AM – 11:30 AM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Sridevi Result & Panel Chart](https://sattamatkaresult.online/panel-chart/sridevi/): Live result (11:35 AM – 12:35 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Madhuri Result & Panel Chart](https://sattamatkaresult.online/panel-chart/madhuri/): Live result (11:45 AM – 12:45 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Sridevi Morning Result & Panel Chart](https://sattamatkaresult.online/panel-chart/sridevi-morning/): Live result (10:10 AM – 11:10 AM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Maharani Result & Panel Chart](https://sattamatkaresult.online/panel-chart/maharani/): Live result (12:15 PM – 2:15 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Karnataka Day Result & Panel Chart](https://sattamatkaresult.online/panel-chart/karnataka-day/): Live result (10:00 AM – 11:00 AM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Time Bazar Morning Result & Panel Chart](https://sattamatkaresult.online/panel-chart/time-bazar-morning/): Live result (11:10 AM – 12:10 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Time Bazar Result & Panel Chart](https://sattamatkaresult.online/panel-chart/time-bazar/): Live result (1:05 PM – 2:05 PM IST) & weekly 2027 Mon–Sat 3-digit Open/Close Patti table.
+- [Tara Mumbai Day Result & Panel Chart](https://sattamatkaresult.online/panel-chart/tara-mumbai-day/): Live result (1:35 PM – 3:00 PM IST) & weekly 2027 Mon–Sat 3-digit Open/Close Patti table.
+- [Prabhat Result & Panel Chart](https://sattamatkaresult.online/panel-chart/prabhat/): Live result (1:25 PM – 3:05 PM IST) & weekly 2027 Mon–Sat 3-digit Open/Close Patti table.
+- [Time Bazar Day Result & Panel Chart](https://sattamatkaresult.online/panel-chart/time-bazar-day/): Live result (2:45 PM – 4:45 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Milan Day Result & Panel Chart](https://sattamatkaresult.online/panel-chart/milan-day/): Live result (3:05 PM – 5:05 PM IST) & weekly 2027 Mon–Sat 3-digit Open/Close Patti table.
+- [Main Bazar Day Result & Panel Chart](https://sattamatkaresult.online/panel-chart/main-bazar-day/): Live result (3:35 PM – 5:35 PM IST) & weekly 2027 Mon–Sat 3-digit Open/Close Patti table.
+- [Kalyan Result & Panel Chart](https://sattamatkaresult.online/panel-chart/kalyan/): Live result (3:45 PM – 5:45 PM IST) & weekly 2027 Mon–Sat 3-digit Open/Close Patti table.
+- [Sridevi Night Result & Panel Chart](https://sattamatkaresult.online/panel-chart/sridevi-night/): Live result (7:15 PM – 8:15 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Madhuri Night Result & Panel Chart](https://sattamatkaresult.online/panel-chart/madhuri-night/): Live result (6:45 PM – 7:45 PM IST) & weekly 2027 Mon–Sat 3-digit Open/Close Patti table.
+- [Night Time Bazar Result & Panel Chart](https://sattamatkaresult.online/panel-chart/night-time-bazar/): Live result (8:45 PM – 10:45 PM IST) & weekly 2027 Mon–Sat 3-digit Open/Close Patti table.
+- [Tara Mumbai Night Result & Panel Chart](https://sattamatkaresult.online/panel-chart/tara-mumbai-night/): Live result (8:30 PM – 10:30 PM IST) & weekly 2027 Mon–Fri 3-digit Open/Close Patti table.
+- [Milan Night Result & Panel Chart](https://sattamatkaresult.online/panel-chart/milan-night/): Live result (9:05 PM – 11:05 PM IST) & weekly 2027 Mon–Sat 3-digit Open/Close Patti table.
+- [Rajdhani Night Result & Panel Chart](https://sattamatkaresult.online/panel-chart/rajdhani-night/): Live result (9:35 PM – 11:45 PM IST) & weekly 2027 Mon–Fri 3-digit Open/Close Patti table.
+- [Kalyan Night Result & Panel Chart](https://sattamatkaresult.online/panel-chart/kalyan-night/): Live result (9:40 PM – 11:40 PM IST) & weekly 2027 Mon–Fri 3-digit Open/Close Patti table.
+- [Maharani Day Result & Panel Chart](https://sattamatkaresult.online/panel-chart/maharani-day/): Live result (5:15 PM – 7:15 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Bombay Day Result & Panel Chart](https://sattamatkaresult.online/panel-chart/bombay-day/): Live result (1:50 PM – 2:50 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Main Bazar Result & Panel Chart](https://sattamatkaresult.online/panel-chart/main-bazar/): Live result (10:00 PM – 12:10 AM IST) & weekly 2027 Mon–Fri 3-digit Open/Close Patti table.
+- [Supreme Morning Result & Panel Chart](https://sattamatkaresult.online/panel-chart/supreme-morning/): Live result (1:35 PM – 2:35 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Sridevi Day Result & Panel Chart](https://sattamatkaresult.online/panel-chart/sridevi-day/): Live result (1:35 PM – 2:35 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Madhur Morning Result & Panel Chart](https://sattamatkaresult.online/panel-chart/madhur-morning/): Live result (11:30 AM – 12:30 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Madhur Day Result & Panel Chart](https://sattamatkaresult.online/panel-chart/madhur-day/): Live result (1:30 PM – 2:30 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Madhur Night Result & Panel Chart](https://sattamatkaresult.online/panel-chart/madhur-night/): Live result (8:30 PM – 10:30 PM IST) & weekly 2027 Mon–Sat 3-digit Open/Close Patti table.
+- [Old Main Mumbai Result & Panel Chart](https://sattamatkaresult.online/panel-chart/old-main-mumbai/): Live result (9:35 PM – 11:35 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Ratan Khatri Result & Panel Chart](https://sattamatkaresult.online/panel-chart/ratan-khatri/): Live result (9:40 PM – 11:40 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Maharani Night Result & Panel Chart](https://sattamatkaresult.online/panel-chart/maharani-night/): Live result (10:15 PM – 12:15 AM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Bombay Night Result & Panel Chart](https://sattamatkaresult.online/panel-chart/bombay-night/): Live result (9:35 PM – 12:05 AM IST) & weekly 2027 Mon–Fri 3-digit Open/Close Patti table.
+- [Padmavathi Result & Panel Chart](https://sattamatkaresult.online/panel-chart/padmavathi/): Live result (11:40 AM – 12:40 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Supreme Day Result & Panel Chart](https://sattamatkaresult.online/panel-chart/supreme-day/): Live result (3:35 PM – 5:35 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Supreme Night Result & Panel Chart](https://sattamatkaresult.online/panel-chart/supreme-night/): Live result (8:45 PM – 10:45 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Worli Mumbai Result & Panel Chart](https://sattamatkaresult.online/panel-chart/worli-mumbai/): Live result (9:15 PM – 11:10 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Delhi Bazar Result & Panel Chart](https://sattamatkaresult.online/panel-chart/delhi-bazar/): Live result (8:10 PM – 9:10 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
+- [Rajdhani Day Result & Panel Chart](https://sattamatkaresult.online/panel-chart/rajdhani-day/): Live result (3:15 PM – 5:15 PM IST) & weekly 2027 Mon–Sat 3-digit Open/Close Patti table.
+- [Main Bazar Night Result & Panel Chart](https://sattamatkaresult.online/panel-chart/main-bazar-night/): Live result (7:00 PM – 8:00 PM IST) & weekly 2027 Mon–Sun 3-digit Open/Close Patti table.
 
 ## Policy, Services & Contact
 - [About](https://sattamatkaresult.online/about/): Platform standards, data verification & corrections policy.
@@ -162,4 +118,4 @@
 - [Terms](https://sattamatkaresult.online/terms/): Terms of use.
 - [Telegram Updates Channel](https://t.me/dpboss_sattaresult_kalyanresult): Automated morning digest and declared result alerts.
 - [WhatsApp Contact](https://wa.me/917735966513): Direct support and market corrections (+91 77359 66513).
-- [XML Sitemap](https://sattamatkaresult.online/sitemap-index.xml): Canonical sitemap index listing all 147 active URLs.
+- [XML Sitemap](https://sattamatkaresult.online/sitemap-index.xml): Canonical sitemap index listing all 105 active URLs.

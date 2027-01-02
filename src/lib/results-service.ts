@@ -347,24 +347,28 @@ export async function getLiveResultsPayload(
 
   if (options?.maxWaitMs && options.maxWaitMs > 0) {
     if (waitUntil) waitUntil(inflightRefresh);
+    // Non-blocking SWR: serve last-verified cached payload immediately for HTML SSR
+    // while refreshing upstream in the background so TTFB stays fast.
+    if (fallbackData) {
+      const lastSyncMs = fallbackData.payload.lastSync
+        ? Date.parse(fallbackData.payload.lastSync)
+        : NaN;
+      const isStale = !Number.isFinite(lastSyncMs) || Date.now() - lastSyncMs > 10 * 60_000;
+      return {
+        payload: {
+          ...fallbackData.payload,
+          checkedAt: new Date().toISOString(),
+          stale: isStale,
+        },
+        cacheHit: true,
+      };
+    }
     const raceWinner = await Promise.race<ApiPayload | 'timeout'>([
       inflightRefresh,
       new Promise<'timeout'>((resolve) => setTimeout(() => resolve('timeout'), options.maxWaitMs)),
     ]);
 
     if (raceWinner === 'timeout') {
-      // Never delay HTML TTFB beyond maxWaitMs; return last-verified fallback marked stale if available
-      if (fallbackData) {
-        return {
-          payload: {
-            ...fallbackData.payload,
-            checkedAt: new Date().toISOString(),
-            source: 'cached-fallback',
-            stale: true,
-          },
-          cacheHit: false,
-        };
-      }
       return { payload: null, cacheHit: false };
     }
 

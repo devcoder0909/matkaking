@@ -257,7 +257,7 @@ const kmMeta = catalogList.find(m => m.slug === 'kalyan-morning');
 assert.ok(formatTelegramMessage(kalyanMorningClosed, kmMeta, '2026-11-28T07:32:00.000Z').includes('459 - 80 - 460'));
 const kmMarkup = buildTelegramReplyMarkup(kalyanMorningClosed, kmMeta);
 assert.strictEqual(kmMarkup.inline_keyboard.length, 2);
-assert.ok(kmMarkup.inline_keyboard[0][0].url.includes('/kalyan-morning-result/'));
+assert.ok(kmMarkup.inline_keyboard[0][0].url.includes('/panel-chart/kalyan-morning/'));
 
 assert.strictEqual(isTelegramCronWindow('2026-11-28T04:30:00.000Z'), true, '10:00 AM IST is inside Telegram cron window');
 assert.strictEqual(isTelegramCronWindow('2026-11-28T10:30:00.000Z'), false, '04:00 PM IST is outside morning Telegram cron window');

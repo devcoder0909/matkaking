@@ -14,7 +14,7 @@ export function buildManualHomeCardHtml(config: ManualMarketConfig): string {
   const liveClass = config.status === 'live' ? ' rc--live' : '';
   const statusDot =
     config.status === 'live' ? '<span class="status-dot" aria-hidden="true"></span>' : '';
-  return `<article class="rc rc--featured${liveClass}" data-market="${esc(config.slug)}" data-category="day" data-search="${esc(config.name.toLowerCase())}" data-manual="true"><div class="rc-head"><div class="rc-title-col"><div class="rc-name-row"><a class="rc-name" href="/${esc(config.slug)}-result/">${esc(config.name)}</a><span class="rc-feat-badge">FEATURED</span></div><span class="rc-time">${esc(config.openTimeDisplay)} – ${esc(config.closeTimeDisplay)}</span></div><span class="status-indicator" data-sm="${esc(config.slug)}" data-status="${esc(config.status)}">${statusDot}<span class="status-text">${statusLabel}</span></span></div><div class="rc-body"><a class="rc-num" href="/${esc(config.slug)}-result/" data-rv="${esc(config.slug)}" aria-live="polite"><span class="res-open">${esc(config.open)}</span><span>-</span><span class="res-jodi">${esc(config.jodi)}</span><span>-</span><span class="res-close">${esc(config.close)}</span></a><div class="rc-chips"><a class="rc-chip" href="/jodi-chart/${esc(config.slug)}/">Jodi</a><a class="rc-chip" href="/panel-chart/${esc(config.slug)}/">Panel</a></div></div></article>`;
+  return `<article class="rc rc--featured${liveClass}" data-market="${esc(config.slug)}" data-category="day" data-search="${esc(config.name.toLowerCase())}" data-manual="true"><div class="rc-head"><div class="rc-title-col"><div class="rc-name-row"><a class="rc-name" href="/panel-chart/${esc(config.slug)}/">${esc(config.name)}</a><span class="rc-feat-badge">FEATURED</span></div><span class="rc-time">${esc(config.openTimeDisplay)} – ${esc(config.closeTimeDisplay)}</span></div><span class="status-indicator" data-sm="${esc(config.slug)}" data-status="${esc(config.status)}">${statusDot}<span class="status-text">${statusLabel}</span></span></div><div class="rc-body"><a class="rc-num" href="/panel-chart/${esc(config.slug)}/" data-rv="${esc(config.slug)}" aria-live="polite"><span class="res-open">${esc(config.open)}</span><span>-</span><span class="res-jodi">${esc(config.jodi)}</span><span>-</span><span class="res-close">${esc(config.close)}</span></a><div class="rc-chips"><a class="rc-chip" href="/jodi-chart/${esc(config.slug)}/">Jodi</a><a class="rc-chip" href="/panel-chart/${esc(config.slug)}/">Panel</a></div></div></article>`;
 }
 
 export function renderManualAdminPage(slug: string, marketName: string): string {
@@ -125,9 +125,8 @@ export function renderManualAdminPage(slug: string, marketName: string): string 
         <span class="top-badge">MANUAL</span>
       </div>
       <div class="links">
-        <a href="/${esc(slug)}-result/">Market Page</a>
         <a href="/jodi-chart/${esc(slug)}/">Jodi Chart</a>
-        <a href="/panel-chart/${esc(slug)}/">Panel Chart</a>
+        <a href="/panel-chart/${esc(slug)}/">Result &amp; Panel</a>
         <a href="/">Homepage</a>
         <button id="lockBtn" type="button" class="btn-link hidden">Lock</button>
       </div>

@@ -17,7 +17,7 @@ const DEFAULT_CHART_ORIGINS = [
   'https://dpbosssattamatka.com',
 ];
 
-const CHART_TTL_SECONDS = 120; // 2m internal PoP cache with background SWR refresh (under Worker subrequest limits)
+const CHART_TTL_SECONDS = 600; // 10m internal PoP cache with non-blocking SWR refresh (historical archives)
 const CHART_FALLBACK_SECONDS = 86400; // 24h fallback
 const CHART_TIMEOUT_MS = 3800;
 const LONG_CHART_RECENT_ROWS = 208; // ~4 latest years of weekly rows for fast default view
@@ -622,23 +622,26 @@ export async function getNativeChartHtml(
 
   if (maxWaitMs && maxWaitMs > 0) {
     if (waitUntil) waitUntil(inflight);
+    // Non-blocking SWR: when a valid cached fallback exists, serve it immediately
+    // while refreshing in the background so cold-cache chart requests never stall TTFB.
+    if (fallbackData) {
+      return { ...fallbackData, cached: true, available: true };
+    }
     const winner = await Promise.race<ChartResponse | 'timeout'>([
       inflight,
       new Promise<'timeout'>((resolve) => setTimeout(() => resolve('timeout'), maxWaitMs)),
     ]);
     if (winner === 'timeout') {
-      return fallbackData
-        ? { ...fallbackData, cached: true, available: true }
-        : {
-            html: '',
-            cached: false,
-            available: false,
-            hasMoreArchive: false,
-            isFull: full,
-            totalRows: 0,
-            shownRows: 0,
-            daysCount: 6,
-          };
+      return {
+        html: '',
+        cached: false,
+        available: false,
+        hasMoreArchive: false,
+        isFull: full,
+        totalRows: 0,
+        shownRows: 0,
+        daysCount: 6,
+      };
     }
     return winner;
   }

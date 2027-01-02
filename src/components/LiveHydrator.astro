@@ -106,7 +106,7 @@ const { singleMarketSlug = '' } = Astro.props;
           titleCol.className = 'rc-title-col';
           var nameLink = document.createElement('a');
           nameLink.className = 'rc-name';
-          nameLink.href = '/' + it.slug + '-result/';
+          nameLink.href = '/panel-chart/' + it.slug + '/';
           nameLink.textContent = it.name || it.market;
           titleCol.appendChild(nameLink);
           head.appendChild(titleCol);
@@ -123,7 +123,7 @@ const { singleMarketSlug = '' } = Astro.props;
           body.className = 'rc-body';
           var numLink = document.createElement('a');
           numLink.className = 'rc-num';
-          numLink.href = '/' + it.slug + '-result/';
+          numLink.href = '/panel-chart/' + it.slug + '/';
           numLink.setAttribute('data-rv', it.slug);
           numLink.innerHTML =
             '<span class="res-open"></span><span>-</span><span class="res-jodi"></span><span>-</span><span class="res-close"></span>';
@@ -233,7 +233,7 @@ const { singleMarketSlug = '' } = Astro.props;
                 var entry = data.luckyNumber.finalAnk[fa];
                 var a = document.createElement('a');
                 a.className = 'final-ank-item';
-                a.href = entry.slug ? '/' + entry.slug + '-result/' : '/matka-guessing/';
+                a.href = entry.slug ? '/panel-chart/' + entry.slug + '/' : '/matka-guessing/';
                 var sName = document.createElement('span');
                 sName.textContent = entry.market;
                 var sDash = document.createElement('span');
@@ -260,7 +260,7 @@ const { singleMarketSlug = '' } = Astro.props;
               var tdM = document.createElement('td');
               if (row.slug) {
                 var aM = document.createElement('a');
-                aM.href = '/' + row.slug + '-result/';
+                aM.href = '/panel-chart/' + row.slug + '/';
                 var stM = document.createElement('strong');
                 stM.textContent = row.market;
                 aM.appendChild(stM);
@@ -279,7 +279,7 @@ const { singleMarketSlug = '' } = Astro.props;
               var tdR = document.createElement('td');
               if (row.slug) {
                 var aR = document.createElement('a');
-                aR.href = '/' + row.slug + '-result/';
+                aR.href = '/panel-chart/' + row.slug + '/';
                 aR.textContent = 'Live';
                 tdR.appendChild(aR);
               } else {

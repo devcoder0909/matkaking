@@ -1,0 +1,206 @@
+{
+  "summary": {
+    "health_score": 87,
+    "score_basis": "Measured categories only (90% weight); Performance (CWV) field data not measured (google_auth Tier -1)",
+    "business_type": "Live Results & Historical Charts Publisher",
+    "audit_date": "2027-01-02",
+    "total_active_urls": 147,
+    "top_findings": [
+      "Cold-cache cfWorker TTFB spikes (1,041ms on /, 2,257-5,626ms on 18 chart/result routes) throttle Googlebot crawl rate — fixed locally via non-blocking SWR",
+      "Post-prune pacing: 569 -> 147 URLs pruned 2026-12-28 plus 3 new URLs launched 2026-12-30/31; 1-3 weeks typical for indexing",
+      "Sitemap lastmod_identical_share is 0.9116 live (0.864 local after pinning 4 market hubs in static-lastmod.json)",
+      "Performance (CWV) field data and Moz/Bing backlink metrics unavailable (no API credentials configured)",
+      "mh13-main-bazar pages have 6-8 inbound links vs 146 for catalog markets (still depth=1)"
+    ],
+    "quick_wins": [
+      "Approve push/deploy of verified SWR cache fixes in chart-service.ts, results-service.ts, worker.ts, and static-lastmod.json",
+      "Re-run 147-URL latency sweep + submit-indexnow.mjs after deploy",
+      "Paste exact GSC 'Discovered - currently not indexed' URL list for per-URL inspection",
+      "Request indexing in GSC for /golden-ank/, /final-ank/, /mh13-main-bazar-result/, and /satta-matka-app-development/",
+      "Enable observability.traces.enabled: true in wrangler.jsonc"
+    ]
+  },
+  "categories": [
+    {
+      "name": "Technical SEO",
+      "score": 84,
+      "what_works": [
+        "147/147 live URLs return HTTP 200 with 0 broken links and 84/84 SSR chart tables",
+        "153 retired slugs return 410 Gone cleanly",
+        "TLSv1.3 (54d left), 1-hop 301 HTTP->HTTPS and www->apex, full security headers"
+      ],
+      "findings": [
+        {
+          "title": "Cold-cache cfWorker TTFB spikes (1.0s-5.6s)",
+          "severity": "High",
+          "description": "Pre-fix live sweep showed p50=678ms, p90=1,659ms, max=5,626ms (18 URLs >=1.5s) while warm hits took 20-97ms.",
+          "recommendation": "Deploy local non-blocking SWR fixes in src/lib/chart-service.ts (CHART_TTL_SECONDS=600) and src/lib/results-service.ts."
+        },
+        {
+          "title": "Uniform sitemap <lastmod> share (91.2% live / 86.4% local)",
+          "severity": "Low",
+          "description": "134/147 live URLs share 2026-12-31 because dynamic routes fall back to build-time todayIstDate.",
+          "recommendation": "Pinned 4 market hub dirs to 2026-12-28 locally; consider omitting <lastmod> or serving real update dates dynamically for the 126 live-SSR URLs."
+        },
+        {
+          "title": "CSP allows unsafe-inline",
+          "severity": "Low",
+          "description": "transport_check.py reported csp-weak (1 Low, 0 Critical/High/Medium).",
+          "recommendation": "Backlog nonce/hash migration if strict CSP hardening is prioritized."
+        },
+        {
+          "title": "Worker traces not explicitly enabled",
+          "severity": "Info",
+          "description": "wrangler.jsonc has observability.enabled=true without observability.traces.enabled=true.",
+          "recommendation": "Add traces.enabled=true in wrangler.jsonc to profile Googlebot TTFB."
+        }
+      ]
+    },
+    {
+      "name": "Content Quality",
+      "score": 78,
+      "what_works": [
+        "Deep pillar guides (/ 3,764w, /satta-matka-app-development/ 3,374w, /matka-guessing/ 1,195w, /golden-ank/ 990w, /final-ank/ 795w)",
+        "Real-data SSR .chart-stats-bar differentiates all 84 chart pages",
+        "Healthy 5-gram template overlap (jodi 16.2% avg, panel 15.8% avg, result 11.0% avg)"
+      ],
+      "findings": [
+        {
+          "title": "Limited off-site E-E-A-T and editorial authority signals",
+          "severity": "Medium",
+          "description": "Legal pages are 194-209w (normal) and site authority cannot be quantified without Moz/Bing keys.",
+          "recommendation": "Earn genuine community mentions and direct links to pillar guides and top market charts."
+        }
+      ]
+    },
+    {
+      "name": "On-Page SEO",
+      "score": 96,
+      "what_works": [
+        "page_checks.py passed 47/47 checks on /",
+        "All 147 pages pass title <=60, decoded meta description 120-158, 1 H1, self-canonical, 0 duplicates, maxDepth=1, 0 orphans"
+      ],
+      "findings": [
+        {
+          "title": "Lower internal link count on mh13-main-bazar pages",
+          "severity": "Low",
+          "description": "mh13-main-bazar result/chart pages have 6-8 inbound links vs 146 for catalog markets (still depth=1).",
+          "recommendation": "Optionally add contextual links from hub/guide pages without cluttering layout."
+        },
+        {
+          "title": "Footer-only internal linking to /satta-matka-app-development/",
+          "severity": "Info",
+          "description": "Intentional per user preference (no promo in header/homepage): 146 footer inbound links, 0 <main> inbound links.",
+          "recommendation": "Keep as-is unless user wants contextual links from guide pages."
+        }
+      ]
+    },
+    {
+      "name": "Schema / Structured Data",
+      "score": 92,
+      "what_works": [
+        "0 invalid JSON-LD blocks across 147 pages",
+        "Valid Dataset + BreadcrumbList on charts & /golden-ank/, Service + AggregateOffer on /satta-matka-app-development/",
+        "0 SoftwareApplication schema on chart pages"
+      ],
+      "findings": [
+        {
+          "title": "Pre-existing FAQPage on 140 pages",
+          "severity": "Info",
+          "description": "Google retired FAQ rich results for all sites on May 7, 2026.",
+          "recommendation": "Do not remove existing markup and do not add new FAQPage for SERP benefit."
+        }
+      ]
+    },
+    {
+      "name": "Performance (CWV)",
+      "score": null,
+      "what_works": [
+        "All HTML payloads well under Googlebot 2MB cap (avg 97.6 KB, homepage 200 KB, charts 170-195 KB)"
+      ],
+      "findings": [
+        {
+          "title": "Field CWV data not measured",
+          "severity": "Info",
+          "description": "google_auth.py is Tier -1 (no PSI/CrUX API key configured).",
+          "recommendation": "Configure GOOGLE_API_KEY to collect real CrUX p75 LCP/INP/CLS."
+        },
+        {
+          "title": "Duplicated inline CSS (~43.9 KB avg / 45% of HTML)",
+          "severity": "Medium",
+          "description": "inlineStylesheets: 'always' embeds full CSS in every HTML page.",
+          "recommendation": "Benchmark inlineStylesheets: 'auto' with PSI before changing."
+        }
+      ]
+    },
+    {
+      "name": "AI Search Readiness",
+      "score": 90,
+      "what_works": [
+        "agentic_check.py P0 2 pass / 1 info, P1 4 pass / 1 info",
+        "llms.txt has exact 147/147 parity with sitemap-0.xml",
+        "robots.txt declares Content-Signal: search=yes, ai-input=yes, ai-train=no"
+      ],
+      "findings": [
+        {
+          "title": "Lighthouse Agentic Browsing fraction not measured",
+          "severity": "Info",
+          "description": "render_page.py used raw HTML mode (Chromium not invoked).",
+          "recommendation": "Run /seo agentic lighthouse separately if needed."
+        }
+      ]
+    },
+    {
+      "name": "Images",
+      "score": 92,
+      "what_works": [
+        "0 missing alt attributes across 147 pages",
+        "7 self-hosted WebP screenshots compressed to 110 KB total"
+      ],
+      "findings": []
+    }
+  ],
+  "action_plan": {
+    "phases": [
+      {
+        "name": "Phase 1: Critical Fixes",
+        "timeframe": "Week 1",
+        "items": [
+          "Deploy local SWR TTFB fixes (chart-service.ts, results-service.ts, worker.ts, static-lastmod.json)",
+          "Inspect exact GSC 'Discovered - currently not indexed' URL list",
+          "Request indexing in GSC for key new/updated pages + run submit-indexnow.mjs after deploy"
+        ]
+      },
+      {
+        "name": "Phase 2: High-Impact Improvements",
+        "timeframe": "Weeks 2-3",
+        "items": [
+          "Enable observability.traces.enabled: true in wrangler.jsonc",
+          "Decide <lastmod> strategy for the 126 live-SSR chart/result URLs",
+          "Benchmark inlineStylesheets: 'auto' via PSI",
+          "Strengthen contextual internal links to mh13-main-bazar pages"
+        ]
+      },
+      {
+        "name": "Phase 3: Measurement & Authority",
+        "timeframe": "Month 2",
+        "items": [
+          "Configure free Google/Moz/Bing API keys for CrUX/GSC/backlink visibility",
+          "Build genuine community links and citations to core guides and charts"
+        ]
+      },
+      {
+        "name": "Phase 4: Monitoring & Iteration",
+        "timeframe": "Ongoing",
+        "items": [
+          "Monitor GSC Coverage & Generative AI reports 14-28 days post-deploy",
+          "Keep CSP hardening in backlog"
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "findings_dir": "findings/",
+    "screenshots_dir": "screenshots/"
+  }
+}

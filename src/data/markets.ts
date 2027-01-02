@@ -188,7 +188,7 @@ export function formatDuration(minutes: number): string {
 }
 
 export function getMarketUrl(slug: string): string {
-  return `/${slug}-result/`;
+  return `/panel-chart/${slug}/`;
 }
 
 /** Extract root series token for grouping multi-session markets (e.g., Kalyan, Milan, Rajdhani) */

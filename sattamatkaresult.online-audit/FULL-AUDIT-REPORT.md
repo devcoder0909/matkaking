@@ -1,9 +1,9 @@
-# Homepage SEO Audit Report — `https://sattamatkaresult.online/`
+# Full-Site SEO Audit Report — `https://sattamatkaresult.online/`
 
-**Audit Date:** 2026-12-24  
-**Business Type:** Live Results & Historical Charts Publisher (Satta Matka / Reference Portal)  
-**Scope:** Homepage (`/`) live HTTP + build inspection + 500-query GSC report + keyword master list  
-**Tools Used:** `claude-seo` `fetch_page.py`, live `curl` header/robots/sitemap verification, built HTML static checks (`dist/index.html`)
+**Audit Date:** 2027-01-02  
+**Business Type:** Live Results & Historical Charts Publisher (Satta Matka Reference Portal)  
+**Scope:** All **147** active URLs live HTTP sweep + `dist/` static audit + `claude-seo` genuine tool checks (`sitemap_discovery.py`, `transport_check.py`, `agentic_check.py`, `page_checks.py`, `render_page.py`, `seo_updates.py`)  
+**Repository HEAD:** `378108b` (plus local, uncommitted SWR latency fixes verified via build & unit test)
 
 ---
 
@@ -11,66 +11,56 @@
 
 | Metric | Value | Status |
 |---|---|---|
-| **Overall Homepage SEO Score** | **82 / 100** | Good foundation; growth limited by HTML weight, thin E-E-A-T signals, and off-page authority |
-| HTTP Status / Redirect | `200 OK` (`www` → apex `301`) | ✅ Pass |
-| Edge SSR Hydration | `X-Edge-Hydrated: 1` (live data in initial HTML) | ✅ Pass |
-| HTML Payload Size (uncompressed) | `319,501 bytes` (~312 KB live, ~287 KB static) | ⚠️ High |
-| Word Count (`dist/index.html`) | `5,020` words (includes 189 cards + marquee dupes) | ✅ Rich (watch DOM size) |
-| Title Tag | `Matka Result Live \| DPBoss Satta Matka, Kalyan & Final Ank` (58 chars) | ✅ Pass (`≤ 60`) |
-| Meta Description | 156 chars | ✅ Pass (`120–158`) |
-| `<h1>` Count | `1` (`Matka Result Live — DPBoss Satta Matka & Kalyan`) | ✅ Pass |
-| Canonical URL | `https://sattamatkaresult.online/` (self-referential) | ✅ Pass |
-| Structured Data (JSON-LD) | 1 valid block, `14,701 bytes`, 11 types (`Organization`, `WebSite`, `SearchAction`, `CollectionPage`, `ItemList`, `FAQPage`, etc.) | ✅ Pass |
-| Security Headers | HSTS, CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` | ✅ Pass |
-| Sitemaps | `sitemap.xml` & `sitemap-index.xml` both `HTTP 200` (566 URLs, 0 `/admin/`) | ✅ Pass |
-| `robots.txt` + AI Signals | `HTTP 200`, `Content-Signal: search=yes, ai-input=yes, ai-train=no` | ✅ Pass |
-| `llms.txt` | `HTTP 404` (missing optional AI-discovery file) | ⚠️ Medium |
-| `sameAs` on `Organization` | Not set (Telegram channel / contact missing from schema) | ⚠️ Medium |
-| Regional Language (`hreflang`) | `lang="en"`, no `hreflang` (18.8% of GSC queries are non-ASCII scripts) | ⚠️ Info / Expansion |
-| GSC Baseline (Last 3 mo.) | 500 queries · 71 clicks · 1,411 impressions · 5.03% CTR · 90.6% zero-click | Baseline |
+| **Measured SEO Health Score** | **87 / 100** *(weighted across 90% measured categories; Performance CWV field data not measured)* | Strong technical & on-page foundation |
+| Live 147-URL Crawl | `147/147` HTTP `200`, `0` BAD, `0` missing SSR chart tables (`84/84`) | Pass |
+| Live Latency (pre-fix) | `p50=678 ms`, `p90=1,659 ms`, `max=5,626 ms` (`18` URLs ≥ `1.5 s`) | **High — root cause fixed locally** |
+| Warm vs. Cold `cfWorker` | Warm: `20 ms` (`/golden-ank/`), `97 ms` (`/panel-chart/kalyan/`). Cold: `1,041 ms` (`/`), `2.2–5.6 s` (chart misses) | **Fixed locally via non-blocking SWR** |
+| Sitemap (`sitemap-0.xml`) | `147` unique URLs, `0` dupes, `0` invalid, `147/147` parity with `dist/` & `llms.txt` | Pass (`lastmod` `86.4%` identical post-edit, `91.2%` live pre-edit) |
+| Transport / Security | TLSv1.3 (`54d` left), 1-hop `301` HTTP→HTTPS & `www`→apex, `0` Critical/High/Medium, `1` Low (`csp-weak`: `'unsafe-inline'`) | Pass |
+| On-Page Quality (`147` URLs) | `0` bad `<title>` (`≤60`), `0` bad decoded `<meta description>` (`120–158`), `0` H1 errors, `0` canonical issues, `0` dup titles/descs | Pass |
+| Internal Linking (`dist/`) | `0` orphans, `maxDepth = 1`, `avgInbound = 47.7`, `0` broken links | Pass |
+| Structured Data | `0` invalid JSON-LD blocks, `0` `SoftwareApplication` on chart pages, `140` pages carry pre-existing `FAQPage` (`Info`) | Pass |
+| AI / Agent Readiness | `agentic_check.py`: P0 `2 pass / 1 info`, P1 `4 pass / 1 info`; `llms.txt` `147/147`; `Content-Signal: search=yes, ai-input=yes, ai-train=no` | Pass |
+| Backlinks / Google APIs | `google_auth.py`: `Tier -1` (no PSI/CrUX/GSC API); `backlinks_auth.py`: `Tier 0` (Common Crawl timed out, no Moz/Bing keys) | Not measured |
+
+### Why `"Discovered – currently not indexed"` Is Happening
+
+1. **Cold-cache `cfWorker` TTFB spikes (`1.0 s – 5.6 s`) — Fixed locally, pending deploy:** Googlebot auto-adjusts crawl rate downward on slow responses (there is no manual crawl-rate control in GSC since Jan 2024). Even though warm responses took `20–97 ms`, `getNativeChartHtml` (`CHART_TTL_SECONDS = 120`) and `getLiveResultsPayload` (`CACHE_TTL = 45`) blocked HTML SSR up to `2.0–2.2 s` waiting on upstream fetches even when cached fallback data was already in `caches.default`. Under concurrent crawling, 18 pages hit `1.6–5.6 s`.
+2. **Post-prune & new-page pacing (expected):** The site pruned `569 → 147` URLs (`2026-12-28`, `153` slugs returning `410 Gone`) and launched 3 new pages (`/satta-matka-app-development/` on `2026-12-30`, `/golden-ank/` and `/final-ank/` on `2026-12-31`). Only 2–5 days have passed; Google commonly takes **1–3 weeks** to crawl and index newly discovered or recently consolidated URLs.
+3. **Saturated `<lastmod>` dates (`91.2%` live / `86.4%` after local hub pinning):** Dynamic builds stamped `todayIstDate` on all non-static routes (`134/147` live; `127/147` locally after pinning the 4 market hub directories in `static-lastmod.json`). Google discounts `<lastmod>` when almost every URL shares one build timestamp.
+4. **External authority (`Tier 0`):** Without Moz/Bing/GSC API credentials, backlink equity cannot be quantified here, and newly consolidated low-authority sites receive smaller crawl budgets than established portals. Note Google has **no Indexing API** for standard informational pages.
 
 ---
 
 ## Weighted Category Scores
 
-| Category | Weight | Score | Weighted | Key Evidence |
-|---|---:|---:|---:|---|
-| **Technical SEO** | 22% | **90** | 19.8 | Clean `301` www→apex, self-canonical, valid sitemaps, `X-Edge-Hydrated: 1`, strong security headers, zero `/admin/` leak. Minor: `CF-Cache-Status: HIT` alongside `cdn-cache-control: no-store` on HEAD—verify dynamic GET responses aren't stale. |
-| **Content Quality** | 23% | **76** | 17.5 | Covers core intent, spotlight table, guides, Hindi/Gujarati/Telugu FAQs, free/no-login stance. Gaps: limited publisher/editorial E-E-A-T depth (`author`/methodology date), duplicated marquee cards in DOM (`[...predictions, ...predictions]`). |
-| **On-Page SEO** | 20% | **92** | 18.4 | Aligned `<title>` (58c), `<meta description>` (156c), single `<h1>`, clean heading hierarchy, 564 unique internal links, 47/71 clean keywords covered naturally. Minor: `rel="preload"` hero banner exists, verify link anchor brevity in dense grid. |
-| **Schema / Structured Data** | 10% | **88** | 8.8 | Valid 11-type `@graph` including `WebSite` + `SearchAction`, `ItemList` (with `MH13 MAIN BAZAR` at pos. 1), and `FAQPage` (including regional Q&As). Missing: `sameAs` array on `Organization`, `datePublished` alongside `dateModified`. |
-| **Performance (CWV)** | 10% | **68** | 6.8 | Zero external CSS blocking (inlined), `hero-banner.webp` preloaded with `fetchpriority="high"`, `content-visibility: auto` on `.rc` cards. **Bottleneck:** **312 KB uncompressed HTML** (inline full stylesheet + 189 cards + duplicate marquee tracks + 564 anchors). Field CrUX data not yet collected (run PSI/CrUX separately). |
-| **AI Search Readiness** | 10% | **72** | 7.2 | `robots.txt` explicitly declares `Content-Signal: search=yes, ai-input=yes, ai-train=no`, clean semantic HTML & SSR numbers, structured Q&A FAQs. Missing: `/llms.txt` (`404`), `agentic_check.py` timed out (>49s) so Lighthouse Agentic Browsing fraction was not captured. |
-| **Images** | 5% | **74** | 3.7 | Only 2 `<img>` tags on homepage, `0` missing `alt` attributes, both use `alt=""` (decorative). Minor: `brand-logo.png` & `og-default.png` verified present; ensure `contact.svg` has descriptive context via parent `aria-label` (already set). |
-| **TOTAL** | **100%** | — | **82.2** | **Rounded: 82 / 100** |
+| Category | Weight | Score | Key Evidence |
+|---|---:|---:|---|
+| **Technical SEO** | 22% | **84** | `147/147` HTTP `200`, `0` broken/redirected sitemap URLs, `153` retired slugs return `410`, TLSv1.3 + full security headers (`1` Low: `'unsafe-inline'` CSP). **Deductions:** live cold-cache `cfWorker` TTFB `1.0–5.6 s` (fixed locally via SWR), `lastmod` uniform share `91.2%` live (`86.4%` local), missing `observability.traces.enabled` in `wrangler.jsonc`. |
+| **Content Quality** | 23% | **78** | Rich pillars (`/` `3,764w`, `/satta-matka-app-development/` `3,374w`, `/matka-guessing/` `1,195w`, `/golden-ank/` `990w`, `/final-ank/` `795w`), real-data SSR `.chart-stats-bar` on `84/84` chart pages. 5-gram template overlap stays healthy (`jodi`: `16.2%` avg / `32.5%` max; `panel`: `15.8%` avg / `31.4%` max; `result`: `11.0%` avg / `28.4%` max). Legal pages are `194–209w` (expected). Limited author/brand E-E-A-T beyond site pages & Telegram/WhatsApp contact. |
+| **On-Page SEO** | 20% | **96** | `page_checks.py`: `47/47` passed on `/`. Across all `147` pages: `0` bad titles (`≤60`), `0` bad decoded descriptions (`120–158`), `0` H1 issues, `0` canonical mismatches, `0` duplicate titles/descriptions, `maxDepth=1`, `0` orphans. Minor: `mh13-main-bazar` pages have `6–8` inbound links vs `146` for catalog markets; `/satta-matka-app-development/` has `0` `<main>` inbound links (intentional footer-only per user choice; `146` footer inbound). |
+| **Schema / Structured Data** | 10% | **92** | `0` invalid JSON-LD blocks across `147` pages; `0` `SoftwareApplication` on chart pages; `Dataset` + `BreadcrumbList` valid on `/panel-chart/kalyan/` and `/golden-ank/`; `Service` + `AggregateOffer` valid on `/satta-matka-app-development/`. **Info:** `140` pages contain pre-existing `FAQPage` (Google retired FAQ rich results for all sites on May 7, 2026; do not remove and do not add new). |
+| **Performance (CWV)** | 10% | **Not measured** | No PSI/CrUX API credentials (`google_auth.py` `Tier: -1`). Lab observations: `avgHtmlBytes=97.6 KB`, `avgInlineCssBytes=43.9 KB` (`45%` of avg HTML; `/` `200 KB`, chart pages `170–195 KB` live), well under Googlebot's 2 MB HTML cap. |
+| **AI Search Readiness** | 10% | **90** | `agentic_check.py`: P0 `2 pass / 1 info`, P1 `4 pass / 1 info`; `llms.txt` covers `147/147` active URLs; `robots.txt` declares `Content-Signal: search=yes, ai-input=yes, ai-train=no`; all primary data is server-side HTML. Lighthouse Agentic Browsing fraction was not run (Chromium not invoked; `render_page.py` used `mode_used: "raw"`). |
+| **Images** | 5% | **92** | `0` missing `alt` attributes across `147` pages; self-hosted WebP screenshots (`110 KB` total across 7 app-dev images). |
+| **TOTAL (measured 90%)** | **90%** | **87 / 100** | `(18.48 + 17.94 + 19.20 + 9.20 + 9.00 + 4.60) / 0.90 = 87.1` |
 
 ---
 
-## Verified Findings (Prioritized)
+## Local Fixes Applied in This Audit (Not Yet Pushed/Deployed)
 
-### High Priority
-1. **Large Homepage HTML Payload (~312 KB live / 287 KB static)** — **Performance (CWV)**
-   - **Evidence:** `fetch_page.py` reported `content_bytes: 319501` and `raw_content: 316182` chars. Driven by inlined CSS (~2,100 lines in `BaseLayout.astro`), 189 full market cards, 2× duplicated marquee/final-ank loops, and 14 KB JSON-LD.
-   - **Fix:** Move shared CSS to a cache-immutable external asset or split page-type CSS (keep only critical homepage CSS inlined), and test TTFB/LCP via PageSpeed Insights. Note: avoid removing market cards since the user explicitly requested the flat 189-market list.
-2. **Low CTR on Top Head Query (`matka result`: 200 imp, 2 clicks, 1.0% CTR)** — **On-Page / CTR**
-   - **Evidence:** `gsc-top-500.tsv` shows `matka result` accounts for 14.2% of all impressions with only 1.0% CTR.
-   - **Fix:** Just updated `<title>`, `<h1>`, and meta description (`39feabd`). Monitor Search Console over 14–28 days before editing again so Google settles on the updated snippet.
-3. **Zero Clicks on `#2` Query (`andhra night guessing today 143`: 48 imp, 0 clicks)** — **Content / Silo**
-   - **Evidence:** Links were added on `/` and `/matka-guessing/`. `/andhra-night-result/` itself should also carry a concise OTC/143 summary & direct link back to `/matka-guessing/` to match the exact query intent.
+1. **[src/lib/chart-service.ts](file:///c:/Users/MSI/Desktop/sattaking/src/lib/chart-service.ts)** — Raised `CHART_TTL_SECONDS` `120 → 600` (10m) and enabled non-blocking SWR in `getNativeChartHtml` when `maxWaitMs` is set and cached `fallbackData` exists (`waitUntil` refreshes in background; response returns immediately).
+2. **[src/lib/results-service.ts](file:///c:/Users/MSI/Desktop/sattaking/src/lib/results-service.ts)** — Enabled non-blocking SWR in `getLiveResultsPayload` when `options.maxWaitMs` is set and cached `fallbackData` exists (`stale` computed honestly from `lastSync > 10m`; `/api/results.json` and Telegram cron stay blocking for live freshness).
+3. **[src/worker.ts](file:///c:/Users/MSI/Desktop/sattaking/src/worker.ts)** — Excluded `/how-to-read-matka-result/` from `needsResults` so it always gets `static` cache headers if invoked through the Worker.
+4. **[src/data/static-lastmod.json](file:///c:/Users/MSI/Desktop/sattaking/src/data/static-lastmod.json)** — Pinned `/markets/`, `/morning-markets/`, `/day-markets/`, and `/night-markets/` to `2026-12-28` (reducing identical build-date share from `134/147` [`91.2%`] to `127/147` [`86.4%`]).
 
-### Medium Priority
-4. **Missing `public/llms.txt` (`HTTP 404`)** — **AI Search Readiness**
-   - **Evidence:** `curl https://sattamatkaresult.online/llms.txt` returned `HTTP 404`.
-   - **Fix:** Optional (ignored by Google Search, useful for AI assistants/answer engines). Add a concise `public/llms.txt` listing the site purpose, key hubs, top markets, `MH13 MAIN BAZAR` timings, and chart URL patterns.
-5. **Missing `sameAs` & Publisher Links in `Organization` Schema** — **Schema / E-E-A-T**
-   - **Evidence:** `Organization` block only sets `name`, `url`, `logo`.
-   - **Fix:** Add `sameAs: ["https://t.me/dpboss_sattaresult_kalyanresult", "https://t.me/MRTS777"]` and a `contactPoint` entry pointing to the Telegram contact.
-6. **Confirm Dynamic `GET` Isn't Served Stale** — **Technical SEO**
-   - **Evidence:** `HEAD /` returned both `CF-Cache-Status: HIT` and `cdn-cache-control: no-store`. Confirm with `curl -sD - -o NUL https://sattamatkaresult.online/` that full `GET` requests bypass stale edge HTML.
-7. **Unverified IndexNow Key Acceptance** — **Discovery (Bing/Copilot)**
-   - **Evidence:** Key file returns `HTTP 200`, but IndexNow returned `HTTP 403 SiteVerificationNotCompleted`. Re-run `node scripts/submit-indexnow.mjs` after Bing verification completes.
+**Verification:** `npx tsc --noEmit` (pass), `npm run build` (`148` pages built cleanly), `wrangler deploy --dry-run` (`162.12 KiB / gzip 36.82 KiB`, pass), mocked Node SWR test (`SWR_TEST_PASS { dtChart: 76, dtRes: 2, chartFetches: 1, resultFetches: 3 }`), recursive `history.pushState|replaceState` scan (`0` hits in `src/`).
 
-### Low / Info
-8. **Duplicate Marquee Nodes in DOM** — `[...homePredictions.predictions, ...homePredictions.predictions]` doubles card elements for CSS marquee looping; mark duplicate track copies with `aria-hidden="true"` and `tabindex="-1"` for cleaner accessibility/agent UX.
-9. **Regional Script Expansion** — 94/500 GSC queries (18.8%) use non-ASCII scripts (Hindi 38, Gujarati 17, Telugu 14, Kannada 9, Bengali 4, Tamil 4). Currently covered via FAQ entries on `/`; monitor impressions before deciding on dedicated `/hi/`, `/gu/`, `/te/` landing pages.
-10. **Not Verified In This Session** — Field CrUX/LCP/INP/CLS scores, Playwright desktop/mobile screenshots, and Lighthouse Agentic Browsing fraction (`agentic_check.py` timed out).
+---
+
+## Audit Notes & Limitations
+
+- **Google update ledger freshness:** `seo_updates.py --since 2026-01 --limit 0 --json` reported `freshness.stale: true` (`last_verified: 2026-11-10`, `53` days old). Updates released after `2026-11-10` may be missing; verify at `https://status.search.google.com/` before attributing late-2026 shifts to any update. Notable confirmed 2026 events: May 2026 Core Update (May 21–Jun 2), June 2026 Spam Update (Jun 24–26), September 2026 Spam Update (Sep 24), Back-button hijacking spam policy (enforced since Jun 15, 2026 — clean on this site), FAQ rich results retired May 7, 2026.
+- **Rendering:** `render_page.py` ran in `mode_used: "raw"` (`js_gap: null`; Chromium was not invoked). All SSR HTML checks confirmed full tables and metadata in raw responses.
+- **Worker observability:** `wrangler.jsonc` sets `observability.enabled: true` without `observability.traces.enabled: true` (flagged per Cloudflare Workers review checklist).
+- **Exact affected GSC URL list:** Not supplied in this prompt; once pasted, each URL can be checked individually against live headers, inbound links, and `<lastmod>`.

@@ -131,7 +131,7 @@ export function formatTelegramMessage(
   const timing = escapeHtml(`${meta.openTimeDisplay} – ${meta.closeTimeDisplay} IST`);
   const { displayDate } = toIstParts(timestampIso);
   const resultStr = `${item.open} - ${item.jodi} - ${item.close}`;
-  const resUrl = `${SITE_URL}/${meta.slug}-result/`;
+  const resUrl = `${SITE_URL}/panel-chart/${meta.slug}/`;
 
   if (item.status === 'live') {
     const closeLine =
@@ -172,7 +172,7 @@ export function formatTelegramMessage(
 }
 
 export function buildTelegramReplyMarkup(item: MarketResult, meta: TelegramMarketMeta) {
-  const resUrl = `${SITE_URL}/${meta.slug}-result/`;
+  const resUrl = `${SITE_URL}/panel-chart/${meta.slug}/`;
   const chartSlug = meta.chartSlug || meta.slug;
   const jodiUrl = `${SITE_URL}/jodi-chart/${chartSlug}/`;
   const panelUrl = `${SITE_URL}/panel-chart/${chartSlug}/`;

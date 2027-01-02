@@ -139,7 +139,7 @@ const homeFaqs = [
   {
     question: 'Where to find old Kalyan Panel Chart, Kalyan Morning Panel Chart & regional Matka charts?',
     answer:
-      'Open our 100% free chart book archive (no login, no payment) covering Kalyan Panel Chart (2012–2026), old Kalyan Morning Panel Chart, Kalyan Night (2019–2026), Sridevi Chart, Milan Night Chart, Milan Chart Night, Day Milan Matka Chart, Main Bazar Chart, Kalyan Matka Satta Chart, and 220patti lists across all 42 IST draws.',
+      'Open our 100% free chart book archive (no login, no payment) covering Kalyan Panel Chart (2027), Kalyan Morning Panel Chart, Kalyan Night (2027), Sridevi Chart, Milan Night Chart, Milan Chart Night, Day Milan Matka Chart, Main Bazar Chart, Kalyan Matka Satta Chart, and 220patti lists across all 42 IST draws.',
   },
   {
     question: 'कल्याण मटका रिझल्ट, डीपी बॉस, गोल्डन अंक कल्याण और सट्टा मटका जोड़ी चार्ट कहाँ देखें?',
@@ -204,7 +204,7 @@ const schemaGraph = buildPageSchemaGraph({
     items: [
       {
         name: 'MH13 MAIN BAZAR Result (04:00 PM – 06:00 PM)',
-        url: '/mh13-main-bazar-result/',
+        url: '/panel-chart/mh13-main-bazar/',
         position: 1,
       },
       ...marketsChronological.slice(0, 49).map((m, idx) => ({
@@ -358,11 +358,11 @@ const schemaGraph = buildPageSchemaGraph({
       </p>
       <div class="link-grid" style="margin-top:0.75rem;">
         <a class="link-pill" href={PILLAR_URLS.guessing}>Kalyan Fix Jodi &amp; Open <span>DPBoss 143 Guessing &amp; OTC</span></a>
-        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart <span>Old &amp; 2012–2026 book &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Result &amp; Panel Chart <span>Live &amp; 2027 book &rarr;</span></a>
         <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/kalyan/`}>Kalyan Jodi Chart <span>Weekly 2-digit record &rarr;</span></a>
         <a class="link-pill" href={`${CHART_BASE_URLS.panel}/kalyan-morning/`}>Kalyan Morning Panel Chart <span>DPBoss 7-day record &rarr;</span></a>
         <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/kalyan-morning/`}>Kalyan Morning Jodi Chart <span>Daily morning history &rarr;</span></a>
-        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/kalyan-night/`}>Kalyan Night Panel Chart <span>2019–2026 Patti record &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/kalyan-night/`}>Kalyan Night Result &amp; Panel <span>2027 Patti record &rarr;</span></a>
         <a class="link-pill" href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Night Chart <span>Kalyan &amp; Rajdhani Panel &rarr;</span></a>
         <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/rajdhani-night/`}>Rajdhani Night Jodi Chart <span>5-day weekly table &rarr;</span></a>
         <a class="link-pill" href={`${CHART_BASE_URLS.panel}/rajdhani-day/`}>Rajdhani Day Chart <span>Daytime Patti table &rarr;</span></a>
@@ -389,7 +389,7 @@ const schemaGraph = buildPageSchemaGraph({
         <a class="link-pill" href={getMarketUrl('madhur-day')}>Madhur Day Result <span>Live open &amp; close</span></a>
         <a class="link-pill" href={getMarketUrl('supreme-day')}>Supreme Day Result <span>3:35 PM – 5:35 PM</span></a>
         <a class="link-pill" href={getMarketUrl('supreme-night')}>Supreme Night Result <span>8:45 PM – 10:45 PM</span></a>
-        <a class="link-pill" href="/mh13-main-bazar-result/">MH13 MAIN BAZAR <span>4:00 PM – 6:00 PM &amp; Lottery</span></a>
+        <a class="link-pill" href="/panel-chart/mh13-main-bazar/">MH13 MAIN BAZAR <span>4:00 PM – 6:00 PM &amp; Lottery</span></a>
         <a class="link-pill" href="/jodi-chart/mh13-main-bazar/">MH13 MAIN BAZAR Jodi Chart <span>7-day record &rarr;</span></a>
         <a class="link-pill" href="/panel-chart/mh13-main-bazar/">MH13 MAIN BAZAR Panel Chart <span>Patti archive &rarr;</span></a>
         <a class="link-pill" href="/jodi-chart-vs-panel-chart/">Jodi Chart vs Panel Chart <span>Side-by-side guide &rarr;</span></a>
@@ -416,7 +416,7 @@ const schemaGraph = buildPageSchemaGraph({
           </thead>
           <tbody>
             <tr>
-              <td><a href="/mh13-main-bazar-result/"><strong>MH13 MAIN BAZAR</strong></a></td>
+              <td><a href="/panel-chart/mh13-main-bazar/"><strong>MH13 MAIN BAZAR</strong></a></td>
               <td>Day</td>
               <td>04:00 PM – 06:00 PM (Lottery 8 PM)</td>
               <td>Mon–Sun (7d)</td>
@@ -545,7 +545,7 @@ const schemaGraph = buildPageSchemaGraph({
       </p>
       <div class="link-grid" style="margin-top:0.65rem;">
         <a class="link-pill" href={`${CHART_BASE_URLS.jodi}/kalyan/`}>Kalyan Jodi Chart &amp; Weekly History <span>Mon–Sat 2-digit archive &rarr;</span></a>
-        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Panel Chart Archive <span>2012–2026 Patti table &rarr;</span></a>
+        <a class="link-pill" href={`${CHART_BASE_URLS.panel}/kalyan/`}>Kalyan Result &amp; Panel Archive <span>2027 Patti table &rarr;</span></a>
         <a class="link-pill" href={`${CHART_BASE_URLS.panel}/milan-day/`}>Milan Day &amp; Night Charts <span>Also see Milan Night &rarr;</span></a>
         <a class="link-pill" href={`${CHART_BASE_URLS.panel}/rajdhani-night/`}>Rajdhani Night Chart Records <span>5-day night Patti &rarr;</span></a>
         <a class="link-pill" href={PILLAR_URLS.guessing}>Daily Guessing &amp; 143 Notes <span>Statistical OTC &amp; 220 Patti &rarr;</span></a>
@@ -590,7 +590,7 @@ const schemaGraph = buildPageSchemaGraph({
               <td><a href={SESSION_URLS.day}><strong>Day Markets</strong></a></td>
               <td>{dayStats.total + 1}</td>
               <td>{dayStats.earliestOpen} – {dayStats.latestClose}</td>
-              <td><a href="/mh13-main-bazar-result/">MH13 MAIN BAZAR</a> · <a href={getMarketUrl('kalyan')}>Kalyan</a> · <a href={getMarketUrl('milan-day')}>Milan Day</a></td>
+              <td><a href="/panel-chart/mh13-main-bazar/">MH13 MAIN BAZAR</a> · <a href={getMarketUrl('kalyan')}>Kalyan</a> · <a href={getMarketUrl('milan-day')}>Milan Day</a></td>
             </tr>
             <tr>
               <td><a href={SESSION_URLS.night}><strong>Night Markets</strong></a></td>
@@ -634,7 +634,7 @@ const schemaGraph = buildPageSchemaGraph({
             <tr>
               <td><strong>Panna Types &amp; Lottery</strong></td>
               <td><code>Single / Double / Triple</code></td>
-              <td>3 distinct digits = Single, 1 repeat = Double (<code>225</code>), 3 identical = Triple. Separate <a href="/mh13-main-bazar-result/">MH13 MAIN BAZAR</a> <code>000–999</code> Lottery draws post independently at <code>8:00 PM IST</code>.</td>
+              <td>3 distinct digits = Single, 1 repeat = Double (<code>225</code>), 3 identical = Triple. Separate <a href="/panel-chart/mh13-main-bazar/">MH13 MAIN BAZAR</a> <code>000–999</code> Lottery draws post independently at <code>8:00 PM IST</code>.</td>
             </tr>
           </tbody>
         </table>
@@ -656,11 +656,11 @@ const schemaGraph = buildPageSchemaGraph({
       <h3>Data Verification, Transparency &amp; Corrections</h3>
       <ul>
         <li><strong>Live Sync &amp; Clean States:</strong> {markets.length} automated markets refresh on a short <code>45s</code> TTL with multi-source fallback; pending draws show <code>***-**-***</code> instead of stale results.</li>
-        <li><strong>Manual Market Separation:</strong> <a href="/mh13-main-bazar-result/">MH13 MAIN BAZAR</a> and its <code>08:00 PM</code> Lottery result are published separately from automated feeds to avoid cross-market mismatches.</li>
+        <li><strong>Manual Market Separation:</strong> <a href="/panel-chart/mh13-main-bazar/">MH13 MAIN BAZAR</a> and its <code>08:00 PM</code> Lottery result are published separately from automated feeds to avoid cross-market mismatches.</li>
         <li><strong>Editorial Policy &amp; Corrections:</strong> 100% free, zero login, zero popups, and zero paid “fix game” tips. Report any chart or timing discrepancy via WhatsApp <a href="https://wa.me/917735966513" target="_blank" rel="noopener noreferrer">+91 77359 66513</a> and read our full methodology on <a href="/about/">About Satta Matka Result</a>.</li>
       </ul>
       <p style="font-size:0.84rem;color:var(--muted);margin-bottom:1rem;">
-        <strong>Last Updated:</strong> December 31, 2026
+        <strong>Last Updated:</strong> January 2, 2027
       </p>
 
       <h2 id="faq-heading">Frequently Asked Questions</h2>

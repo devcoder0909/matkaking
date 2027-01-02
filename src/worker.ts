@@ -86,7 +86,7 @@ function buildLiveCardHtml(item: MarketResult): string {
   const panelLink =
     m?.hasPanelChart && m.chartSlug ? `<a class="rc-chip" href="/panel-chart/${m.chartSlug}/">Panel</a>` : '';
 
-  return `<article class="rc rc--live" data-market="${item.slug}" data-category="${m?.category || ''}" data-search="${name.toLowerCase()}"><div class="rc-head"><div class="rc-title-col"><a class="rc-name" href="/${item.slug}-result/">${name}</a>${timeRange ? `<span class="rc-time">${timeRange}</span>` : ''}</div><span class="status-indicator" data-sm="${item.slug}" data-status="live"><span class="status-dot" aria-hidden="true"></span><span class="status-text">LIVE</span></span></div><div class="rc-body"><a class="rc-num" href="/${item.slug}-result/" data-rv="${item.slug}" aria-live="polite"><span class="res-open">${item.open}</span><span>-</span><span class="res-jodi">${item.jodi}</span><span>-</span><span class="res-close">${item.close}</span></a><div class="rc-chips">${jodiLink}${panelLink}</div></div></article>`;
+  return `<article class="rc rc--live" data-market="${item.slug}" data-category="${m?.category || ''}" data-search="${name.toLowerCase()}"><div class="rc-head"><div class="rc-title-col"><a class="rc-name" href="/panel-chart/${item.slug}/">${name}</a>${timeRange ? `<span class="rc-time">${timeRange}</span>` : ''}</div><span class="status-indicator" data-sm="${item.slug}" data-status="live"><span class="status-dot" aria-hidden="true"></span><span class="status-text">LIVE</span></span></div><div class="rc-body"><a class="rc-num" href="/panel-chart/${item.slug}/" data-rv="${item.slug}" aria-live="polite"><span class="res-open">${item.open}</span><span>-</span><span class="res-jodi">${item.jodi}</span><span>-</span><span class="res-close">${item.close}</span></a><div class="rc-chips">${jodiLink}${panelLink}</div></div></article>`;
 }
 
 type CacheProfile = 'live' | 'manual' | 'static';
@@ -130,8 +130,11 @@ function hydrateHtmlResponse(
   cacheProfile: CacheProfile = 'live'
 ): Response {
   const headers = new Headers(assetRes.headers);
-  if (assetRes.status !== 200 || cacheProfile === 'manual') {
+  if (assetRes.status !== 200) {
     headers.set('Cache-Control', 'private, no-cache, must-revalidate');
+    headers.set('CDN-Cache-Control', 'no-store');
+  } else if (cacheProfile === 'manual') {
+    headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
     headers.set('CDN-Cache-Control', 'no-store');
   } else if (cacheProfile === 'static') {
     headers.set('Cache-Control', 'public, max-age=3600, s-maxage=86400');
@@ -400,7 +403,7 @@ function hydrateHtmlResponse(
           if (!list || list.length === 0) return;
           const itemsHtml = list
             .map((entry) => {
-              const href = entry.slug ? `/${entry.slug}-result/` : '/matka-guessing/';
+              const href = entry.slug ? `/panel-chart/${entry.slug}/` : '/matka-guessing/';
               return `<a class="final-ank-item" href="${href}"><span>${escapeHtml(entry.market)}</span><span>-</span><span class="final-ank-digit">${escapeHtml(entry.digit)}</span></a>`;
             })
             .join('');
@@ -417,10 +420,10 @@ function hydrateHtmlResponse(
               const active = entry.slug && catalogBySlug.has(entry.slug) ? catalogBySlug.get(entry.slug) : null;
               const cut = String((Number(entry.digit) + 5) % 10);
               const marketCell = active
-                ? `<a href="/${active.slug}-result/"><strong>${escapeHtml(entry.market)}</strong></a>`
+                ? `<a href="/panel-chart/${active.slug}/"><strong>${escapeHtml(entry.market)}</strong></a>`
                 : `<strong>${escapeHtml(entry.market)}</strong>`;
               const resultCell = active
-                ? `<a href="/${active.slug}-result/">Live</a>`
+                ? `<a href="/panel-chart/${active.slug}/">Live</a>`
                 : '—';
               const chartCell = active?.chartSlug
                 ? `<a href="/jodi-chart/${active.chartSlug}/">Jodi</a> · <a href="/panel-chart/${active.chartSlug}/">Panel</a>`
@@ -481,7 +484,7 @@ export default {
       catalogBySlug.has(slug) || slug === 'mh13-main-bazar';
 
     if (url.pathname === '/kalyan-day-result' || url.pathname === '/kalyan-day-result/') {
-      return Response.redirect(`${url.origin}/kalyan-result/`, 301);
+      return Response.redirect(`${url.origin}/panel-chart/kalyan/`, 301);
     }
     if (url.pathname === '/golden-ank-today' || url.pathname === '/golden-ank-today/') {
       return Response.redirect(`${url.origin}/golden-ank/`, 301);
@@ -499,10 +502,17 @@ export default {
         .replace(/\/+$/, '');
       if (slug && /^[a-z0-9-]+$/.test(slug)) {
         if (isActiveMarketSlug(slug)) {
-          return Response.redirect(`${url.origin}/${slug}-result/`, 301);
+          return Response.redirect(`${url.origin}/panel-chart/${slug}/`, 301);
         }
         return goneResponse(url.origin, env);
       }
+    }
+
+    // Consolidate active /<slug>-result/ pages into canonical /panel-chart/<slug>/ (1-hop 301)
+    const activeResultMatch = url.pathname.match(/^\/([a-z0-9-]+)-result\/?$/);
+    const activeResultSlug = activeResultMatch?.[1];
+    if (activeResultSlug && isActiveMarketSlug(activeResultSlug)) {
+      return Response.redirect(`${url.origin}/panel-chart/${activeResultSlug}/`, 301);
     }
 
     // Retired market/chart URLs return 410 Gone so search engines drop them promptly
@@ -702,16 +712,10 @@ export default {
       url.pathname === '/markets/' ||
       url.pathname === '/morning-markets/' ||
       url.pathname === '/day-markets/' ||
-      url.pathname === '/night-markets/' ||
-      url.pathname.endsWith('-result/');
+      url.pathname === '/night-markets/';
 
     if (!needsResults) {
       return hydrateHtmlResponse(assetRes, null, null, null, null, null, 'static');
-    }
-
-    if (url.pathname === '/mh13-main-bazar-result/' || url.pathname === '/mh13-main-bazar-result') {
-      const manualDetail = await getManualMarket(env, 'mh13-main-bazar');
-      return hydrateHtmlResponse(assetRes, null, null, null, manualDetail, null, 'manual');
     }
 
     const [{ payload }, manual] = await Promise.all([

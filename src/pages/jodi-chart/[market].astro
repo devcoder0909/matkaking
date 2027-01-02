@@ -47,7 +47,7 @@ const analysis = buildChartUniqueAnalysis(market, 'jodi');
 const breadcrumbs = [
   { label: 'Home', href: '/' },
   { label: 'Jodi Charts', href: '/jodi-chart/' },
-  { label: `${market.name} Result`, href: getMarketUrl(market.slug) },
+  { label: `${market.name} Result & Panel`, href: getMarketUrl(market.slug) },
   { label: `${market.name} Jodi Chart` },
 ];
 
@@ -114,7 +114,7 @@ const schemaGraph = buildPageSchemaGraph({
     >
       <div class="chart-live-bar__meta">
         <div class="chart-live-bar__head">
-          <a class="chart-live-bar__name" href={getMarketUrl(market.slug)}>{market.name} Result</a>
+          <a class="chart-live-bar__name" href={getMarketUrl(market.slug)}>{market.name} Result &amp; Panel</a>
           <span class="status-indicator" data-sm={market.slug} data-status="waiting">
             <span class="status-text">WAITING</span>
           </span>
@@ -145,7 +145,7 @@ const schemaGraph = buildPageSchemaGraph({
       )}
       {(market.slug === 'kalyan' || market.slug === 'kalyan-morning' || market.slug === 'kalyan-night') && (
         <p>
-          <strong>{market.name} Jodi Record &amp; Hindi Chart Access (सट्टा मटका जोड़ी चार्ट):</strong> Whether comparing old and 2026 <strong>DPBoss {market.name} Chart</strong> sequences, checking <strong>Final Ank</strong> transitions, or searching <strong>डीपी बॉस</strong> / <strong>सट्टा मटका जोड़ी चार्ट</strong> / <strong>मटका जोड़ी चार्ट</strong>, all weekly 2-digit tables stay chronological, free, and linked directly to <a href={`${CHART_BASE_URLS.jodi}/kalyan-morning/`}>Kalyan Morning Jodi</a>, <a href={`${CHART_BASE_URLS.jodi}/kalyan/`}>Kalyan Jodi</a>, and <a href={`${CHART_BASE_URLS.jodi}/kalyan-night/`}>Kalyan Night Jodi</a>.
+          <strong>{market.name} Jodi Record &amp; Hindi Chart Access (सट्टा मटका जोड़ी चार्ट):</strong> Whether comparing 2027 <strong>DPBoss {market.name} Chart</strong> sequences, checking <strong>Final Ank</strong> transitions, or searching <strong>डीपी बॉस</strong> / <strong>सट्टा मटका जोड़ी चार्ट</strong> / <strong>मटका जोड़ी चार्ट</strong>, all weekly 2-digit tables stay chronological, free, and linked directly to <a href={`${CHART_BASE_URLS.jodi}/kalyan-morning/`}>Kalyan Morning Jodi</a>, <a href={`${CHART_BASE_URLS.jodi}/kalyan/`}>Kalyan Jodi</a>, and <a href={`${CHART_BASE_URLS.jodi}/kalyan-night/`}>Kalyan Night Jodi</a>.
         </p>
       )}
 

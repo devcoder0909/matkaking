@@ -35,8 +35,9 @@ const market: Market = {
   chartSince: 2026,
 };
 
-const title = `${market.name} Jodi Chart Record | Live Weekly 00–99 Table`;
-const description = `${market.name} Jodi Chart (Monday – Sunday (7 Days), 04:00 PM – 06:00 PM IST): verified 2-digit Open–Close Jodi pairs (00–99) and live draw links.`;
+const currentYear = new Date(Date.now() + 330 * 60_000).getUTCFullYear();
+const title = `${market.name} Jodi Chart ${currentYear} | Weekly 00–99`;
+const description = `${market.name} Jodi Chart (Mon–Sun, 04:00 PM – 06:00 PM IST): verified ${currentYear} 2-digit Open–Close Jodi pairs (00–99) & live draw updates.`;
 const canonical = `${SITE.url}${CHART_BASE_URLS.jodi}/${market.chartSlug}/`;
 const related = getJodiChartMarkets()
   .filter((m) => m.category === 'day')
@@ -45,7 +46,7 @@ const related = getJodiChartMarkets()
 const breadcrumbs = [
   { label: 'Home', href: '/' },
   { label: 'Jodi Charts', href: '/jodi-chart/' },
-  { label: `${market.name} Result`, href: getMarketUrl(market.slug) },
+  { label: `${market.name} Result & Panel`, href: getMarketUrl(market.slug) },
   { label: `${market.name} Jodi Chart` },
 ];
 
@@ -118,7 +119,7 @@ const schemaGraph = buildPageSchemaGraph({
     >
       <div class="chart-live-bar__meta">
         <div class="chart-live-bar__head">
-          <a class="chart-live-bar__name" href={getMarketUrl(market.slug)}>{market.name} Result</a>
+          <a class="chart-live-bar__name" href={getMarketUrl(market.slug)}>{market.name} Result &amp; Panel</a>
           <span class="status-indicator" data-sm={market.slug} data-status="waiting">
             <span class="status-text">WAITING</span>
           </span>
@@ -140,7 +141,7 @@ const schemaGraph = buildPageSchemaGraph({
         <strong>Draw Specs:</strong> <span id="manual-spec-time">04:00 PM – 06:00 PM IST</span> · <strong>Weekly Schedule:</strong> Monday – Sunday (7 Days) · <strong>Market Type:</strong> DAY · <strong>Lottery Tickets:</strong> 000 to 999 Number (8:00 PM IST)
       </p>
       <p>
-        Each cell in the weekly Monday–Sunday grid displays the 2-digit <strong>Jodi</strong> pair (<code>00–99</code>) formed by combining the Open Ank and Close Ank. Switch to the <a href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}>{market.name} Panel Chart</a> to view full 3-digit Open and Close Pannas, browse the <a href={PILLAR_URLS.pannaGuide}>220 Matka Panna List</a>, or return to <a href={getMarketUrl(market.slug)}>{market.name} Result Today</a>.
+        Each cell in the weekly Monday–Sunday grid displays the 2-digit <strong>Jodi</strong> pair (<code>00–99</code>) formed by combining the Open Ank and Close Ank. Switch to the <a href={`${CHART_BASE_URLS.panel}/${market.chartSlug}/`}>{market.name} Result &amp; Panel Chart</a> to view live results and full 3-digit Open and Close Pannas, or browse the <a href={PILLAR_URLS.pannaGuide}>220 Matka Panna List</a>.
       </p>
 
       <h2>Frequently Asked Questions About {market.name} Jodi Chart</h2>

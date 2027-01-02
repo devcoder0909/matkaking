@@ -351,7 +351,7 @@ export function buildChartUniqueAnalysis(
       },
       {
         question: `When do today's ${market.name} Panna digits enter historical charts?`,
-        answer: `Live numbers update at ${market.openTimeDisplay} (Open) and ${market.closeTimeDisplay} IST${market.overnight ? ' next calendar morning' : ' (Close)'} on the ${market.name} Result page before joining weekly Panel archives.`,
+        answer: `Live numbers update at ${market.openTimeDisplay} (Open) and ${market.closeTimeDisplay} IST${market.overnight ? ' next calendar morning' : ' (Close)'} in the live result bar above this ${market.name} Panel Chart before entering weekly archive rows.`,
       },
     ],
   };

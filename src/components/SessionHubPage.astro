@@ -71,8 +71,8 @@ const sessionMetaCopy: Record<
         answer: `Kalyan opens around 03:45 PM IST and closes at 05:45 PM IST. Across all ${stats.total} Day markets, schedules span from ${stats.earliestOpen} IST through ${stats.latestClose} IST.`,
       },
       {
-        question: 'Why does Kalyan use /kalyan-result/ instead of Kalyan Day?',
-        answer: `Canonical schedules list the flagship afternoon draw under Kalyan (15:45–17:45 IST), so /kalyan-result/ serves as its primary live result page alongside Kalyan Jodi and Panel charts.`,
+        question: 'Where can I check Kalyan live result and Panel chart together?',
+        answer: `Canonical schedules list the flagship afternoon draw under Kalyan (15:45–17:45 IST), so /panel-chart/kalyan/ combines today's live Kalyan Result with its 2027 weekly Panel & Patti archive.`,
       },
     ],
   },
@@ -97,6 +97,8 @@ const sessionMetaCopy: Record<
 };
 
 const copy = sessionMetaCopy[category];
+const lastModifiedDate = '2027-01-02';
+const lastModifiedLabel = 'January 2, 2027';
 const breadcrumbs = [
   { label: 'Home', href: '/' },
   { label: stats.label },
@@ -110,7 +112,7 @@ const schemaGraph = buildPageSchemaGraph({
   breadcrumbs,
   faqs: copy.faqs,
   datePublished: '2026-01-01',
-  dateModified: '2026-12-25',
+  dateModified: lastModifiedDate,
   itemList: {
     name: `${stats.label} Directory`,
     items: sessionMarkets.slice(0, 50).map((m, idx) => ({
@@ -216,8 +218,19 @@ const schemaGraph = buildPageSchemaGraph({
         </table>
       </div>
 
+      {category === 'morning' && (
+        <div style="margin-top:0.85rem;">
+          <h3>Morning Draw Cadence &amp; How to Verify Early IST Results</h3>
+          <p>
+            Every morning market runs on a <strong>7-day (Monday–Sunday)</strong> weekly calendar, giving readers uninterrupted daily tracking before the 1:05 PM IST Time Bazar day session begins. Openings cluster tightly between 10:00 AM and 12:15 PM IST, so checking exact IST timestamps prevents mixing up similarly named morning and day draws such as <strong>Sridevi</strong> (11:35 AM–12:35 PM) vs <strong>Sridevi Morning</strong> (10:10 AM–11:10 AM), or <strong>Kalyan Morning</strong> (11:59 AM–12:59 PM) vs flagship afternoon <strong>Kalyan</strong> (3:45 PM–5:45 PM).
+          </p>
+          <p>
+            Most morning draws complete in a compact 60-minute open-to-close turnaround—only Maharani spans 120 minutes—so open Panna digits transition quickly to the final 2-digit Jodi. Pair morning outcomes with <a href={PILLAR_URLS.goldenAnk}>Today Golden Ank</a>, <a href={PILLAR_URLS.finalAnk}>Final Ank 143</a>, and <a href={PILLAR_URLS.guessing}>Matka Guessing OTC</a> for daily modulo-10 verification.
+          </p>
+        </div>
+      )}
       <p>
-        {copy.hubNote}{category === 'morning' ? <><a href="/day-markets/">Day Matka Results</a>, <a href={PILLAR_URLS.timetable}>42-Market IST Time Table</a>, and <a href={PILLAR_URLS.jodiHub}>Morning Jodi Charts</a>.</> : category === 'day' ? <><a href="/mh13-main-bazar-result/">MH13 MAIN BAZAR (4:00 PM – 6:00 PM IST)</a>, <a href={PILLAR_URLS.timetable}>42-Market IST Time Table</a>, and <a href="/kalyan-chart-vs-rajdhani-night-chart/">Kalyan vs Rajdhani Chart</a>.</> : <><a href={PILLAR_URLS.timetable}>42-Market IST Time Table</a>, <a href={PILLAR_URLS.panelHub}>Night Panel Charts</a>, and <a href={PILLAR_URLS.pannaGuide}>220 Matka Panna List</a>.</>}
+        {copy.hubNote}{category === 'morning' ? <><a href="/day-markets/">Day Matka Results</a>, <a href={PILLAR_URLS.timetable}>42-Market IST Time Table</a>, and <a href={PILLAR_URLS.jodiHub}>Morning Jodi Charts</a>.</> : category === 'day' ? <><a href="/panel-chart/mh13-main-bazar/">MH13 MAIN BAZAR (4:00 PM – 6:00 PM IST)</a>, <a href={PILLAR_URLS.timetable}>42-Market IST Time Table</a>, and <a href="/kalyan-chart-vs-rajdhani-night-chart/">Kalyan vs Rajdhani Chart</a>.</> : <><a href={PILLAR_URLS.timetable}>42-Market IST Time Table</a>, <a href={PILLAR_URLS.panelHub}>Night Panel Charts</a>, and <a href={PILLAR_URLS.pannaGuide}>220 Matka Panna List</a>.</>}
       </p>
       {copy.faqs.map((faq) => (
         <div style="margin-top:0.75rem;">
@@ -226,7 +239,7 @@ const schemaGraph = buildPageSchemaGraph({
         </div>
       ))}
       <p style="font-size:0.84rem;color:var(--muted);margin-top:0.85rem;">
-        <strong>Last Updated:</strong> December 25, 2026
+        <strong>Last Updated:</strong> {lastModifiedLabel}
       </p>
     </section>
   </main>

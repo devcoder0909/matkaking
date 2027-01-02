@@ -44,13 +44,13 @@ const schemaGraph = buildPageSchemaGraph({
   breadcrumbs,
   faqs,
   datePublished: '2026-01-01',
-  dateModified: '2026-12-25',
+  dateModified: '2027-01-02',
   itemList: {
     name: 'All Satta Matka Markets Directory',
     items: [
       {
         name: 'MH13 MAIN BAZAR Result (04:00 PM – 06:00 PM)',
-        url: '/mh13-main-bazar-result/',
+        url: '/panel-chart/mh13-main-bazar/',
         position: 1,
       },
       ...marketsChronological.slice(0, 49).map((m, idx) => ({
@@ -105,7 +105,7 @@ const schemaGraph = buildPageSchemaGraph({
     <section class="prose-section">
       <h2>Chronological Satta Matka Market Directory Guide</h2>
       <p>
-        This directory covers {markets.length + 1} active IST markets: {markets.length} automated feeds ordered from {morningStats.earliestOpen} IST through {nightStats.latestClose} IST, plus our featured manual Day market <a href="/mh13-main-bazar-result/">MH13 MAIN BAZAR</a> (04:00 PM – 06:00 PM IST, 08:00 PM Lottery). Track <strong>DP Boss</strong>, <strong>Indian Matka</strong>, <strong>Mumbai Matka result</strong>, <strong>Kalyan fast result</strong>, <strong>satta live result</strong>, and <strong>satta fast result</strong> updates—including <a href={getMarketUrl('madhuri')}>Madhuri</a>, <a href={getMarketUrl('madhuri-night')}>Madhuri Night</a>, <a href={getMarketUrl('time-bazar-day')}>Time Bazar Day</a>, <a href={getMarketUrl('bombay-day')}>Bombay Day</a>, <a href={getMarketUrl('old-main-mumbai')}>Old Main Mumbai</a>, and <a href={getMarketUrl('delhi-bazar')}>Delhi Bazar</a>—all paired with <strong>updated Matka charts</strong>.
+        This directory covers {markets.length + 1} active IST markets: {markets.length} automated feeds ordered from {morningStats.earliestOpen} IST through {nightStats.latestClose} IST, plus our featured manual Day market <a href="/panel-chart/mh13-main-bazar/">MH13 MAIN BAZAR</a> (04:00 PM – 06:00 PM IST, 08:00 PM Lottery). Track <strong>DP Boss</strong>, <strong>Indian Matka</strong>, <strong>Mumbai Matka result</strong>, <strong>Kalyan fast result</strong>, <strong>satta live result</strong>, and <strong>satta fast result</strong> updates—including <a href={getMarketUrl('madhuri')}>Madhuri</a>, <a href={getMarketUrl('madhuri-night')}>Madhuri Night</a>, <a href={getMarketUrl('time-bazar-day')}>Time Bazar Day</a>, <a href={getMarketUrl('bombay-day')}>Bombay Day</a>, <a href={getMarketUrl('old-main-mumbai')}>Old Main Mumbai</a>, and <a href={getMarketUrl('delhi-bazar')}>Delhi Bazar</a>—all paired with <strong>updated Matka charts</strong>.
       </p>
       <p>
         Use the session filter chips above or the header search button anytime to jump directly to a market’s live Open-Close ticker, weekly <a href="/jodi-chart/">Jodi Chart</a>, or 3-digit <a href="/panel-chart/">Panel Chart</a>. Every automated feed refreshes on a short <code>45s</code> cache window and shows waiting placeholders (<code>***-**-***</code>) until official declarations arrive.
@@ -120,7 +120,7 @@ const schemaGraph = buildPageSchemaGraph({
         </div>
       ))}
       <p style="font-size:0.84rem;color:var(--muted);margin-top:0.85rem;">
-        <strong>Last Updated:</strong> December 25, 2026
+        <strong>Last Updated:</strong> January 2, 2027
       </p>
     </section>
   </main>

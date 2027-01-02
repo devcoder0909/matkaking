@@ -199,71 +199,75 @@ export function getMarketDescription(market: Market): string {
   return normalizeDescription(raw);
 }
 
+const CURRENT_YEAR = new Date(Date.now() + 330 * 60_000).getUTCFullYear();
+
 /**
  * Diverse high-volume chart page titles (strictly <= 60 chars).
+ * Panel chart pages are the canonical combined Result + Panel Chart URL.
  */
 export function getChartTitle(market: Market, type: 'jodi' | 'panel'): string {
+  const y = CURRENT_YEAR;
   if (market.slug === 'kalyan') {
     return type === 'panel'
-      ? 'Kalyan Chart 2012–2026 | DPBoss Kalyan Panel & Patti'
-      : 'Kalyan Jodi Chart 2012–2026 | DPBoss Kalyan Record';
+      ? `Kalyan Result Today & Panel Chart ${y} | DPBoss`
+      : `Kalyan Jodi Chart ${y} | DPBoss Kalyan Record`;
   }
   if (market.slug === 'kalyan-morning') {
     return type === 'panel'
-      ? 'Kalyan Morning Panel Chart | DPBoss Old Matka Record'
-      : 'Kalyan Morning Jodi Chart | DPBoss Weekly Matka Book';
+      ? `Kalyan Morning Result & Panel Chart ${y} | DPBoss`
+      : `Kalyan Morning Jodi Chart ${y} | DPBoss Matka Book`;
   }
   if (market.slug === 'kalyan-night') {
     return type === 'panel'
-      ? 'Kalyan Night Panel Chart 2019–2026 | DPBoss Patti'
-      : 'Kalyan Night Jodi Chart 2019–2026 | DPBoss Record';
+      ? `Kalyan Night Result Today & Panel Chart ${y} | DPBoss`
+      : `Kalyan Night Jodi Chart ${y} | DPBoss Record`;
   }
   if (market.slug === 'rajdhani-night') {
     return type === 'panel'
-      ? 'Rajdhani Night Panel Chart | DPBoss & Kalyan Panel'
-      : 'Rajdhani Night Jodi Chart | DPBoss Weekly Record';
+      ? `Rajdhani Night Result & Panel Chart ${y} | Live`
+      : `Rajdhani Night Jodi Chart ${y} | DPBoss Record`;
   }
   if (market.slug === 'main-bazar') {
     return type === 'panel'
-      ? 'Main Bazar Panel Chart Night | Weekly Patti Record'
-      : 'Main Bazar Jodi Chart | Weekly Night Matka Record';
+      ? `Main Bazar Result Today & Panel Chart ${y} | DPBoss`
+      : `Main Bazar Jodi Chart ${y} | Night Matka Record`;
   }
   if (market.slug === 'sridevi') {
     return type === 'panel'
-      ? 'Sridevi Matka Chart Panel | 7-Day Patti Archive'
-      : 'Sridevi Jodi Chart | Weekly 7-Day Matka Record';
+      ? `Sridevi Result Today & Panel Chart ${y} | Live`
+      : `Sridevi Jodi Chart ${y} | Weekly 7-Day Record`;
   }
   if (market.slug === 'milan-day') {
     return type === 'panel'
-      ? 'Milan Day Panel Chart | Weekly Panna & Patti Table'
-      : 'Milan Day Jodi Chart | Weekly Open Close History';
+      ? `Milan Day Result Today & Panel Chart ${y} | DPBoss`
+      : `Milan Day Jodi Chart ${y} | Open Close History`;
   }
   if (market.slug === 'time-bazar') {
     return type === 'panel'
-      ? 'Time Bazar Panel Chart | Day Panna & Patti Record'
-      : 'Time Bazar Jodi Chart | Day Satta Matka Record';
+      ? `Time Bazar Result Today & Panel Chart ${y} | DPBoss`
+      : `Time Bazar Jodi Chart ${y} | Day Matka Record`;
   }
   if (market.slug === 'madhur-day') {
     return type === 'panel'
-      ? 'Madhur Day Panel Chart | Weekly Open Close Patti'
-      : 'Madhur Day Jodi Chart | Weekly 2-Digit History';
+      ? `Madhur Day Result Today & Panel Chart ${y} | DPBoss`
+      : `Madhur Day Jodi Chart ${y} | Weekly 2-Digit`;
   }
 
   const variant = (market.sourceOrder + (type === 'panel' ? 2 : 0)) % 4;
-  const span = market.chartSince ? `${market.chartSince}–2026` : '2026';
+  const span = `${y}`;
 
   const candidates =
     type === 'jodi'
       ? [
           [
             `${market.name} Jodi Chart ${span} | Weekly Record`,
-            `${market.name} Jodi Chart | Weekly Matka Record Table`,
+            `${market.name} Jodi Chart ${span} | Record`,
             `${market.name} Jodi Chart | Weekly Record`,
             `${market.name} Jodi Chart Record`,
             `${market.name} Jodi Chart`,
           ],
           [
-            `${market.name} Matka Jodi Chart | ${market.tradingDays}-Day History`,
+            `${market.name} Matka Jodi Chart ${y} | ${market.tradingDays}-Day`,
             `${market.name} Matka Jodi Chart | 2-Digit History`,
             `${market.name} Jodi Chart | Pair Archive`,
             `${market.name} Jodi Archive`,
@@ -271,46 +275,46 @@ export function getChartTitle(market: Market, type: 'jodi' | 'panel'): string {
           ],
           [
             `${market.name} Jodi Record ${span} | Satta History`,
-            `${market.name} Jodi Record | Satta Matka History`,
+            `${market.name} Jodi Record ${y} | Satta Chart`,
             `${market.name} Jodi Record | Daily Chart`,
             `${market.name} Jodi Chart Table`,
             `${market.name} Jodi Chart`,
           ],
           [
-            `${market.name} Jodi Chart | ${market.tradingDays}-Day Archive ${span}`,
-            `All ${market.name} Jodi Chart | Open Close Archive`,
-            `${market.name} Jodi Chart | IST Schedule`,
+            `${market.name} Jodi Chart | ${market.tradingDays}-Day ${span}`,
+            `All ${market.name} Jodi Chart | Open Close ${y}`,
+            `${market.name} Jodi Chart | IST Archive`,
             `${market.name} Jodi History`,
             `${market.name} Jodi Chart`,
           ],
         ][variant]
       : [
           [
-            `${market.name} Panel Chart ${span} | Panna Record`,
-            `${market.name} Panel Chart | Panna & Patti Record`,
-            `${market.name} Panel Chart | Panna Record`,
-            `${market.name} Panel Chart Record`,
+            `${market.name} Result Today & Panel Chart ${span}`,
+            `${market.name} Result & Panel Chart ${span}`,
+            `${market.name} Result & Panel Chart ${y}`,
+            `${market.name} Result & Panel Chart`,
             `${market.name} Panel Chart`,
           ],
           [
-            `${market.name} Panel Chart | ${market.tradingDays}-Day Patti History`,
-            `${market.name} Panel Chart | Weekly Patti History`,
-            `${market.name} Panel Chart | Weekly Archive`,
-            `${market.name} Panel Table`,
+            `${market.name} Matka Result & Panel Chart ${span}`,
+            `${market.name} Matka Result & Panel ${span}`,
+            `${market.name} Result & Panel ${y}`,
+            `${market.name} Result & Panel`,
             `${market.name} Panel Chart`,
           ],
           [
-            `${market.name} Panel Record ${span} | Open Close Patti`,
-            `${market.name} Panel Record | Open Close Panna`,
-            `${market.name} Panel Record | Matka Chart`,
-            `${market.name} Panna Chart`,
+            `${market.name} Result, Patti & Panel Chart ${span}`,
+            `${market.name} Result & Patti Chart ${span}`,
+            `${market.name} Result & Panel Chart ${y}`,
+            `${market.name} Result & Panel Chart`,
             `${market.name} Panel Chart`,
           ],
           [
-            `${market.name} Satta Panel Chart | ${span} Table`,
-            `${market.name} Satta Panel Chart | Historical Table`,
-            `${market.name} Panel Chart | IST Archive`,
-            `${market.name} Panel History`,
+            `${market.name} Live Result & Panel Chart ${span}`,
+            `${market.name} Live Result & Panel ${span}`,
+            `${market.name} Result & Panel Chart ${y}`,
+            `${market.name} Result & Panel`,
             `${market.name} Panel Chart`,
           ],
         ][variant];
@@ -318,74 +322,75 @@ export function getChartTitle(market: Market, type: 'jodi' | 'panel'): string {
   for (const c of candidates) {
     if (c.length <= 56 && encodedLen(c) <= 60) return c;
   }
-  return clampTitle(`${market.name} ${type === 'jodi' ? 'Jodi' : 'Panel'} Chart`);
+  return clampTitle(`${market.name} ${type === 'jodi' ? 'Jodi' : 'Result & Panel'} Chart`);
 }
 
 /**
  * Diverse high-volume chart meta descriptions (120–158 chars).
  */
 export function getChartDescription(market: Market, type: 'jodi' | 'panel'): string {
+  const y = CURRENT_YEAR;
   if (market.slug === 'kalyan') {
     return normalizeDescription(
       type === 'panel'
-        ? 'Explore the old & 2012–2026 DPBoss Kalyan Panel Chart with weekly Open Panna, Jodi & Close Patti records, Final Ank & Rajdhani Chart links.'
-        : 'Complete DPBoss Kalyan Jodi Chart archive since 2012 showing Mon–Sat 2-digit Jodi records, Kalyan Fix patterns & Rajdhani Chart links.'
+        ? `Fastest Kalyan Result Today (3:45–5:45 PM IST) & ${y} DPBoss Kalyan Panel Chart: Open Panna, Close Patti, Jodi, Final Ank & Fix Guessing.`
+        : `Complete DPBoss Kalyan Jodi Chart ${y} archive showing Mon–Sat 2-digit Jodi records, Kalyan Fix patterns & Rajdhani Chart links.`
     );
   }
   if (market.slug === 'kalyan-morning') {
     return normalizeDescription(
       type === 'panel'
-        ? 'Browse old & 2026 Kalyan Morning Panel Chart (11:59 AM–12:59 PM IST): DPBoss Matka Panel book, Final Ank & 7-day Panna records.'
-        : 'Complete Kalyan Morning Jodi Chart archive with chronological 2-digit pair history, Final Ank links & Kalyan Morning Panel Chart book.'
+        ? `Live Kalyan Morning Result Today (11:59 AM–12:59 PM IST) & ${y} Panel Chart: DPBoss Matka Patti book, Final Ank, OTC 143 & 7-day Panna records.`
+        : `Complete Kalyan Morning Jodi Chart ${y} archive with chronological 2-digit pair history, Final Ank links & Kalyan Morning Panel book.`
     );
   }
   if (market.slug === 'kalyan-night') {
     return normalizeDescription(
       type === 'panel'
-        ? 'Browse weekly Kalyan Night Panel Chart since 2019 (9:40 PM–11:40 PM IST): 5-day Open Panna, central Jodi & Close Patti columns.'
-        : 'Weekly Kalyan Night Jodi Chart archive since 2019 (Mon–Fri) with historical 2-digit pairs, Final Ank & live night result links.'
+        ? `Live Kalyan Night Result Today (9:40–11:40 PM IST) & weekly ${y} Panel Chart: 5-day Open Panna, central Jodi, Final Ank & Close Patti.`
+        : `Weekly Kalyan Night Jodi Chart ${y} archive (Mon–Fri) with historical 2-digit pairs, Final Ank & live night result links.`
     );
   }
   if (market.slug === 'rajdhani-night') {
     return normalizeDescription(
       type === 'panel'
-        ? 'Browse weekly Rajdhani Night Panel Chart (9:35 PM–11:45 PM IST) with Open Panna, Jodi & Close Patti tables plus Kalyan Chart comparison links.'
-        : 'Weekly Rajdhani Night Jodi Chart archive (Mon–Fri) with DPBoss close updates, 2-digit pair history & Kalyan Chart quick links.'
+        ? `Fast Rajdhani Night Result Today (9:35–11:45 PM IST) & weekly ${y} Panel Chart: Open Panna, Jodi, Close Patti & Kalyan Chart links.`
+        : `Weekly Rajdhani Night Jodi Chart archive (Mon–Fri, ${y}) with DPBoss close updates, 2-digit pair history & Kalyan Chart quick links.`
     );
   }
   if (market.slug === 'main-bazar') {
     return normalizeDescription(
       type === 'panel'
-        ? 'Weekly Main Bazar Panel Chart Night (9:55 PM–12:05 AM IST) preserving 5-day Open Panna, central Jodi & Close Patti historical columns.'
-        : 'Browse verified Main Bazar Night Jodi Chart archives (Mon–Fri) with 2-digit Open-Close pairs and fast live result links.'
+        ? `Fastest Main Bazar Result Today (10:00 PM–12:10 AM IST) & ${y} Night Panel Chart: 5-day Open Panna, central Jodi & Close Patti records.`
+        : `Browse verified Main Bazar Night Jodi Chart ${y} archives (Mon–Fri) with 2-digit Open-Close pairs and live Panel result links.`
     );
   }
   if (market.slug === 'sridevi') {
     return normalizeDescription(
       type === 'panel'
-        ? 'Complete 7-day Sridevi Matka Panel Chart (11:35 AM–12:35 PM IST) with daily Open Panna, Jodi & Close Patti archive for morning draws.'
-        : 'Inspect weekly Sridevi Matka Jodi Chart (Mon–Sun) tracking 2-digit Open–Close outcomes and Guessing 143 OTC reference links.'
+        ? `Fast Sridevi Matka Result Today (11:35 AM–12:35 PM IST) & 7-day ${y} Panel Chart: Open Panna, Jodi, Close Patti & Final Ank updates.`
+        : `Inspect weekly Sridevi Matka Jodi Chart (Mon–Sun, ${y}) tracking 2-digit Open–Close outcomes and Guessing 143 OTC reference links.`
     );
   }
   if (market.slug === 'milan-day') {
     return normalizeDescription(
       type === 'panel'
-        ? 'Weekly Milan Day Panel Chart (3:05 PM–5:05 PM IST) displaying verified 3-digit Open Panna, Jodi & Close Patti columns across Mon–Sat draws.'
-        : 'Explore weekly Milan Day Jodi Chart (00–99) with afternoon open-close history and linked DPBoss panel records.'
+        ? `Fastest Milan Day Result Today (3:05–5:05 PM IST) & ${y} Day Milan Panel Chart: Open Panna, Jodi, Close Patti & Mon–Sat records.`
+        : `Explore weekly Milan Day Jodi Chart (00–99, ${y}) with afternoon open-close history and linked DPBoss Day Milan panel records.`
     );
   }
   if (market.slug === 'time-bazar') {
     return normalizeDescription(
       type === 'panel'
-        ? 'Browse Time Bazar Panel Chart (1:05 PM–2:05 PM IST) with historical Open Panna, central Jodi & Close Patti columns across weekday draws.'
-        : 'Complete Time Bazar Day Jodi Chart featuring historical 2-digit results and verified afternoon IST schedule links.'
+        ? `Live Time Bazar Result Today (1:05–2:05 PM IST) & ${y} Panel Chart: Open Panna, central Jodi, Close Patti & free OTC guessing links.`
+        : `Complete Time Bazar Day Jodi Chart (${y}) featuring historical 2-digit results and verified afternoon IST schedule links.`
     );
   }
   if (market.slug === 'madhur-day') {
     return normalizeDescription(
       type === 'panel'
-        ? 'Weekly Madhur Day Panel Chart (1:30 PM–2:30 PM IST) showing historical Open Panna, Jodi & Close Patti results with daily update links.'
-        : 'Check verified Madhur Day Jodi Chart records (00–99 pairs) alongside afternoon Madhur Open-Close results and Panel tables.'
+        ? `Live Madhur Day Result Today (1:30–2:30 PM IST) & ${y} Madhur Matka Panel Chart: Open Panna, Jodi, Close Patti & Final Ank updates.`
+        : `Check verified Madhur Day Jodi Chart records (00–99 pairs, ${y}) alongside afternoon Madhur Open-Close results and Panel tables.`
     );
   }
 
@@ -393,40 +398,40 @@ export function getChartDescription(market: Market, type: 'jodi' | 'panel'): str
   const variant = market.sourceOrder % 3;
   const daysPhrase =
     market.tradingDays === 5
-      ? 'Monday to Friday (5 days/week)'
+      ? 'Mon–Fri (5d)'
       : market.tradingDays === 6
-      ? 'Monday to Saturday (6 days/week)'
-      : 'Monday to Sunday (7 days/week)';
-  const sincePhrase = market.chartSince ? ` since ${market.chartSince}` : '';
+      ? 'Mon–Sat (6d)'
+      : 'Mon–Sun (7d)';
+  const sincePhrase = `${y}`;
 
   if (type === 'jodi') {
     if (variant === 0) {
       return normalizeDescription(
-        `Inspect the ${market.name} Jodi Chart${sincePhrase} with verified two-digit pairs organized ${daysPhrase} from ${market.openTimeDisplay}–${market.closeTimeDisplay} IST draws.`
+        `Inspect the ${market.name} Jodi Chart (${sincePhrase}) with verified two-digit pairs organized ${daysPhrase} from ${market.openTimeDisplay}–${market.closeTimeDisplay} IST draws.`
       );
     }
     if (variant === 1) {
       return normalizeDescription(
-        `Explore ${market.name} Satta Matka Jodi records (${daysPhrase})${sincePhrase} during the ${market.category} session (${market.openTimeDisplay} – ${market.closeTimeDisplay} IST).`
+        `Explore ${market.name} Satta Matka Jodi records (${daysPhrase}, ${sincePhrase}) during the ${market.category} session (${market.openTimeDisplay} – ${market.closeTimeDisplay} IST).`
       );
     }
     return normalizeDescription(
-      `View weekly ${market.name} Jodi history${sincePhrase} (00–99 pairs) running ${daysPhrase} alongside live result links for the ${dur} slot.`
+      `View weekly ${market.name} Jodi history (${sincePhrase}, 00–99 pairs) running ${daysPhrase} alongside live result links for the ${dur} slot.`
     );
   }
 
   if (variant === 0) {
     return normalizeDescription(
-      `Browse the ${market.name} Panel Chart${sincePhrase} featuring ${daysPhrase} 3-digit open panna, central jodi, and close patti columns (${market.openTimeDisplay}–${market.closeTimeDisplay} IST).`
+      `Check live ${market.name} Result Today (${market.openTimeDisplay}–${market.closeTimeDisplay} IST, ${daysPhrase}) & ${sincePhrase} Panel Chart with Open Panna, Jodi & Close Patti.`
     );
   }
   if (variant === 1) {
     return normalizeDescription(
-      `Complete ${market.name} Patti and Panel archive${sincePhrase} tracking ${daysPhrase} ${market.category} open and close outcomes across a ${dur} IST schedule.`
+      `Live ${market.name} Satta Matka Result & ${sincePhrase} Patti Panel archive (${daysPhrase}, ${dur} IST draw): verified Open Close Panna, Jodi & timings.`
     );
   }
   return normalizeDescription(
-    `Check historical ${market.name} Panna records week by week${sincePhrase}, covering ${daysPhrase} open patti (${market.openTimeDisplay} IST), jodi, and close panna.`
+    `Track ${market.name} Result Today & weekly Panna Panel records (${sincePhrase}, ${daysPhrase}): ${market.openTimeDisplay} Open, central Jodi & ${market.closeTimeDisplay} Close.`
   );
 }
 
