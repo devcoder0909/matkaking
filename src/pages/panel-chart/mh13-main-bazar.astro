@@ -13,6 +13,7 @@ import {
   type Market,
 } from '../../data/markets';
 import { buildPageSchemaGraph } from '../../utils/schema';
+import { PANEL_SEO_CONTENT } from '../../data/panel-seo-content';
 
 const market: Market = {
   name: 'MH13 MAIN BAZAR',
@@ -36,8 +37,9 @@ const market: Market = {
 
 const currentYear = new Date(Date.now() + 330 * 60_000).getUTCFullYear();
 const title = `${market.name} Result Today & Panel Chart ${currentYear}`;
-const description = `Check ${market.name} live result today (4:00–6:00 PM IST), Mon–Sun schedule, 8:00 PM Lottery (000–999) & weekly ${currentYear} Panel Patti and Jodi charts.`;
+const description = `${market.name} Result Today (4:00–6:00 PM IST), Mon–Sun schedule, 8:00 PM Lottery (000–999) & weekly ${currentYear} Panel Patti and Jodi charts.`;
 const canonical = `${SITE.url}${CHART_BASE_URLS.panel}/${market.chartSlug}/`;
+const panelSeo = PANEL_SEO_CONTENT[market.slug];
 const related = getPanelChartMarkets()
   .filter((m) => m.category === 'day')
   .slice(0, 8);
@@ -168,15 +170,92 @@ const schemaGraph = buildPageSchemaGraph({
     </div>
 
     <section class="prose-section">
-      <h2>How to Read {market.name} Result &amp; Panel Chart</h2>
-      <p>
-        <strong>Draw Specs:</strong> <span id="manual-spec-time">04:00 PM – 06:00 PM IST</span> · <strong>Weekly Schedule:</strong> Monday – Sunday (7 Days) · <strong>Market Type:</strong> DAY · <strong>Lottery Tickets:</strong> 000 to 999 Number (8:00 PM IST)
-      </p>
-      <p>
-        Each weekly row starts on Monday and ends on Sunday. For every day, the left vertical stack shows the 3-digit <strong>Open Panna</strong>, the center bold digits show the <strong>Jodi</strong>, and the right vertical stack shows the 3-digit <strong>Close Panna</strong>. Red cells highlight double and cut/half pairs. Switch to the <a href={`${CHART_BASE_URLS.jodi}/${market.chartSlug}/`}>{market.name} Jodi Chart</a>, browse all 220 combinations in the <a href={PILLAR_URLS.pannaGuide}>Matka Panna Patti Chart</a>, or check <a href={PILLAR_URLS.goldenAnk}>Today Golden Ank</a>.
-      </p>
+      <article class="panel-seo-article">
+        <h2>{panelSeo.titleBadge}: {market.name} Result &amp; Panel Chart</h2>
+        <p>
+          <strong>Draw Specs:</strong> <span id="manual-spec-time">04:00 PM – 06:00 PM IST</span> · <strong>Weekly Schedule:</strong> Monday – Sunday (7 Days) · <strong>Market Type:</strong> DAY · <strong>Lottery Tickets:</strong> 000 to 999 Number (8:00 PM IST)
+        </p>
+        <p>{panelSeo.intro}</p>
 
-      <h2>Frequently Asked Questions About {market.name} Panel Chart</h2>
+        <nav class="prose-toc" aria-label={`${market.name} guide contents`}>
+          <p class="prose-toc__label">In This {market.name} Guide</p>
+          <ul>
+            {panelSeo.sections.map((sec) => (
+              <li><a href={`#${sec.id}`}>{sec.heading}</a></li>
+            ))}
+            <li><a href="#panel-faq">Frequently Asked Questions</a></li>
+          </ul>
+        </nav>
+
+        {panelSeo.image && (
+          <figure class="panel-seo-media">
+            <img
+              src={panelSeo.image.src}
+              srcset={panelSeo.image.src640 ? `${panelSeo.image.src640} 640w, ${panelSeo.image.src} ${panelSeo.image.width}w` : undefined}
+              sizes="(max-width: 780px) calc(100vw - 32px), 740px"
+              width={panelSeo.image.width}
+              height={panelSeo.image.height}
+              alt={panelSeo.image.alt}
+              loading="lazy"
+              decoding="async"
+              fetchpriority="low"
+            />
+            <figcaption>{panelSeo.image.caption}</figcaption>
+          </figure>
+        )}
+
+        {panelSeo.sections.map((sec) => (
+          <div class="panel-seo-block">
+            <h2 id={sec.id}>{sec.heading}</h2>
+            {sec.paragraphs.map((para) => (
+              <p>{para}</p>
+            ))}
+            {sec.table && (
+              <div class="table-wrap" style="margin:0.75rem 0;">
+                <table class="data-table data-table--wide" style="font-size:0.86rem;">
+                  <thead>
+                    <tr>
+                      {sec.table.headers.map((th) => (
+                        <th>{th}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sec.table.rows.map((row) => (
+                      <tr>
+                        {row.map((cell, ci) => (
+                          <td>{ci === 0 ? <strong>{cell}</strong> : cell}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {sec.bullets && (
+              <ul>
+                {sec.bullets.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            )}
+            {sec.links && sec.links.length > 0 && (
+              <div class="link-grid" style="margin:0.65rem 0 0.25rem;">
+                {sec.links.map((lnk) => (
+                  <a class="link-pill" href={lnk.href}>{lnk.label} <span>&rarr;</span></a>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+
+        <div class="panel-seo-block">
+          <h2>{panelSeo.regionalHeading}</h2>
+          <p>{panelSeo.regionalText}</p>
+        </div>
+      </article>
+
+      <h2 id="panel-faq">Frequently Asked Questions About {market.name} Panel Chart</h2>
       {faqs.map((faq) => (
         <div style="margin-top:0.85rem;">
           <h3>{faq.question}</h3>
@@ -208,3 +287,68 @@ const schemaGraph = buildPageSchemaGraph({
     })();
   </script>
 </BaseLayout>
+
+<style>
+  .prose-toc {
+    margin: 0.9rem 0 1.15rem;
+    padding: 0.85rem 1rem;
+    background: #F8F9FB;
+    border: 1px solid #E5E7EC;
+    border-left: 3px solid var(--brand);
+    border-radius: 10px;
+  }
+  .prose-toc__label {
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin: 0 0 0.45rem;
+  }
+  .prose-toc ul {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.3rem;
+  }
+  .prose-toc a {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .prose-toc a:hover {
+    color: var(--brand);
+    text-decoration: underline;
+  }
+  .panel-seo-media {
+    margin: 1.2rem auto 1.4rem;
+    border: 1px solid #E5E7EC;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #2D080D;
+    width: 100%;
+    max-width: 740px;
+    box-shadow: 0 4px 14px rgba(17, 24, 39, 0.08);
+  }
+  .panel-seo-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 13px 13px 0 0;
+  }
+  .panel-seo-media figcaption {
+    padding: 0.65rem 0.95rem;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--muted);
+    text-align: center;
+    background: #F8F9FB;
+    border-top: 1px solid #E5E7EC;
+  }
+  .panel-seo-block {
+    margin-top: 1.25rem;
+  }
+</style>

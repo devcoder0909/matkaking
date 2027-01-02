@@ -8,18 +8,28 @@
 
 ## 1. Rollout Waves (Prioritized by Search Demand)
 
-### Wave 1 — Top 6 Flagship Markets *(Implemented Now)*
+### Wave 1 — Top 6 Flagship Markets *(Implemented — Updated Maroon/Gold Banners)*
 | # | Market | URL | Focus Keyword | Image Status |
 |---:|---|---|---|---|
-| 1 | **Kalyan** | `/panel-chart/kalyan/` | `Kalyan Result` / `Kalyan Panel Chart` | ✅ `/images/panel/kalyan-result.webp` (`48 KB` + `22 KB` `640w`) |
-| 2 | **Kalyan Night** | `/panel-chart/kalyan-night/` | `Kalyan Night Result` / `Kalyan Night Panel Chart` | ✅ `/images/panel/kalyan-night-result.webp` (`46 KB` + `22 KB` `640w`) |
-| 3 | **Main Bazar** | `/panel-chart/main-bazar/` | `Main Bazar Result` / `Main Bazar Panel Chart` | ✅ `/images/panel/main-bazar-result.webp` (`52 KB` + `24 KB` `640w`) |
-| 4 | **Milan Day** | `/panel-chart/milan-day/` | `Milan Day Result` / `Milan Day Panel Chart` | ✅ `/images/panel/milan-day-result.webp` (`51 KB` + `23 KB` `640w`) |
-| 5 | **Rajdhani Night** | `/panel-chart/rajdhani-night/` | `Rajdhani Night Result` / `Rajdhani Night Panel Chart` | ✅ `/images/panel/rajdhani-night-result.webp` (`37 KB` + `18 KB` `640w`) |
-| 6 | **Sridevi** | `/panel-chart/sridevi/` | `Sridevi Result` / `Sridevi Panel Chart` | ✅ `/images/panel/sridevi-result.webp` (`40 KB` + `18 KB` `640w`) |
+| 1 | **Kalyan** | `/panel-chart/kalyan/` | `Kalyan Result` / `Kalyan Panel Chart` | ✅ `/images/panel/kalyan-result.webp` (`75 KB` + `31 KB` `640w`) |
+| 2 | **Kalyan Night** | `/panel-chart/kalyan-night/` | `Kalyan Night Result` / `Kalyan Night Panel Chart` | ✅ `/images/panel/kalyan-night-result.webp` (`70 KB` + `32 KB` `640w`) |
+| 3 | **Main Bazar** | `/panel-chart/main-bazar/` | `Main Bazar Result` / `Main Bazar Panel Chart` | ✅ `/images/panel/main-bazar-result.webp` (`75 KB` + `32 KB` `640w`) |
+| 4 | **Milan Day** | `/panel-chart/milan-day/` | `Milan Day Result` / `Milan Day Panel Chart` | ✅ `/images/panel/milan-day-result.webp` (`71 KB` + `32 KB` `640w`) |
+| 5 | **Rajdhani Night** | `/panel-chart/rajdhani-night/` | `Rajdhani Night Result` / `Rajdhani Night Panel Chart` | ✅ `/images/panel/rajdhani-night-result.webp` (`70 KB` + `30 KB` `640w`) |
+| 6 | **Sridevi** | `/panel-chart/sridevi/` | `Sridevi Result` / `Sridevi Panel Chart` | ✅ `/images/panel/sridevi-result.webp` (`73 KB` + `31 KB` `640w`) |
 
-### Wave 2 — High-Volume Priority & Featured (`9` Markets)
-`mh13-main-bazar` (featured client market), `milan-night`, `rajdhani-day`, `time-bazar`, `sridevi-night`, `madhur-day`, `madhur-night`, `supreme-day`, `supreme-night`
+### Wave 2 — High-Volume Priority & Featured (`9` Markets *(Content + Banners Live Locally)*)
+| # | Market | URL | Focus Keyword | Image Status |
+|---:|---|---|---|---|
+| 7 | **MH13 MAIN BAZAR** | `/panel-chart/mh13-main-bazar/` | `MH13 MAIN BAZAR Result` | ✅ `/images/panel/mh13-main-bazar-result.webp` (`75 KB` + `31 KB` `640w`) |
+| 8 | **Milan Night** | `/panel-chart/milan-night/` | `Milan Night Result` | ✅ `/images/panel/milan-night-result.webp` (`72 KB` + `31 KB` `640w`) |
+| 9 | **Rajdhani Day** | `/panel-chart/rajdhani-day/` | `Rajdhani Day Result` | ✅ `/images/panel/rajdhani-day-result.webp` (`74 KB` + `31 KB` `640w`) |
+| 10 | **Time Bazar** | `/panel-chart/time-bazar/` | `Time Bazar Result` | ✅ `/images/panel/time-bazar-result.webp` (`67 KB` + `30 KB` `640w`) |
+| 11 | **Sridevi Night** | `/panel-chart/sridevi-night/` | `Sridevi Night Result` | ✅ `/images/panel/sridevi-night-result.webp` (`71 KB` + `31 KB` `640w`) |
+| 12 | **Madhur Day** | `/panel-chart/madhur-day/` | `Madhur Day Result` | ✅ `/images/panel/madhur-day-result.webp` (`69 KB` + `25 KB` `640w`) |
+| 13 | **Madhur Night** | `/panel-chart/madhur-night/` | `Madhur Night Result` | ✅ `/images/panel/madhur-night-result.webp` (`73 KB` + `31 KB` `640w`) |
+| 14 | **Supreme Day** | `/panel-chart/supreme-day/` | `Supreme Day Result` | ✅ `/images/panel/supreme-day-result.webp` (`76 KB` + `30 KB` `640w`) |
+| 15 | **Supreme Night** | `/panel-chart/supreme-night/` | `Supreme Night Result` | ✅ `/images/panel/supreme-night-result.webp` (`73 KB` + `32 KB` `640w`) |
 
 ### Wave 3 — Regular Secondary Markets (`27` Markets)
 `kalyan-morning`, `milan-morning`, `sridevi-morning`, `sridevi-day`, `madhur-morning`, `supreme-morning`, `time-bazar-morning`, `time-bazar-day`, `night-time-bazar`, `main-bazar-day`, `main-bazar-night`, `worli-mumbai`, `tara-mumbai-day`, `tara-mumbai-night`, `karnataka-day`, `madhuri`, `madhuri-night`, `prabhat`, `old-main-mumbai`, `ratan-khatri`, `delhi-bazar`, `maharani`, `maharani-day`, `maharani-night`, `padmavathi`, `bombay-day`, `bombay-night`

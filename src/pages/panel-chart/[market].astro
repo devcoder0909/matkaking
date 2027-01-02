@@ -197,12 +197,13 @@ const schemaGraph = buildPageSchemaGraph({
               <img
                 src={panelSeo.image.src}
                 srcset={panelSeo.image.src640 ? `${panelSeo.image.src640} 640w, ${panelSeo.image.src} ${panelSeo.image.width}w` : undefined}
-                sizes="(max-width: 680px) 100vw, 760px"
+                sizes="(max-width: 780px) calc(100vw - 32px), 740px"
                 width={panelSeo.image.width}
                 height={panelSeo.image.height}
                 alt={panelSeo.image.alt}
                 loading="lazy"
                 decoding="async"
+                fetchpriority="low"
               />
               <figcaption>{panelSeo.image.caption}</figcaption>
             </figure>
@@ -391,23 +392,29 @@ const schemaGraph = buildPageSchemaGraph({
     text-decoration: underline;
   }
   .panel-seo-media {
-    margin: 1rem 0 1.25rem;
+    margin: 1.2rem auto 1.4rem;
     border: 1px solid #E5E7EC;
-    border-radius: 12px;
+    border-radius: 14px;
     overflow: hidden;
-    background: #FFFFFF;
-    max-width: 760px;
+    background: #2D080D;
+    width: 100%;
+    max-width: 740px;
+    box-shadow: 0 4px 14px rgba(17, 24, 39, 0.08);
   }
   .panel-seo-media img {
     display: block;
     width: 100%;
     height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 13px 13px 0 0;
   }
   .panel-seo-media figcaption {
-    padding: 0.65rem 0.9rem;
+    padding: 0.65rem 0.95rem;
     font-size: 0.82rem;
     line-height: 1.45;
     color: var(--muted);
+    text-align: center;
     background: #F8F9FB;
     border-top: 1px solid #E5E7EC;
   }

@@ -222,6 +222,16 @@ export function getChartTitle(market: Market, type: 'jodi' | 'panel'): string {
       ? `Kalyan Night Result Today & Panel Chart ${y} | DPBoss`
       : `Kalyan Night Jodi Chart ${y} | DPBoss Record`;
   }
+  if (market.slug === 'milan-night') {
+    return type === 'panel'
+      ? `Milan Night Result Today & Panel Chart ${y} | Live`
+      : `Milan Night Jodi Chart ${y} | 6-Day Night Record`;
+  }
+  if (market.slug === 'rajdhani-day') {
+    return type === 'panel'
+      ? `Rajdhani Day Result Today & Panel Chart ${y} | Live`
+      : `Rajdhani Day Jodi Chart ${y} | Day Matka Record`;
+  }
   if (market.slug === 'rajdhani-night') {
     return type === 'panel'
       ? `Rajdhani Night Result & Panel Chart ${y} | Live`
@@ -237,6 +247,11 @@ export function getChartTitle(market: Market, type: 'jodi' | 'panel'): string {
       ? `Sridevi Result Today & Panel Chart ${y} | Live`
       : `Sridevi Jodi Chart ${y} | Weekly 7-Day Record`;
   }
+  if (market.slug === 'sridevi-night') {
+    return type === 'panel'
+      ? `Sridevi Night Result Today & Panel Chart ${y}`
+      : `Sridevi Night Jodi Chart ${y} | 7-Day Record`;
+  }
   if (market.slug === 'milan-day') {
     return type === 'panel'
       ? `Milan Day Result Today & Panel Chart ${y} | DPBoss`
@@ -251,6 +266,21 @@ export function getChartTitle(market: Market, type: 'jodi' | 'panel'): string {
     return type === 'panel'
       ? `Madhur Day Result Today & Panel Chart ${y} | DPBoss`
       : `Madhur Day Jodi Chart ${y} | Weekly 2-Digit`;
+  }
+  if (market.slug === 'madhur-night') {
+    return type === 'panel'
+      ? `Madhur Night Result Today & Panel Chart ${y}`
+      : `Madhur Night Jodi Chart ${y} | 6-Day Record`;
+  }
+  if (market.slug === 'supreme-day') {
+    return type === 'panel'
+      ? `Supreme Day Result Today & Panel Chart ${y} | Live`
+      : `Supreme Day Jodi Chart ${y} | 7-Day Record`;
+  }
+  if (market.slug === 'supreme-night') {
+    return type === 'panel'
+      ? `Supreme Night Result Today & Panel Chart ${y}`
+      : `Supreme Night Jodi Chart ${y} | 7-Day Record`;
   }
 
   const variant = (market.sourceOrder + (type === 'panel' ? 2 : 0)) % 4;
@@ -351,6 +381,20 @@ export function getChartDescription(market: Market, type: 'jodi' | 'panel'): str
         : `Weekly Kalyan Night Jodi Chart ${y} archive (Mon–Fri) with historical 2-digit pairs, Final Ank & live night result links.`
     );
   }
+  if (market.slug === 'milan-night') {
+    return normalizeDescription(
+      type === 'panel'
+        ? `Check Milan Night Result Today (9:05–11:05 PM IST) & ${y} Panel Chart: 6-day Mon–Sat Open Panna, central Jodi, Final Ank & Close Patti.`
+        : `Weekly Milan Night Jodi Chart ${y} archive (Mon–Sat) with 2-digit Open-Close pairs, Milan Day cross-links & live night updates.`
+    );
+  }
+  if (market.slug === 'rajdhani-day') {
+    return normalizeDescription(
+      type === 'panel'
+        ? `Check Rajdhani Day Result Today (3:15–5:15 PM IST) & ${y} Panel Chart: Mon–Sat Open Panna, Jodi, Close Patti & Kalyan Chart links.`
+        : `Explore weekly Rajdhani Day Jodi Chart (${y}, Mon–Sat) tracking 2-digit pairs alongside Kalyan & Rajdhani Night chart links.`
+    );
+  }
   if (market.slug === 'rajdhani-night') {
     return normalizeDescription(
       type === 'panel'
@@ -372,6 +416,13 @@ export function getChartDescription(market: Market, type: 'jodi' | 'panel'): str
         : `Inspect weekly Sridevi Matka Jodi Chart (Mon–Sun, ${y}) tracking 2-digit Open–Close outcomes and Guessing 143 OTC reference links.`
     );
   }
+  if (market.slug === 'sridevi-night') {
+    return normalizeDescription(
+      type === 'panel'
+        ? `Check Sridevi Night Result Today (7:15–8:15 PM IST) & 7-day ${y} Panel Chart: Open Panna, Jodi, Close Patti & Sridevi series links.`
+        : `Browse weekly Sridevi Night Jodi Chart (Mon–Sun, ${y}) with 2-digit evening pairs and Sridevi Panel archive quick links.`
+    );
+  }
   if (market.slug === 'milan-day') {
     return normalizeDescription(
       type === 'panel'
@@ -391,6 +442,27 @@ export function getChartDescription(market: Market, type: 'jodi' | 'panel'): str
       type === 'panel'
         ? `Live Madhur Day Result Today (1:30–2:30 PM IST) & ${y} Madhur Matka Panel Chart: Open Panna, Jodi, Close Patti & Final Ank updates.`
         : `Check verified Madhur Day Jodi Chart records (00–99 pairs, ${y}) alongside afternoon Madhur Open-Close results and Panel tables.`
+    );
+  }
+  if (market.slug === 'madhur-night') {
+    return normalizeDescription(
+      type === 'panel'
+        ? `Check Madhur Night Result Today (8:30–10:30 PM IST) & ${y} Panel Chart: Mon–Sat Open Panna, Jodi, Close Patti & Madhur series links.`
+        : `Weekly Madhur Night Jodi Chart (${y}, Mon–Sat) archive tracking 2-digit evening pairs with Madhur Day & Panel cross-links.`
+    );
+  }
+  if (market.slug === 'supreme-day') {
+    return normalizeDescription(
+      type === 'panel'
+        ? `Check Supreme Day Result Today (3:35–5:35 PM IST) & 7-day ${y} Panel Chart: Open Panna, central Jodi, Close Patti & Final Ank links.`
+        : `Weekly Supreme Day Jodi Chart (Mon–Sun, ${y}) archive with 2-digit afternoon outcomes and Supreme Night chart links.`
+    );
+  }
+  if (market.slug === 'supreme-night') {
+    return normalizeDescription(
+      type === 'panel'
+        ? `Check Supreme Night Result Today (8:45–10:45 PM IST) & 7-day ${y} Panel Chart: Open Panna, Jodi, Close Patti & Night hub links.`
+        : `Weekly Supreme Night Jodi Chart (Mon–Sun, ${y}) archive showing 2-digit pairs alongside Supreme Day & Panel tables.`
     );
   }
 
